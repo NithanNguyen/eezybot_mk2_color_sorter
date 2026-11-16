@@ -141,6 +141,17 @@ def to_servo(q):
                      o[2] + s[2] * phi])
 
 
+def to_pulse(q):
+    """(th1, th2, phi) rad -> do rong xung 3 servo (us), theo params.SERVO_PULSE_* (do that). Chua kep gioi han."""
+    d = np.degrees(np.asarray(q, float)) - np.array([0.0, 90.0, 0.0])
+    return np.asarray(P.SERVO_PULSE_HOME_US, float) + np.asarray(P.SERVO_PULSE_PER_DEG, float) * d
+
+
+def grip_pulse(grip_servo_deg):
+    """Goc truc SG90 tinh tu luc dong (do) -> do rong xung kep (us). Chua kep gioi han."""
+    return P.GRIP_PULSE_CLOSED_US + P.GRIP_PULSE_PER_DEG * grip_servo_deg / P.GRIPPER_GEAR_RATIO
+
+
 def from_servo(sv):
     o, s, g = P.SERVO_OFFSET, P.SERVO_SIGN, P.BASE_GEAR_RATIO
     th1 = (sv[0] - o[0]) / (s[0] * g)

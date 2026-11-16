@@ -138,6 +138,23 @@ REL_LIM = (-145.0, -60.0)       # phi - theta2                                [D
 SERVO_OFFSET = (90.0, 90.0, 90.0)                                             # [GIA-DINH]
 SERVO_SIGN = (+1, +1, +1)                                                     # [GIA-DINH]
 SERVO_RANGE = (0.0, 180.0)
+# Ba dong tren la goc servo DANH NGHIA (mo phong, trace, kiem tra 0..180). Phan cung phat xung theo lop do that
+# duoi day, tinh truc tiep tu goc khop nen khong phu thuoc SERVO_OFFSET / SERVO_SIGN:
+#   xung[i] = SERVO_PULSE_HOME_US[i] + SERVO_PULSE_PER_DEG[i] * (q_i - q_home_i)   (us)
+#   q = (theta1, theta2, phi) do, q_home = (0, 90, 0)
+# Nguon: eezybot_mk2_robot/tools/servo_cal/fit_servo_cal.py voi measurements_template.csv (commit f00919d),
+# du khop de 0.56 do, vai 0.45 do, khuyu 0.58 do (docs/hieu_chuan_servo.md).
+SERVO_PULSE_HOME_US = (1500.0, 1500.0, 1490.1)                                # [DO-THAT]
+SERVO_PULSE_PER_DEG = (-27.4924, -12.6536, +11.6390)                          # [DO-THAT] us / do khop, co dau
+# Kep: xung = GRIP_PULSE_CLOSED_US + GRIP_PULSE_PER_DEG * goc banh rang kep (0 = dong).
+# SG90 da hong, CHUA DO (2026-11-16): hai so duoi la so nguoi dung dien tam de hoan thien phan cung,
+# khong phai so do (du khop 4.56 do). Do lai buoc B3 cho kep khi thay SG90 roi doi GRIP_PULSE_MEASURED = True.
+GRIP_PULSE_CLOSED_US = 1223.7                                                 # [GIA-DINH]
+GRIP_PULSE_PER_DEG = +7.4491                                                  # [GIA-DINH]
+GRIP_PULSE_MEASURED = False
+# Gioi han phan mem cua xung MG996R. TowerPro khong cong bo dai xung; 500..2500 us la nguong canh bao
+# cua fit_servo_cal.py. Firmware kep xung vao khoang nay va dem so lan bi kep.
+MG996R_PULSE_US = (500, 2500)                                                 # [CHON]
 
 CTRL_BASE_DEG     = (-90.0, 90.0)
 CTRL_SHOULDER_DEG = (-57.0, 40.0) 

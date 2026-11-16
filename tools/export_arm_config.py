@@ -98,6 +98,18 @@ def render():
     a("// Home: theta1 = 0, theta2 = 90 (tay chinh dung), phi = 0 (tay ngang nam ngang)")
     c("HOME_THETA1", 0.0); c("HOME_THETA2", 90.0); c("HOME_PHI", 0.0)
     a("")
+    a("// ---- Anh xa goc khop -> do rong xung (us) [DO-THAT] (params.py muc 4, tools/servo_cal cua firmware):")
+    a("//   us[i] = SERVO_PULSE_HOME_US[i] + SERVO_PULSE_PER_DEG[i] * (q_i - HOME_i), q = (theta1, theta2, phi) do")
+    a("constexpr float SERVO_PULSE_HOME_US[3] = {" + ", ".join(ff(v) for v in P.SERVO_PULSE_HOME_US) + "};")
+    a("constexpr float SERVO_PULSE_PER_DEG[3] = {" + ", ".join(ff(v) for v in P.SERVO_PULSE_PER_DEG) + "};")
+    a(f"constexpr unsigned MG996R_MIN_US = {int(P.MG996R_PULSE_US[0])}, MG996R_MAX_US = {int(P.MG996R_PULSE_US[1])};"
+      "  // gioi han phan mem [CHON]")
+    a("// Kep: us = GRIP_PULSE_CLOSED_US + GRIP_PULSE_PER_DEG * (goc truc SG90 / GRIPPER_GEAR_RATIO)"
+      + ("  [DO-THAT]" if P.GRIP_PULSE_MEASURED else "  [GIA-DINH: chua do, SG90 hong]"))
+    c("GRIP_PULSE_CLOSED_US", P.GRIP_PULSE_CLOSED_US)
+    c("GRIP_PULSE_PER_DEG", P.GRIP_PULSE_PER_DEG)
+    a(f"constexpr bool GRIP_PULSE_MEASURED = {'true' if P.GRIP_PULSE_MEASURED else 'false'};")
+    a("")
     a("// ---- Quy dao double-S (params.py muc 8). Gioi han cua DAU CONG TAC, dung cho ca duong thang (ha/nhac)")
     a("// va chuyen dong khop: q(t) = q0 + sigma(t) (q1 - q0) — gian thoi gian de dau cong tac khong vuot.")
     c("V_MAX", P.TRAJ_V, "mm/s")
