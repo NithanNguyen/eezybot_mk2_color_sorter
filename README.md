@@ -73,7 +73,7 @@ Kết quả: `reports/color/report.md` và `include/color_model.h`. Nên commit 
 
 Muốn chạy thử không cần phần cứng, thêm `--sim --yes --ws /tmp/sim`. Số liệu khi đó là giả lập.
 
-Sau khi hiệu chuẩn xong, mở Serial Monitor (115200 baud). Gửi `AUTO 1` để bật chu trình phân loại, `AUTO 0` để tắt, `STATUS` để xem số nắp đã phân loại.
+Sau khi hiệu chuẩn xong, mở Serial Monitor (115200 baud). Gửi `AUTO 1` để bật chu trình phân loại, `AUTO 0` để tắt, `STATUS` để xem số nắp đã phân loại. `AUTO BOOT 1` (lưu NVS) làm firmware tự bật `AUTO` 5 s sau khi cấp nguồn, để chạy bằng công tắc S1 mà không cần USB; xem `docs/chay_lan_dau.md` mục 6.
 
 ### Tay máy: lệnh Serial và chạy khô
 

@@ -184,6 +184,13 @@ class Device:
         for _ in range(6):
             try:
                 self.cmd("PING", "OK PONG", timeout=1.0)
+                if not self.sim:
+                    # Firmware co AUTO BOOT co the dang tu chay chu trinh: tat AUTO truoc khi hieu chuan
+                    # (PING da huy lan tu bat sap toi; AUTO 0 tat neu AUTO da bat). Firmware cu: bo qua.
+                    try:
+                        self.cmd("AUTO 0", "OK AUTO", timeout=1.0)
+                    except DeviceError:
+                        pass
                 return
             except DeviceError:
                 time.sleep(0 if self.sim else 0.5)

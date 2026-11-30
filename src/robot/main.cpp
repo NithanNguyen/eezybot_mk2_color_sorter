@@ -5,6 +5,8 @@
 //   - Lenh cam bien mau (PING, INFO, LED, MEAS, CLS, MODEL, ...): xem color_console.h.
 //     tools/colorcal/colorcal.py dung cac lenh nay de hieu chuan -> khong can nap firmware khac.
 //   - AUTO 1 | AUTO 0   bat/tat chu trinh phan loai tu dong (mac dinh tat)
+//   - AUTO BOOT 1 | 0   luu vao NVS: tu bat AUTO 5 s sau khi cap nguon (chay khong can USB); AUTO BOOT -> xem
+//                       Moi lenh Serial nhan duoc trong 5 s do se huy lan tu bat nay.
 //   - STATUS            trang thai + so nap da phan loai
 //   - ARM ...           lenh tay may (SORT, HOME, TRACE, TIMING, STATUS): xem arm.h
 #include <Arduino.h>
@@ -19,7 +21,7 @@
 #include "color_model.h"   // sinh boi: python3 tools/colorcal/colorcal.py train
 #endif
 
-static const char* FW_VERSION = "robot-0.3";
+static const char* FW_VERSION = "robot-0.4";
 
 static ColorClassifier color(pins::I2C_SDA, pins::I2C_SCL, pins::I2C_HZ);
 static Arm arm;
@@ -54,15 +56,19 @@ static void handleLine(char* line) {
   int n = tokenize(line, tok, 20);
   if (n == 0) return;
   for (char* c = tok[0]; *c; c++) *c = toupper(*c);
+  sorter.cancelAutoStart();   // co nguoi dang dieu khien qua USB -> khong tu bat AUTO
 
   if (color_console::handle(tok, n)) return;
   if (arm.handleCommand(tok, n)) return;
 
-  if (!strcmp(tok[0], "AUTO") && n >= 2) {
+  if (!strcmp(tok[0], "AUTO") && n >= 2 && !strcasecmp(tok[1], "BOOT")) {
+    if (n >= 3) sorter.setAutoBoot(atoi(tok[2]) != 0);
+    else Serial.printf("AUTO BOOT %d\n", sorter.autoBoot() ? 1 : 0);
+  } else if (!strcmp(tok[0], "AUTO") && n >= 2) {
     sorter.setAuto(atoi(tok[1]) != 0);
   } else if (!strcmp(tok[0], "STATUS")) {
-    Serial.printf("STATUS,fw=%s,auto=%d,sensor=%d,model=%s,green=%lu,red=%lu,white=%lu,reject=%lu\n",
-                  FW_VERSION, sorter.isAuto() ? 1 : 0, color.sensorOk() ? 1 : 0,
+    Serial.printf("STATUS,fw=%s,auto=%d,autoboot=%d,sensor=%d,model=%s,green=%lu,red=%lu,white=%lu,reject=%lu\n",
+                  FW_VERSION, sorter.isAuto() ? 1 : 0, sorter.autoBoot() ? 1 : 0, color.sensorOk() ? 1 : 0,
                   color.hasModel() ? color.modelSource() : "none",
                   (unsigned long)sorter.count(Bin::GREEN), (unsigned long)sorter.count(Bin::RED),
                   (unsigned long)sorter.count(Bin::WHITE), (unsigned long)sorter.count(Bin::REJECT));
@@ -83,6 +89,7 @@ void setup() {
                 color.hasModel() ? color.modelSource() : "none");
   if (!ok) Serial.println("# ERR GY-33 khong phan hoi tai 0x5A - kiem tra day DR/CT/VCC/GND va jumper S0-G");
   if (!color.hasModel()) Serial.println("# chua co model mau - chay: python3 tools/colorcal/colorcal.py wizard");
+  sorter.begin();   // AUTO BOOT: hen gio tu bat AUTO (sau READY de log khoi dong day du)
 }
 
 void loop() {

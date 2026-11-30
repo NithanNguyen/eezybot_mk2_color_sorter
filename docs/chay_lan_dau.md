@@ -29,8 +29,9 @@ Do đó có thể chạy đủ chu trình gắp–thả. Làm lần lượt mụ
 ```bash
 python3 tools/kinematics/test_kinematics_parity.py   # gồm cả độ rộng xung C++ so với mk2_kinematics.to_pulse()
 python3 tools/motion/test_motion_parity.py           # chu trình từng nhịp so với mô phỏng
+python3 tools/sorter/test_autoboot.py               # AUTO BOOT (tự chạy khi cấp nguồn)
 ```
-Cả hai phải kết thúc bằng `0 khac biet.`
+Hai lệnh đầu phải kết thúc bằng `0 khac biet.`, lệnh thứ ba in `TEST AUTO BOOT: DAT`.
 
 ## 2. Kiểm tra từng tư thế thật chậm bằng firmware `calib`
 
@@ -122,7 +123,23 @@ Kẹp đã hiệu chuẩn (2026-11-30): số trong `params.py` mục 4, đã xu�
 3. Kiểm tra cảm biến màu bằng vài nắp đặt trên trạm (lệnh `MEAS`, `CLS`: xem `color_console.h`). Nếu nhận sai thì chạy lại `python3 tools/colorcal/colorcal.py wizard`.
 4. `AUTO 1`, đặt từng nắp lên trạm. Đề cương yêu cầu 25 chu trình không có lỗi nghiêm trọng.
 
-Hiện tại `AUTO` mặc định tắt khi khởi động, nên bật nó cần USB. Muốn chạy không có USB (lắp lại dây OUT+ Buck 2 vào chân 5V) thì firmware phải có cách bật `AUTO` mà không cần lệnh Serial. Chức năng này chưa có.
+## 6. Chạy tự động khi bật S1 (không cắm USB), từ firmware `robot-0.4`
+
+Firmware có lệnh `AUTO BOOT 1|0`, lưu vào NVS nên vẫn giữ sau khi tắt nguồn. Khi `AUTO BOOT 1`, mỗi lần cấp nguồn firmware phát xung Home, chờ **5 s**, rồi tự bật `AUTO`. Nếu trong 5 s đó có bất kỳ lệnh Serial nào gửi tới thì lần tự bật này bị hủy. Mặc định là `AUTO BOOT 0`.
+
+**Bật (làm một lần, qua USB):**
+1. Nạp firmware mới `pio run -e robot -t upload` (dây OUT+ Buck 2 vẫn tháo), mở monitor và gõ `AUTO BOOT 1`. Phải thấy `OK AUTO BOOT 1`. `STATUS` sẽ có thêm trường `autoboot=1`.
+2. Tắt S1, **rút USB**, rồi **lắp lại dây OUT+ Buck 2 vào chân 5V** để ESP32 lấy nguồn từ Buck 2.
+
+**Mỗi lần chạy:**
+1. Khi S1 đang tắt, đặt tay về gần Home bằng tay (firmware phát Home ngay lúc khởi động) và để trạm trống.
+2. Bật S1. Sau khoảng 5 s tay về Home và bắt đầu chờ nắp. Đặt nắp áp sát mặt mica, đúng tâm lỗ, như khi hiệu chỉnh màu.
+3. Dừng bằng cách tắt S1.
+
+**Lưu ý:**
+- Không có đèn báo trạng thái. Nếu cảm biến màu không phản hồi hoặc chưa có model màu, firmware **từ chối** bật `AUTO` (`ERR AUTO_REFUSED`) và tay chỉ đứng yên ở Home. Khi đó kiểm tra qua USB bằng lệnh `STATUS`.
+- **Không cắm USB khi S1 bật mà dây OUT+ Buck 2 đang nối chân 5V** (quy tắc một nguồn ở `hieu_chuan_servo.md` mục 0).
+- Khi cần làm việc qua USB, tắt S1, tháo dây OUT+ Buck 2, cắm USB rồi gõ một lệnh bất kỳ trong 5 s đầu (ví dụ `STATUS`) để hủy tự chạy. Nếu `AUTO` đã chạy rồi thì gõ `AUTO 0`. Muốn tắt hẳn thì gõ `AUTO BOOT 0`. Việc mở Serial Monitor có thể làm ESP32 khởi động lại, khi đó lại có 5 s chờ. `colorcal.py` tự gửi `PING` và `AUTO 0` khi kết nối, nên không bị tay máy chen ngang lúc hiệu chỉnh màu.
 
 ## Nguồn
 - `eezybot_mk2_sim/params.py` mục 4 (`SERVO_PULSE_*`, `GRIP_PULSE_*`, `MG996R_PULSE_US`); `sort_scene.task_points()` (các điểm p).
