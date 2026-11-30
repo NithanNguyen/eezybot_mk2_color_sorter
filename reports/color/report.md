@@ -1,6 +1,6 @@
 # Báo cáo hiệu chuẩn phân loại màu nắp chai (GY-33)
 
-Tạo lúc 2026-11-30T21:59:19 bởi `tools/colorcal/colorcal.py`.
+Tạo lúc 2026-11-30T22:01:14 bởi `tools/colorcal/colorcal.py`.
 
 ## 1. Mô hình (tập huấn luyện)
 
@@ -31,6 +31,7 @@ Cấu hình đo: LED mức 3, navg=5, chờ 300 ms (≈ 0.78 s/phép đo)
 | vật lạ | 0 | 0 | 0 | 20 | 0 |
 
 - Đúng **100/100 = 100.0%** (KTC 95% Wilson: 96.3% – 100.0%); nắp bị phân **sai màu**: 0
+- ESP32 và Python cho cùng nhãn ở 100/100 mẫu.
 
 ![ma trận nhầm lẫn](test_confusion.png)
 
