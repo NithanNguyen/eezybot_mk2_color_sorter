@@ -7,10 +7,10 @@ Tài liệu này nối tiếp `docs/hieu_chuan_servo.md`. Từ bản này env `r
 | Phần | Trạng thái | Hệ quả |
 |---|---|---|
 | Đế, vai, khuỷu (MG996R) | Đã hiệu chuẩn (`[DO-THAT]`, sai số dư 0,45–0,58°) | Firmware phát xung cho GPIO25, 26, 27 |
-| Kẹp (SG90) | Servo hỏng, số trong `params.py` là số giả định (`GRIP_PULSE_MEASURED = False`) | Firmware **không** phát xung GPIO33. Tay máy chạy đúng quỹ đạo nhưng **không gắp được nắp** |
+| Kẹp (SG90 mới) | Đã hiệu chuẩn 2026-11-30 (`[DO-THAT]`, sai số dư 0,22°, `GRIP_PULSE_MEASURED = True`) | Firmware phát xung GPIO33: đóng 1877 µs, giữ nắp (15°) 1694 µs, chạm nắp (21,27°) 1618 µs, mở (40°) 1389 µs |
 | Mô hình màu | `include/color_model.h` có sẵn | Board mới chưa có model trong NVS nên firmware dùng model biên dịch sẵn này |
 
-Do đó hiện tại chỉ chạy được **chuyển động của chu trình** (`ARM SORT`). Muốn phân loại nắp thật phải làm thêm mục 5.
+Do đó có thể chạy đủ chu trình gắp–thả. Làm lần lượt mục 1 → 5, không bỏ bước.
 
 ## 1. Kiểm thử trên PC (không cần phần cứng)
 
@@ -69,13 +69,13 @@ Xong thì đưa tay về Home theo thứ tự ngược lại, gõ `STOP` rồi t
 ## 3. Nạp firmware `robot` và về Home
 
 1. Tắt S1. Dây OUT+ Buck 2 **vẫn tháo** vì bạn cần USB để gửi lệnh.
-2. **Đặt tay về gần Home bằng tay.** Firmware không có cảm biến vị trí, nên ngay khi khởi động nó phát xung Home (1500 / 1500 / 1490 µs). Nếu tay đang ở xa Home, servo sẽ giật về Home với tốc độ tối đa.
+2. **Đặt tay về gần Home bằng tay.** Firmware không có cảm biến vị trí, nên ngay khi khởi động nó phát xung Home (1500 / 1500 / 1490 µs) và lệnh kẹp mở 40° (1389 µs). Nếu tay đang ở xa Home, servo sẽ giật về Home với tốc độ tối đa. Không để vật gì giữa hai ngón kẹp.
 3. Cắm USB, nạp `pio run -e robot -t upload`, mở monitor. Phải thấy hai dòng:
    ```
    # arm: task 20 ms, ARM_OUTPUT_ENABLED=1 (phat xung)
-   # arm: kep CHUA hieu chuan (GRIP_PULSE_MEASURED = false) -> khong phat xung GPIO33
    ```
-4. Gõ `ARM STATUS`. Dòng trả về phải có `output=1` và `us=1500/1500/1490/...`. Số thứ tư là xung kẹp tính ra, nhưng chưa được phát.
+   Nếu còn thấy dòng `# arm: kep CHUA hieu chuan ...` thì `arm_config.h` chưa được xuất lại: dừng và kiểm tra.
+4. Gõ `ARM STATUS`. Dòng trả về phải có `output=1` và `us=1500/1500/1490/1389` (số thứ tư là xung kẹp mở 40°).
 5. Bật S1. Tay giữ ở Home.
 
 **Dừng khẩn cấp:** gõ `ARM OFF` (ngừng xung, servo thả lỏng) hoặc tắt S1. Sau `ARM OFF`, đỡ tay về Home rồi nhấn **EN** để bật lại. Lệnh này chốt, không tự bật lại được bằng lệnh khác.
@@ -90,17 +90,18 @@ ARM SORT RED
 ARM SORT REJECT
 ARM TIMING
 ```
-Ngăn trắng gần robot nhất nên chạy trước. `ARM TIMING` phải có `sat=0` (không xung nào bị kẹp vào 500–2500 µs) và `late=0`.
+Ngăn trắng gần robot nhất nên chạy trước. Kẹp phải đóng ở trạm rồi mở ở đích. `ARM TIMING` phải có `sat=0` (không xung nào bị kẹp vào giới hạn: 500–2500 µs với MG996R, 500–2400 µs với SG90) và `late=0`.
 
 Khi đã ổn ở CC 1,0 A, **trả CC Buck 1 về 3,0 A** rồi chạy lại 4 lệnh trên. Theo sơ đồ đấu nối (mục 4 bước 9), lúc chạy thì áp OUT Buck 1 phải ≥ 4,8 V và đèn giới hạn dòng không được sáng liên tục.
 
-## 5. Để phân loại nắp thật (cần SG90 mới)
+## 5. Phân loại nắp thật
 
-1. Thay SG90. Làm giai đoạn A cho kẹp (1500 µs, lắp bánh răng ở khe khoảng 50 mm), sau đó đo B3 cho kẹp.
-2. Chạy `fit_servo_cal.py`. Dán `GRIP_PULSE_CLOSED_US`, `GRIP_PULSE_PER_DEG` vào `eezybot_mk2_sim/params.py`, đổi nhãn thành `[DO-THAT]` và đặt `GRIP_PULSE_MEASURED = True`.
-3. `python tools/export_arm_config.py` trong repo mô phỏng, rồi nạp lại `pio run -e robot -t upload`.
-4. Kiểm tra cảm biến màu bằng vài nắp đặt trên trạm (lệnh `MEAS`, `CLS`: xem `color_console.h`). Nếu nhận sai thì chạy lại `python3 tools/colorcal/colorcal.py wizard`.
-5. `AUTO 1`, đặt từng nắp lên trạm. Đề cương yêu cầu 25 chu trình không có lỗi nghiêm trọng.
+Kẹp đã hiệu chuẩn (2026-11-30): số trong `params.py` mục 4, đã xuất vào `arm_config.h`.
+
+1. Gắp thử bằng tay: đặt một nắp lên trạm rồi `ARM SORT WHITE`. Nắp phải được nhấc khỏi kệ, không trượt khi di chuyển và rơi vào ngăn trắng. Nếu kẹp không giữ nổi hoặc SG90 nóng/rít khi giữ, báo lại để chỉnh `GRIP_HOLD_DEG` trong `params.py` (không sửa `arm_config.h`).
+2. Lặp lại với `GREEN`, `RED`, `REJECT`.
+3. Kiểm tra cảm biến màu bằng vài nắp đặt trên trạm (lệnh `MEAS`, `CLS`: xem `color_console.h`). Nếu nhận sai thì chạy lại `python3 tools/colorcal/colorcal.py wizard`.
+4. `AUTO 1`, đặt từng nắp lên trạm. Đề cương yêu cầu 25 chu trình không có lỗi nghiêm trọng.
 
 Hiện tại `AUTO` mặc định tắt khi khởi động, nên bật nó cần USB. Muốn chạy không có USB (lắp lại dây OUT+ Buck 2 vào chân 5V) thì firmware phải có cách bật `AUTO` mà không cần lệnh Serial. Chức năng này chưa có.
 

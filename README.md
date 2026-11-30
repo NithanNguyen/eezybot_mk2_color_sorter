@@ -4,8 +4,8 @@ Firmware ESP32 cho tay máy EEZYbotARM Mk2 (3-DOF) phân loại nắp chai theo 
 Phần cứng: ESP32-DevKitC-32D (module ESP32-WROOM-32D, PlatformIO `board = esp32dev`), 3 × MG996R, SG90, cảm biến màu GY-33 (TCS34725). Build bằng PlatformIO.
 
 > Env `robot` **phát xung servo thật** (`ARM_OUTPUT_ENABLED=1`): góc khớp → độ rộng xung theo hiệu chuẩn
-> trong `eezybot_mk2_sim/params.py` mục 4. Đế, vai, khuỷu đã hiệu chuẩn. Kẹp **chưa** hiệu chuẩn (SG90 hỏng) nên
-> GPIO33 không phát xung. Trước lần chạy đầu đọc `docs/chay_lan_dau.md`. Env `robot_dry` chạy khô, không phát xung.
+> trong `eezybot_mk2_sim/params.py` mục 4. Cả 4 servo đã hiệu chuẩn (`[DO-THAT]`), kể cả
+> SG90 kẹp (`GRIP_PULSE_MEASURED = True`) nên GPIO33 cũng phát xung. Trước lần chạy đầu đọc `docs/chay_lan_dau.md`. Env `robot_dry` chạy khô, không phát xung.
 
 ## Cấu trúc
 

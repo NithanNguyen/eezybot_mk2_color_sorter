@@ -1,6 +1,6 @@
 # Hiệu chuẩn servo (bước 6)
 
-Mục tiêu là tìm, cho từng servo, **độ rộng xung ứng với tư thế Home** và **hệ số µs trên mỗi độ khớp (có dấu)**. Hiện ba thông tin này trong `params.py` mới là giả định `[GIA-DINH]`, vì vậy firmware chính đang chặn phát xung (`ARM_OUTPUT_ENABLED=1` báo lỗi biên dịch). Khi có số đo thật, chúng được ghi vào `params.py` rồi xuất sang `include/arm_config.h`. Sau đó firmware mới đổi được góc khớp thành xung.
+Mục tiêu là tìm, cho từng servo, **độ rộng xung ứng với tư thế Home** và **hệ số µs trên mỗi độ khớp (có dấu)**. Số đo được ghi vào `params.py` mục 4 rồi xuất sang `include/arm_config.h`, và firmware đổi góc khớp thành xung theo các số này. Trạng thái hiện tại (cả 4 servo đã đo) ghi ở `docs/chay_lan_dau.md` mục 0.
 
 Quy trình chỉ cần thước thẳng chia mm, dây dọi (sợi chỉ buộc một đai ốc), giấy A4, băng dính, bút, đồng hồ vạn năng và tua vít.
 
