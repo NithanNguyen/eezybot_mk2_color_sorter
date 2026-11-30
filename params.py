@@ -147,11 +147,11 @@ SERVO_RANGE = (0.0, 180.0)
 SERVO_PULSE_HOME_US = (1500.0, 1500.0, 1490.1)                                # [DO-THAT]
 SERVO_PULSE_PER_DEG = (-27.4924, -12.6536, +11.6390)                          # [DO-THAT] us / do khop, co dau
 # Kep: xung = GRIP_PULSE_CLOSED_US + GRIP_PULSE_PER_DEG * goc banh rang kep (0 = dong).
-# SG90 da hong, CHUA DO (2026-11-16): hai so duoi la so nguoi dung dien tam de hoan thien phan cung,
-# khong phai so do (du khop 4.56 do). Do lai buoc B3 cho kep khi thay SG90 roi doi GRIP_PULSE_MEASURED = True.
-GRIP_PULSE_CLOSED_US = 1223.7                                                 # [GIA-DINH]
-GRIP_PULSE_PER_DEG = +7.4491                                                  # [GIA-DINH]
-GRIP_PULSE_MEASURED = False
+# Do B3 tren SG90 moi (2026-11-30): fit_servo_cal.py, 5 muc xung (method gap), du khop 0.22 do.
+# Kiem tra: dong 1877 us, giu nap (15 do) 1694 us, cham nap (21.27 do) 1618 us, mo (40 do) 1389 us.
+GRIP_PULSE_CLOSED_US = 1877.3                                                 # [DO-THAT]
+GRIP_PULSE_PER_DEG = -12.2097                                                 # [DO-THAT] us / do banh rang kep, co dau
+GRIP_PULSE_MEASURED = True
 # Gioi han phan mem cua xung MG996R. TowerPro khong cong bo dai xung; 500..2500 us la nguong canh bao
 # cua fit_servo_cal.py. Firmware kep xung vao khoang nay va dem so lan bi kep.
 MG996R_PULSE_US = (500, 2500)                                                 # [CHON]
