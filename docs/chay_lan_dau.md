@@ -4,11 +4,21 @@ Tài liệu này nối tiếp `docs/hieu_chuan_servo.md`. Từ bản này env `r
 
 ## 0. Trạng thái hiện tại
 
-> **2026-11-30: tạm dừng.** Kiểm tra ở mục 2 cho thấy J2/J3 sai lệch lớn (ở "Trạm: phía trên" đầu kẹp cách trục đế 310 mm, đáy gripper cao 58 mm, so với 279 mm và 91 mm trong mô phỏng), và giới hạn cơ khí thật là J2 ≤ 2030 µs, J3 ≥ 830 µs. Hiệu chuẩn lại theo `docs/hieu_chuan_lai.md` trước khi chạy `ARM SORT`. Bảng xung ở mục 2 sẽ được tính lại sau đó.
+> **2026-11-30 (cập nhật):** hiệu chuẩn lại xong theo `docs/hieu_chuan_lai.md` (`measurements_v2.csv`, commit `4340ebe`). Vì khuỷu thật chỉ chúc tới φ ≈ −57° (J3 = 830 µs) và vai chỉ tới J2 = 2030 µs, **kệ trạm được nâng từ 43 lên 65 mm** và **vùng vứt bỏ dời ra r = 310 mm**. Bảng xung ở mục 2 đã tính lại theo số mới.
+
+**Thay đổi bố trí bạn cần làm trên bàn** (hệ tọa độ: gốc tại trục đế, x hướng Home ra trạm, y sang trái khi đứng sau robot nhìn ra trước):
+
+| Vật | Trước | Bây giờ |
+|---|---|---|
+| Kệ trạm (tâm lỗ) | (279; 0) mm, mặt mica cao 43 mm | **Giữ (279; 0) mm, mặt mica cao 65 mm**: chân 62 mm + mica 3 mm. GY-33 vẫn sát mặt dưới mica |
+| Vùng vứt bỏ (tâm, 80 × 80 mm) | r = 285 mm, góc +30° → (246,8; 142,5) mm | **r = 310 mm, góc +30° → (268,5; 155,0) mm** |
+| Hộp 3 ngăn | tâm r = 266 mm, góc −30° | Không đổi |
+
+Nếu chân kệ làm xong không đúng 62 mm, đo chiều cao mặt mica thật và báo lại. Khi đó chỉ cần sửa `SHELF_LEG_HEIGHT` rồi xuất lại cấu hình, **không phải hiệu chuẩn lại servo**.
 
 | Phần | Trạng thái | Hệ quả |
 |---|---|---|
-| Đế, vai, khuỷu (MG996R) | Đã hiệu chuẩn (`[DO-THAT]`, sai số dư 0,45–0,58°) | Firmware phát xung cho GPIO25, 26, 27 |
+| Đế, vai, khuỷu (MG996R) | Hiệu chuẩn lại 2026-11-30: đế dư 0,45°; vai + khuỷu fit vị trí đầu kẹp dư RMS 2,5 mm, kiểm tra độc lập lệch ≤ 3 mm | Home = **1487 / 1369 / 1480 µs** (vai không còn ở 1500 µs) |
 | Kẹp (SG90 mới) | Đã hiệu chuẩn 2026-11-30 (`[DO-THAT]`, sai số dư 0,22°, `GRIP_PULSE_MEASURED = True`) | Firmware phát xung GPIO33: đóng 1877 µs, giữ nắp (15°) 1694 µs, chạm nắp (21,27°) 1618 µs, mở (40°) 1389 µs |
 | Mô hình màu | `include/color_model.h` có sẵn | Board mới chưa có model trong NVS nên firmware dùng model biên dịch sẵn này |
 
@@ -30,54 +40,61 @@ Chuẩn bị an toàn giống bước B0 của `hieu_chuan_servo.md`: tắt S1, 
 
 ```
 RATE 50
-LIM J1 600 2400
-LIM J2 1400 2150
-LIM J3 700 1550
+LIM J1 700 2300
+LIM J2 1300 2000
+LIM J3 850 1550
 ON J1
 ON J2
 ON J3 1490
+SEL J2
+US 1369
+SEL J1
+US 1487
+SEL J3
+US 1480
 ```
+`ON` nhảy ngay tới 1500 µs (đúng tư thế tay đang nằm sau buổi hiệu chuẩn), sau đó `US` đưa chậm về Home mới. Ở Home mới cánh tay chính ngả về sau khoảng 12° so với tư thế ở 1500 µs.
 
-Xung của từng tư thế, tính bằng `mk2_kinematics.to_pulse()` với số hiệu chuẩn hiện tại (điểm công tác là tâm nắp):
+Xung của từng tư thế, tính bằng `mk2_kinematics.to_pulse()` với số hiệu chuẩn 2026-11-30 (điểm công tác là tâm nắp). Toàn bộ chu trình mô phỏng (`run_sort.py --foreign 2`, 11/11 nắp đúng đích) dùng J1 763–2216, J2 1368–1933, J3 853–1476 µs, tức là nằm trong các giới hạn cơ khí thật (J2 ≤ 2030, J3 ≥ 830):
 
 | Tư thế | p (mm) | Góc khớp θ₁ / θ₂ / φ (°) | Xung J1 / J2 / J3 (µs) |
 |---|---|---|---|
-| Home | — | 0 / 90 / 0 | 1500 / 1500 / 1490 |
-| Trạm: phía trên | (279; 0; 99) | −0,10 / 57,94 / −48,54 | 1503 / 1906 / 925 |
-| Trạm: điểm kẹp | (279; 0; 59) | −0,10 / 43,50 / −61,09 | 1503 / 2088 / 779 |
-| Ngăn 1 đỏ: thả | (280,6; −162; 116) | −30,08 / 48,09 / −32,61 | 2327 / 2030 / 1111 |
-| Ngăn 2 xanh lá: thả | (230,4; −133; 116) | −30,10 / 67,52 / −44,75 | 2328 / 1784 / 969 |
-| Ngăn 3 trắng: thả | (180,1; −104; 116) | −30,13 / 87,97 / −50,65 | 2328 / 1526 / 901 |
-| Vứt bỏ: phía trên | (246,8; 142,5; 99) | 29,90 / 56,17 / −47,22 | 678 / 1928 / 941 |
-| Vứt bỏ: thả | (246,8; 142,5; 66) | 29,90 / 44,79 / −57,41 | 678 / 2072 / 822 |
+| Home | — | 0 / 90 / 0 | 1487 / 1369 / 1480 |
+| Trạm: phía trên | (279; 0; 121) | −0,10 / 64,76 / −40,70 | 1489 / 1639 / 1017 |
+| Trạm: điểm kẹp | (279; 0; 81) | −0,10 / 51,70 / −54,51 | 1489 / 1778 / 859 |
+| Ngăn 1 đỏ: thả | (280,6; −162; 116) | −30,08 / 48,09 / −32,61 | 2215 / 1817 / 1109 |
+| Ngăn 2 xanh lá: thả | (230,4; −133; 116) | −30,10 / 67,52 / −44,75 | 2215 / 1609 / 970 |
+| Ngăn 3 trắng: thả | (180,1; −104; 116) | −30,13 / 87,97 / −50,65 | 2216 / 1391 / 903 |
+| Vứt bỏ: phía trên | (268,5; 155; 121) | 29,91 / 54,25 / −34,52 | 763 / 1751 / 1087 |
+| Vứt bỏ: thả | (268,5; 155; 66) | 29,91 / 38,48 / −50,09 | 763 / 1920 / 910 |
 
 **Thứ tự đổi xung** để tay không quét xuống mặt bàn: khi đi ra, đổi **J3 trước**, rồi J2, rồi J1. Khi về Home thì làm ngược lại (J1, J2, rồi J3). Ví dụ từ Home tới "Trạm: phía trên":
 ```
 SEL J3
-US 925
+US 1017
 SEL J2
-US 1906
+US 1639
 SEL J1
-US 1503
+US 1489
 ```
 
 Ở mỗi tư thế, kiểm tra:
 - **Chiều quay.** Ngăn hộp nằm bên **phải** robot (y âm) khi đứng sau robot nhìn ra trước. Vùng vứt bỏ nằm bên **trái**. Nếu đế quay ngược thì dấu của dữ liệu `chord` bị ghi ngược: dừng lại và đo lại J1.
-- **Vị trí.** Tâm giữa hai ngón kẹp phải nằm gần đúng điểm p. Ví dụ ở "Trạm: phía trên", tâm kẹp ở ngay trên tâm kệ và cao hơn mặt kệ 56 mm (99 − 43). Lệch vài mm là bình thường vì đế có độ rơ và cánh tay bị võng.
-- **"Trạm: điểm kẹp" làm sau cùng.** Đây là tư thế sát giới hạn nhất (θ₂ cách cận dưới 1,0°). Mô phỏng còn cho thấy tay võng làm ngón kẹp chỉ cách mặt kệ khoảng 3 mm (đề cương mục 6.2). Đi từ "phía trên" xuống bằng các bước nhỏ và dừng ngay nếu ngón chạm kệ.
+- **Vị trí.** Tâm giữa hai ngón kẹp phải nằm gần đúng điểm p. Ví dụ ở "Trạm: phía trên", tâm kẹp ở ngay trên tâm kệ và cao hơn mặt kệ 56 mm (121 − 65); đáy gripper cao khoảng 113,5 mm so với mặt bàn. Lệch vài mm là bình thường vì đế có độ rơ và cánh tay bị võng.
+- **"Trạm: điểm kẹp" làm sau cùng.** Đây là tư thế sát giới hạn nhất: J3 = 859 µs, cách giới hạn lệnh 850 µs và điểm chặn cơ khí 830 µs. Theo mô hình, mép dưới ngón kẹp cách mặt mica 8,5 mm (`check_sort_layout.py` [2]), còn sai số mô hình đo được khoảng 3 mm. Đi từ "phía trên" xuống bằng các bước nhỏ và dừng ngay nếu ngón chạm kệ.
 
 Xong thì đưa tay về Home theo thứ tự ngược lại, gõ `STOP` rồi tắt S1.
 
 ## 3. Nạp firmware `robot` và về Home
 
 1. Tắt S1. Dây OUT+ Buck 2 **vẫn tháo** vì bạn cần USB để gửi lệnh.
-2. **Đặt tay về gần Home bằng tay.** Firmware không có cảm biến vị trí, nên ngay khi khởi động nó phát xung Home (1500 / 1500 / 1490 µs) và lệnh kẹp mở 40° (1389 µs). Nếu tay đang ở xa Home, servo sẽ giật về Home với tốc độ tối đa. Không để vật gì giữa hai ngón kẹp.
+2. **Đặt tay về gần Home bằng tay.** Firmware không có cảm biến vị trí, nên ngay khi khởi động nó phát xung Home (1487 / 1369 / 1480 µs) và lệnh kẹp mở 40° (1389 µs). Nếu tay đang ở xa Home, servo sẽ giật về Home với tốc độ tối đa. Kết thúc mục 2 bằng `US` về đúng 1487 / 1369 / 1480 µs rồi mới tắt S1, khi đó tay đã nằm đúng Home. Không để vật gì giữa hai ngón kẹp.
 3. Cắm USB, nạp `pio run -e robot -t upload`, mở monitor. Phải thấy hai dòng:
    ```
    # arm: task 20 ms, ARM_OUTPUT_ENABLED=1 (phat xung)
    ```
    Nếu còn thấy dòng `# arm: kep CHUA hieu chuan ...` thì `arm_config.h` chưa được xuất lại: dừng và kiểm tra.
-4. Gõ `ARM STATUS`. Dòng trả về phải có `output=1` và `us=1500/1500/1490/1389` (số thứ tư là xung kẹp mở 40°).
+4. Gõ `ARM STATUS`. Dòng trả về phải có `output=1` và `us=1487/1369/1480/1389` (số thứ tư là xung kẹp mở 40°).
 5. Bật S1. Tay giữ ở Home.
 
 **Dừng khẩn cấp:** gõ `ARM OFF` (ngừng xung, servo thả lỏng) hoặc tắt S1. Sau `ARM OFF`, đỡ tay về Home rồi nhấn **EN** để bật lại. Lệnh này chốt, không tự bật lại được bằng lệnh khác.

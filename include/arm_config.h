@@ -1,6 +1,6 @@
 // arm_config.h - SINH TU DONG boi eezybot_mk2_sim/tools/export_arm_config.py tu params.py. KHONG SUA TAY:
 // sua eezybot_mk2_sim/params.py roi chay lai `python tools/export_arm_config.py`.
-// Nguon: params.py + sort_scene.py, SHA-256 6187aa2ff6bd8915
+// Nguon: params.py + sort_scene.py, SHA-256 14dea08552077c58
 // Don vi: mm, do, giay. Goc khop: theta1 = de, theta2 = canh tay chinh so voi phuong ngang,
 // phi = tay ngang so voi phuong ngang (servo khuyu dat phi tuyet doi), phi - theta2 = goc khuyu tuong doi.
 #pragma once
@@ -32,18 +32,18 @@ constexpr float TOOL_DY = 0.48f;
 // duoi day giong mk2_kinematics.within_limits().
 constexpr float THETA1_MIN = -45.0f;
 constexpr float THETA1_MAX = 45.0f;
-constexpr float THETA2_MIN = 42.5f;
+constexpr float THETA2_MIN = 28.2f;
 constexpr float THETA2_MAX = 125.0f;
-constexpr float PHI_MIN = -65.0f;
+constexpr float PHI_MIN = -57.1f;
 constexpr float PHI_MAX = 20.0f;
 constexpr float ELBOW_MIN = -145.0f;  // phi - theta2
 constexpr float ELBOW_MAX = -60.0f;
 // Tam lenh actuator (do): de = BASE_GEAR_RATIO * theta1, vai = theta2 - 90, khuyu = phi
 constexpr float CTRL_BASE_MIN = -90.0f;
 constexpr float CTRL_BASE_MAX = 90.0f;
-constexpr float CTRL_SHOULDER_MIN = -57.0f;
+constexpr float CTRL_SHOULDER_MIN = -59.0f;
 constexpr float CTRL_SHOULDER_MAX = 40.0f;
-constexpr float CTRL_ELBOW_MIN = -62.5f;
+constexpr float CTRL_ELBOW_MIN = -55.3f;
 constexpr float CTRL_ELBOW_MAX = 17.5f;
 
 // ---- Anh xa goc khop -> goc servo (do) [GIA-DINH, phai hieu chuan] (params.py muc 4):
@@ -61,8 +61,8 @@ constexpr float HOME_PHI = 0.0f;
 
 // ---- Anh xa goc khop -> do rong xung (us) [DO-THAT] (params.py muc 4, tools/servo_cal cua firmware):
 //   us[i] = SERVO_PULSE_HOME_US[i] + SERVO_PULSE_PER_DEG[i] * (q_i - HOME_i), q = (theta1, theta2, phi) do
-constexpr float SERVO_PULSE_HOME_US[3] = {1500.0f, 1500.0f, 1490.1f};
-constexpr float SERVO_PULSE_PER_DEG[3] = {-27.4924f, -12.6536f, 11.639f};
+constexpr float SERVO_PULSE_HOME_US[3] = {1486.7f, 1368.9f, 1480.5f};
+constexpr float SERVO_PULSE_PER_DEG[3] = {-24.2054f, -10.6931f, 11.399f};
 constexpr unsigned MG996R_MIN_US = 500, MG996R_MAX_US = 2500;  // gioi han phan mem [CHON]
 // Kep: us = GRIP_PULSE_CLOSED_US + GRIP_PULSE_PER_DEG * (goc truc SG90 / GRIPPER_GEAR_RATIO)  [DO-THAT]
 constexpr float GRIP_PULSE_CLOSED_US = 1877.3f;
@@ -91,12 +91,12 @@ constexpr float DROP_WAIT_S = 0.6f;  // cho nap roi sau khi mo kep
 // ---- Chu trinh phan loai: diem 'cap' (tam nap khi kep, mm, he the gioi; dung TOOL_CAP_*) — sort_scene.task_points()
 constexpr float DROP_HEIGHT_ABOVE_BIN = 50.0f;  // day nap cach mat tren hop / mat ban khi tha
 constexpr float PRE_GRASP_LIFT = 40.0f;
-constexpr Point3 P_GRASP = {279.0f, 0.0f, 59.0f};  // diem kep tai tram
-constexpr Point3 P_PRE_GRASP = {279.0f, 0.0f, 99.0f};  // phia tren diem kep
+constexpr Point3 P_GRASP = {279.0f, 0.0f, 81.0f};  // diem kep tai tram
+constexpr Point3 P_PRE_GRASP = {279.0f, 0.0f, 121.0f};  // phia tren diem kep
 constexpr Point3 P_DROP_RED = {280.592231f, -162.0f, 116.0f};  // ngan 1
 constexpr Point3 P_DROP_GREEN = {230.362757f, -133.0f, 116.0f};  // ngan 2
 constexpr Point3 P_DROP_WHITE = {180.133284f, -104.0f, 116.0f};  // ngan 3
-constexpr Point3 P_REJECT_PRE = {246.81724f, 142.5f, 99.0f};  // phia tren vung vut bo, roi ha thang
-constexpr Point3 P_DROP_REJECT = {246.81724f, 142.5f, 66.0f};
+constexpr Point3 P_REJECT_PRE = {268.467875f, 155.0f, 121.0f};  // phia tren vung vut bo, roi ha thang
+constexpr Point3 P_DROP_REJECT = {268.467875f, 155.0f, 66.0f};
 
 }  // namespace armcfg

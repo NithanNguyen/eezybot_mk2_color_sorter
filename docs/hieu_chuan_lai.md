@@ -1,5 +1,7 @@
 # Hiệu chuẩn lại vai, khuỷu và đế (không cần thước đo góc)
 
+> **Kết quả 2026-11-30** (`measurements_v2.csv`, commit `4340ebe`): đế 1486,7 µs / −24,2054 µs/độ (dư 0,45°); vai 1368,9 / −10,6931; khuỷu 1480,5 / +11,3990 (dư RMS 2,51 mm, lớn nhất 5,0 mm). RMS vượt ngưỡng 1,5 mm của mục 5 nhưng được chấp nhận vì: (1) không biến thể mô hình nào (lệch độ cao, chiều dài khâu, phi tuyến, độ rơ) giảm RMS dưới 2 mm, nên phần dư chủ yếu là sai số đọc thước và độ rơ; (2) kiểm tra độc lập ở 1906/925 µs lệch ≤ 3 mm và ở 2030/830 µs lệch 2,6 mm; (3) dung sai gắp–thả (khe ngón–nắp 8,9 mm mỗi bên, lòng ngăn 55 × 60 mm) lớn hơn nhiều. Đã đưa vào `params.py` và chạy lại bố trí; xem `docs/chay_lan_dau.md` mục 0.
+
 Tài liệu này thay bước B3 của `docs/hieu_chuan_servo.md` cho **J1, J2, J3**. Số của kẹp (SG90, đo 2026-11-30) giữ nguyên.
 
 ## 0. Vì sao phải đo lại
