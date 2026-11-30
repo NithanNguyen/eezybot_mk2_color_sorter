@@ -71,6 +71,8 @@ python3 tools/colorcal/colorcal.py wizard   # 3. hiệu chuẩn màu (đóng Ser
 
 Kết quả: `reports/color/report.md` và `include/color_model.h`. Nên commit cả `data/color/` để lưu lại lần hiệu chuẩn.
 
+Mỗi mẫu được ghi ngay vào CSV, nên nếu bị gián đoạn chỉ cần chạy lại `wizard` (giữ `k`) để thu tiếp phần còn thiếu. Khi mất phản hồi, `colorcal.py` tự thử lại tối đa 3 lần, kết nối lại, đặt lại mức LED và in các dòng nhận được từ ESP32 để chẩn đoán.
+
 Muốn chạy thử không cần phần cứng, thêm `--sim --yes --ws /tmp/sim`. Số liệu khi đó là giả lập.
 
 Sau khi hiệu chuẩn xong, mở Serial Monitor (115200 baud). Gửi `AUTO 1` để bật chu trình phân loại, `AUTO 0` để tắt, `STATUS` để xem số nắp đã phân loại. `AUTO BOOT 1` (lưu NVS) làm firmware tự bật `AUTO` 5 s sau khi cấp nguồn, để chạy bằng công tắc S1 mà không cần USB; xem `docs/chay_lan_dau.md` mục 6.
