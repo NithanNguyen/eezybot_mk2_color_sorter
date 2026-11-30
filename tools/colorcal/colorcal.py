@@ -11,6 +11,7 @@ Lenh (chay tu thu muc goc repo):
   python3 tools/colorcal/colorcal.py ports | check | tune | train | push | live | report
   python3 tools/colorcal/colorcal.py collect --set train --n 30
   python3 tools/colorcal/colorcal.py collect --set test --n 20 --labels green,red,white,empty,other
+  (--n = TONG so mau moi nhan: chay lai chi thu phan con thieu, du lieu da ghi duoc giu)
   python3 tools/colorcal/colorcal.py evaluate --device
 Tuy chon chung: --port, --ws <thu muc lam viec>, --sim (thiet bi MO PHONG), --yes, -v
 """
@@ -47,6 +48,8 @@ LED_DEFAULT, LED_MAX = 3, 10
 DEFAULT_CFG = {"led": LED_DEFAULT, "navg": 5, "settle_ms": 300}
 READ_INTERVAL_MS = 120          # = ColorClassifier::READ_INTERVAL_MS
 RAW_MAX = 65535                 # = colormath::RAW_MAX
+MEAS_TRIES = 3                  # so lan thu moi phep do khi mat phan hoi
+BOOT_MARKS = ("rst:0x", "Brownout", "# READY")      # dong cho biet ESP32 vua khoi dong lai
 PLATEAU_GAIN = 1.02             # sang hon 1 muc ma C tang < 2% -> co the bao hoa (tune)
 DEFAULT_K_SIGMA = 3.0           # d_max = max_k(mean_k + K*std_k)
 MIN_SAMPLES = 5
@@ -147,31 +150,41 @@ class Device:
     def __init__(self, port=None, baud=115200, sim=False, verbose=False):
         self.verbose = verbose
         self.sim = sim
+        self.port, self.baud = port, baud
+        self.log = []                   # cac dong nhan duoc gan nhat (chan doan khi loi)
         if sim:
             self.ser = SimSerial()
             print("[i] Dùng THIẾT BỊ MÔ PHỎNG (--sim). Số liệu là giả lập, chỉ để chạy thử phần mềm.")
         else:
-            self.ser = self._open_serial(port, baud)
-        self._handshake()
+            self.port = port or auto_port()
+            self.ser = self._open_serial(self.port, baud)
+        if not self._handshake():
+            die("ESP32 không trả lời PING. Kiểm tra: đã nạp firmware (pio run -e robot -t upload), "
+                "đúng cổng, baud 115200; thử nhấn nút EN.")
 
     @staticmethod
-    def _open_serial(port, baud):
-        try:
-            import serial  # pyserial
-        except ImportError:
-            die("Thiếu pyserial: pip3 install -r tools/colorcal/requirements.txt")
-        if not port:
-            port = auto_port()
+    def _new_serial(port, baud):
+        import serial  # pyserial
         ser = serial.Serial()
         ser.port, ser.baudrate, ser.timeout = port, baud, 0.2
+        ser.write_timeout = 2.0
         ser.dtr = False          # DTR/RTS = False truoc open(): khong vao bootloader
         ser.rts = False
         try:
             ser.exclusive = True
         except (AttributeError, ValueError):
             pass
+        ser.open()
+        return ser
+
+    @classmethod
+    def _open_serial(cls, port, baud):
         try:
-            ser.open()
+            import serial  # pyserial
+        except ImportError:
+            die("Thiếu pyserial: pip3 install -r tools/colorcal/requirements.txt")
+        try:
+            ser = cls._new_serial(port, baud)
         except serial.SerialException as e:
             die("Không mở được {}: {}\n    -> Đóng Serial Monitor; kiểm tra quyền "
                 "(sudo usermod -aG dialout $USER rồi đăng xuất).".format(port, e))
@@ -180,9 +193,9 @@ class Device:
 
     def _handshake(self):
         time.sleep(0 if self.sim else 0.3)
-        self.ser.reset_input_buffer()
         for _ in range(6):
             try:
+                self.drain()
                 self.cmd("PING", "OK PONG", timeout=1.0)
                 if not self.sim:
                     # Firmware co AUTO BOOT co the dang tu chay chu trinh: tat AUTO truoc khi hieu chuan
@@ -191,11 +204,42 @@ class Device:
                         self.cmd("AUTO 0", "OK AUTO", timeout=1.0)
                     except DeviceError:
                         pass
-                return
+                return True
             except DeviceError:
                 time.sleep(0 if self.sim else 0.5)
-        die("ESP32 không trả lời PING. Kiểm tra: đã nạp firmware (pio run -e robot -t upload), "
-            "đúng cổng, baud 115200; thử nhấn nút EN.")
+        return False
+
+    def reopen(self):
+        """Dong va mo lai cong (cong co the doi ten sau khi USB rot, vd. ttyUSB0 -> ttyUSB1)."""
+        if self.sim:
+            return
+        self.close()
+        time.sleep(1.5)
+        from serial.tools import list_ports
+        found = [p.device for p in list_ports.comports()
+                 if p.device.startswith(("/dev/ttyUSB", "/dev/ttyACM", "COM"))]
+        if self.port not in found and len(found) == 1:
+            print("  [i] Cổng đổi: {} -> {}".format(self.port, found[0]))
+            self.port = found[0]
+        try:
+            self.ser = self._new_serial(self.port, self.baud)
+        except Exception as e:                          # cong chua xuat hien lai
+            raise DeviceError("Chưa mở lại được {}: {}".format(self.port, e))
+
+    def recover(self):
+        """Dong bo lai: thu PING tren cong dang mo truoc, khong duoc thi mo lai cong."""
+        if self._handshake():
+            return
+        self.reopen()
+        if not self._handshake():
+            raise DeviceError("ESP32 vẫn không trả lời sau khi mở lại cổng")
+
+    def drain(self):
+        """Bo phan hoi cu con trong bo dem, de khong nham ket qua cua phep do truoc."""
+        try:
+            self.ser.reset_input_buffer()
+        except Exception as e:                          # termios.error khong thuoc OSError
+            raise DeviceError("Mất kết nối serial: {}".format(e))
 
     def close(self):
         try:
@@ -206,10 +250,16 @@ class Device:
     def cmd(self, line, prefix, timeout=5.0):
         if self.verbose:
             print("  >> " + line)
-        self.ser.write((line + "\n").encode())
+        try:
+            self.ser.write((line + "\n").encode())
+        except Exception as e:
+            raise DeviceError("Mất kết nối serial: {}".format(e))
         deadline = time.time() + timeout
         while time.time() < deadline:
-            raw = self.ser.readline()
+            try:
+                raw = self.ser.readline()
+            except Exception as e:
+                raise DeviceError("Mất kết nối serial: {}".format(e))
             if not raw:
                 if self.sim:
                     break
@@ -219,6 +269,7 @@ class Device:
                 print("  << " + resp)
             if not resp:
                 continue
+            self.log = (self.log + [resp])[-30:]
             if resp.startswith("#"):
                 if "ERR" in resp or "LED" in resp:
                     print("  [thiết bị] " + resp[1:].strip())
@@ -245,6 +296,40 @@ class Device:
         f = self.cmd("MEAS {} {}".format(int(navg), int(settle_ms)), "MEAS,", timeout=timeout).split(",")
         return {"R": float(f[1]), "G": float(f[2]), "B": float(f[3]), "C": float(f[4]),
                 "sat": int(f[5]), "led": int(f[6])}
+
+    def measure_retry(self, navg, settle_ms, led, tries=MEAS_TRIES):
+        """measure() co thu lai. led = muc LED bat buoc (ESP32 khoi dong lai se dat LED theo model cu)."""
+        last = None
+        for i in range(1, tries + 1):
+            self.log = []
+            try:
+                self.drain()
+                m = self.measure(navg, settle_ms)
+                if m["led"] == led:
+                    return m
+                last = DeviceError("LED đang ở mức {} thay vì {} (ESP32 đã khởi động lại?)".format(m["led"], led))
+            except (DeviceError, ValueError, IndexError) as e:      # ValueError/IndexError: dong bi hong
+                last = DeviceError(str(e))
+            print("  [!] Lần {}/{}: {}".format(i, tries, last))
+            self._explain()
+            try:
+                self.recover()
+                self.set_led(led)
+                time.sleep(0 if self.sim else 0.4)       # cho GY-33 cap nhat sau khi doi LED
+            except DeviceError as e:
+                last = e
+                print("  [!] Chưa khôi phục được: {}".format(e))
+        raise last
+
+    def _explain(self):
+        if any(k in ln for ln in self.log for k in BOOT_MARKS):
+            print("  [chẩn đoán] ESP32 vừa KHỞI ĐỘNG LẠI (kiểm tra cáp/nguồn USB). Log nhận được:")
+        elif self.log:
+            print("  [chẩn đoán] Các dòng nhận được:")
+        else:
+            print("  [chẩn đoán] Không nhận được byte nào hợp lệ từ ESP32.")
+        for ln in self.log[-8:]:
+            print("      | " + ln)
 
     @staticmethod
     def _parse_cls(resp):
@@ -655,7 +740,7 @@ def cmd_tune(ctx):
     rows = {}
     for lv in range(LED_MAX, -1, -1):                   # toi -> sang
         dev.set_led(lv)
-        m = dev.measure(3, 400)
+        m = dev.measure_retry(3, 400, lv)
         rows[lv] = m
         print("  LED {:>2}: R={:>6.0f} G={:>6.0f} B={:>6.0f} C={:>6.0f}{}".format(
             lv, m["R"], m["G"], m["B"], m["C"], "  (bão hòa 65535)" if m["sat"] else ""))
@@ -714,15 +799,23 @@ def cmd_collect(ctx, set_name=None, labels=None, n=None):
     dev = ctx.device()
     dev.set_led(cfg["led"])
     path = ctx.csv_path(set_name)
+    old = read_rows(path)
+    if any(r[key] != cfg[key] for r in old for key in CFG_KEYS):
+        die("{} có mẫu đo bằng cấu hình khác ({}). Xoá hoặc đổi tên file rồi chạy lại."
+            .format(path.name, cfg_str(cfg)))
+    have = {l: sum(r["label"] == l for r in old) for l in labels}
     every = getattr(a, "every", 0.0) or 0.0
     print("\n=== THU DỮ LIỆU '{}' -> {} ===\nCấu hình: {}".format(set_name, path, cfg_str(cfg)))
     print("Mỗi mẫu: nhấc nắp ra rồi đặt lại (xoay một góc khác) để dữ liệu chứa sai lệch vị trí thật.")
     for lab in labels:
         dev.set_sim_object(lab)
-        if ctx.ask("\n--- '{}' ({}): {} mẫu. {}. Enter = bắt đầu, s = bỏ qua: ".format(
-                lab, VI[lab], n, HOWTO[lab])).strip().lower() == "s":
+        if have[lab] >= n:
+            print("\n--- '{}' ({}): đã đủ {}/{} mẫu, bỏ qua.".format(lab, VI[lab], have[lab], n))
             continue
-        k, n_sat = 0, 0
+        if ctx.ask("\n--- '{}' ({}): đã có {}/{} mẫu. {}. Enter = bắt đầu, s = bỏ qua: ".format(
+                lab, VI[lab], have[lab], n, HOWTO[lab])).strip().lower() == "s":
+            continue
+        k, n_sat, n_fail = have[lab], 0, 0
         while k < n:
             if every > 0 and not ctx.yes:
                 for t in range(int(math.ceil(every)), 0, -1):
@@ -734,15 +827,24 @@ def cmd_collect(ctx, set_name=None, labels=None, n=None):
                             .format(lab, k + 1, n)).strip().lower()
                 if r == "q":
                     print("[i] Dừng. Dữ liệu đã lưu tới mẫu trước.")
-                    return
+                    return False
                 if r == "s":
                     break
                 if r == "u":
-                    if k > 0 and _pop_last_row(path):
+                    if k > have[lab] and _pop_last_row(path):     # chi xoa mau lay trong lan chay nay
                         k -= 1
                         print("  [i] Đã xoá mẫu vừa lấy.")
                     continue
-            m = dev.measure(cfg["navg"], cfg["settle_ms"])
+            try:
+                m = dev.measure_retry(cfg["navg"], cfg["settle_ms"], cfg["led"])
+            except DeviceError as e:
+                n_fail += 1
+                print("  [x] Chưa đo được: {}\n      Đã lưu {}/{} mẫu '{}'. Kiểm tra cáp USB, nhấn EN "
+                      "nếu cần.".format(e, k, n, lab))
+                if (every > 0 or ctx.yes) and n_fail >= 3:
+                    die("Lỗi thiết bị liên tục. Chạy lại cùng lệnh để thu tiếp phần còn thiếu.")
+                continue
+            n_fail = 0
             if m["sat"]:
                 n_sat += 1
                 print("  [!] Bão hòa (65535) - mẫu bị bỏ.")
@@ -760,6 +862,7 @@ def cmd_collect(ctx, set_name=None, labels=None, n=None):
             print("  [✓] {:>2}/{}  C={:>7.0f}  r={:.4f}  g={:.4f}".format(
                 k, n, m["C"], m["R"] / s if s else 0, m["G"] / s if s else 0))
     print("[✓] Xong. {} có {} mẫu.".format(path.name, len(read_rows(path))))
+    return True
 
 
 # ----------------------------------------------------------------------------- lenh: train
@@ -1005,15 +1108,14 @@ def cmd_report(ctx):
 
 # ----------------------------------------------------------------------------- lenh: wizard
 def _existing(ctx, path, what):
-    """'keep' | 'append' | 'overwrite' cho file du lieu da co."""
+    """File du lieu da co: giu (collect chi thu phan thieu) hoac xoa de thu lai."""
     if not path.exists():
-        return "overwrite"
-    r = ctx.ask("\n{} đã có {} mẫu. [k] dùng luôn / [a] thu thêm / [o] xoá và thu lại (mặc định k): "
-                .format(what, len(read_rows(path))), default="k").strip().lower()
-    if r == "o":
+        return
+    r = ctx.ask("\n{} đã có {} mẫu. [k] giữ và thu tiếp phần còn thiếu / [o] xoá và thu lại "
+                "(mặc định k): ".format(what, len(read_rows(path))), default="k").strip().lower()
+    if r == "o" and ctx.ask("Xoá hẳn {}? Gõ 'xoa' để xác nhận: ".format(what),
+                            default="xoa").strip().lower() == "xoa":
         path.unlink()
-        return "overwrite"
-    return "append" if r == "a" else "keep"
 
 
 def cmd_wizard(ctx):
@@ -1038,8 +1140,10 @@ def cmd_wizard(ctx):
                     print("[!] Cấu hình đổi -> {} đổi tên thành .old".format(p.name))
 
     print("\n[3/7] Thu dữ liệu HUẤN LUYỆN")
-    if _existing(ctx, ctx.csv_path("train"), "train.csv") != "keep":
-        cmd_collect(ctx, "train", list(CLASSES) + ["empty"], a.n_train)
+    _existing(ctx, ctx.csv_path("train"), "train.csv")
+    if not cmd_collect(ctx, "train", list(CLASSES) + ["empty"], a.n_train):
+        print("[i] Chạy lại 'wizard' để thu tiếp.")
+        return
 
     print("\n[4/7] Huấn luyện")
     cmd_train(ctx)
@@ -1048,12 +1152,14 @@ def cmd_wizard(ctx):
     cmd_push(ctx)
 
     print("\n[6/7] Thu dữ liệu KIỂM TRA (độc lập, thu SAU khi huấn luyện)")
-    if _existing(ctx, ctx.csv_path("test"), "test.csv") != "keep":
-        labels = list(CLASSES) + ["empty"]
-        if ctx.ask("Thêm nhãn 'other' (vật lạ) để kiểm tra chức năng vứt bỏ? [Y/n]: ",
-                   default="y").strip().lower() != "n":
-            labels.append("other")
-        cmd_collect(ctx, "test", labels, a.n_test)
+    _existing(ctx, ctx.csv_path("test"), "test.csv")
+    labels = list(CLASSES) + ["empty"]
+    if ctx.ask("Thêm nhãn 'other' (vật lạ) để kiểm tra chức năng vứt bỏ? [Y/n]: ",
+               default="y").strip().lower() != "n":
+        labels.append("other")
+    if not cmd_collect(ctx, "test", labels, a.n_test):
+        print("[i] Chạy lại 'wizard' để thu tiếp.")
+        return
 
     print("\n[7/7] Đánh giá + kiểm tra tương đương firmware")
     a.set, a.device = "test", True
@@ -1085,7 +1191,7 @@ def build_parser():
     c = sp.add_parser("collect")
     c.add_argument("--set", default="train", help="train | test")
     c.add_argument("--labels", default="green,red,white,empty", help="vd. green,red,white,empty,other")
-    c.add_argument("--n", type=int, default=30, help="số mẫu mỗi nhãn")
+    c.add_argument("--n", type=int, default=30, help="tổng số mẫu mỗi nhãn (chỉ thu phần còn thiếu)")
     c.add_argument("--every", type=float, default=0.0, help="tự lấy mẫu mỗi N giây thay vì nhấn Enter")
     tr = sp.add_parser("train")
     tr.add_argument("--k-sigma", type=float, default=DEFAULT_K_SIGMA, help="K trong d_max = max(d̄ + Kσ)")
