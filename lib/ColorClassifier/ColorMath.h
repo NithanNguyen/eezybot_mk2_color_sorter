@@ -36,6 +36,7 @@ struct Result {
   Label nearest;
   float dist;
   float rn, gn;
+  float c;                      // kenh C cua phep do (Sorter dung de kiem tra on dinh)
   bool saturated;
 };
 
@@ -57,6 +58,7 @@ inline bool modelValid(const Model& m) {
 inline Result classify(const Model& m, float R, float G, float B, float C, bool saturated) {
   Result res;
   res.saturated = saturated;
+  res.c = C;
   float s = R + G + B;
   res.rn = (s > 0.0f) ? R / s : 0.0f;
   res.gn = (s > 0.0f) ? G / s : 0.0f;

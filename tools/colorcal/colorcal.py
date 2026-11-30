@@ -4,7 +4,7 @@ colorcal.py - Hieu chuan va danh gia phan loai mau nap chai (xanh la / do / tran
 bang module GY-33 (TCS34725, che do MCU_IIC) tren firmware env "robot" cua repo nay.
 
 Phuong phap: r = R/(R+G+B), g = G/(R+G+B) tu RGBC tho; tam lop gan nhat (Euclid);
-khoang cach > d_max -> khong xac dinh (vut bo); |C - C_empty| < C_margin -> khong co nap.
+khoang cach > d_max -> khong xac dinh (vut bo), d_max = max(max_k(d_k + K.sigma_k), f.D_min/2); |C - C_empty| < C_margin -> khong co nap.
 
 Lenh (chay tu thu muc goc repo):
   python3 tools/colorcal/colorcal.py wizard     # toan bo quy trinh (khuyen dung)
@@ -51,7 +51,8 @@ RAW_MAX = 65535                 # = colormath::RAW_MAX
 MEAS_TRIES = 3                  # so lan thu moi phep do khi mat phan hoi
 BOOT_MARKS = ("rst:0x", "Brownout", "# READY")      # dong cho biet ESP32 vua khoi dong lai
 PLATEAU_GAIN = 1.02             # sang hon 1 muc ma C tang < 2% -> co the bao hoa (tune)
-DEFAULT_K_SIGMA = 3.0           # d_max = max_k(mean_k + K*std_k)
+DEFAULT_K_SIGMA = 3.0           # d_max thong ke = max_k(mean_k + K*std_k)
+DEFAULT_DMAX_FRAC = 0.5         # d_max toi thieu = f * D_min/2 (D_min: khoang cach tam lop nho nhat)
 MIN_SAMPLES = 5
 CFG_KEYS = ("led", "navg", "settle_ms")
 CSV_FIELDS = ["time", "set", "label", "R", "G", "B", "C", "sat"] + list(CFG_KEYS)
@@ -526,7 +527,7 @@ def check_cfg_consistency(rows, what):
     return dict(zip(CFG_KEYS, keys.pop()))
 
 
-def fit_model(rows, k_sigma):
+def fit_model(rows, k_sigma, dmax_frac=DEFAULT_DMAX_FRAC):
     """Tam lop, d_max, nguong kenh C tu tap huan luyen. Tra ve (model, thong ke)."""
     stats = {"classes": {}}
     cents = []
@@ -540,12 +541,17 @@ def fit_model(rows, k_sigma):
         stats["classes"][lab] = {"n": len(sub), "centroid": c.tolist(), "d_mean": float(d.mean()),
                                  "d_std": float(d.std(ddof=1)), "d_max": float(d.max()),
                                  "c_rel_std": float(Cv.std(ddof=1) / Cv.mean())}
-    dmax = max(s["d_mean"] + k_sigma * s["d_std"] for s in stats["classes"].values())
+    dmax_stat = max(s["d_mean"] + k_sigma * s["d_std"] for s in stats["classes"].values())
     cents = np.array(cents)
     pair = {"{}-{}".format(CLASSES[i], CLASSES[j]): float(np.linalg.norm(cents[i] - cents[j]))
             for i in range(3) for j in range(i + 1, 3)}
     stats["centroid_dist"] = pair
     stats["dmin"] = min(pair.values())
+    # 30 lan dat nap can than cho sigma rat nho -> d_max thong ke qua hep cho chu trinh that.
+    # San f*D_min/2 (f < 1) giu vung chap nhan cua cac lop khong chong lan.
+    dmax_floor = dmax_frac * stats["dmin"] / 2.0
+    dmax = max(dmax_stat, dmax_floor)
+    stats["dmax_stat"], stats["dmax_floor"] = float(dmax_stat), float(dmax_floor)
     stats["sep_ratio"] = dmax / (stats["dmin"] / 2.0)    # < 1: vung chap nhan khong chong lan
 
     Ce = np.array([r["C"] for r in rows if r["label"] == "empty"])
@@ -558,7 +564,7 @@ def fit_model(rows, k_sigma):
         die("Kênh C KHÔNG tách được 'có nắp' và 'trạm trống' (nắp gần nhất cách C_empty {:.0f}, "
             "trạm trống dao động tới {:.0f}). Đổi nền trạm sang màu tối rồi thu lại nhãn 'empty'."
             .format(cap_gap, e_spread))
-    model = {"centroids": cents.tolist(), "dmax": float(dmax), "k_sigma": k_sigma,
+    model = {"centroids": cents.tolist(), "dmax": float(dmax), "k_sigma": k_sigma, "dmax_frac": dmax_frac,
              "c_empty": c_empty, "c_margin": (e_spread + cap_gap) / 2.0}
     return model, stats
 
@@ -877,7 +883,9 @@ def cmd_train(ctx):
         if n < MIN_SAMPLES:
             die("Nhãn '{}' chỉ có {} mẫu (cần >= {}; khuyến nghị 30).".format(lab, n, MIN_SAMPLES))
     cfg = check_cfg_consistency(rows, "train.csv")
-    model, st = fit_model(rows, a.k_sigma)
+    if not 0.0 <= a.dmax_frac < 1.0:
+        die("--dmax-frac phải trong [0, 1) để vùng chấp nhận các màu không chồng lấn.")
+    model, st = fit_model(rows, a.k_sigma, a.dmax_frac)
     model.update(cfg)
     model.update({"version": 2, "sensor": "GY-33 MCU_IIC", "classes": list(CLASSES),
                   "created": dt.datetime.now().isoformat(timespec="seconds"),
@@ -914,8 +922,9 @@ def cmd_train(ctx):
         if s["n"] >= 10 and s["c_rel_std"] < 0.002:
             print("  [!] Kênh C của '{}' gần như không đổi giữa các lần đặt nắp - có thể bão hòa; "
                   "thử 'tune' hoặc --led lớn hơn.".format(lab))
-    print("  d_max = {:.4f} (K = {:g})   khoảng cách tâm nhỏ nhất = {:.4f}   d_max/(D_min/2) = {:.2f}".format(
-        model["dmax"], a.k_sigma, st["dmin"], st["sep_ratio"]))
+    print("  d_max = max({:.4f} (K = {:g}), {:.4f} ({:g}·D_min/2)) = {:.4f}   D_min = {:.4f}   d_max/(D_min/2) = {:.2f}"
+          .format(st["dmax_stat"], a.k_sigma, st["dmax_floor"], a.dmax_frac, model["dmax"], st["dmin"],
+                  st["sep_ratio"]))
     if st["sep_ratio"] >= 1.0:
         print("  [!] Vùng chấp nhận của các màu chồng lấn (tỉ số >= 1). Kiểm tra lại nắp/nguồn sáng.")
     print("  C_empty = {:.1f}, C_margin = {:.1f}".format(model["c_empty"], model["c_margin"]))
@@ -1054,8 +1063,11 @@ def write_report(ctx):
              "{:.4f}".format(st["classes"][lab]["d_mean"]), "{:.4f}".format(st["classes"][lab]["d_std"]),
              "{:.4f}".format(st["classes"][lab]["d_max"])] for lab, c in zip(CLASSES, m["centroids"])]
     L.append(_md_table(["Lớp", "n", "r̄", "ḡ", "d̄", "σ_d", "d lớn nhất"], rows) + "\n")
-    L.append("- d_max = max_k(d̄_k + {:g}·σ_d,k) = **{:.4f}**; d_max / (D_min/2) = {:.2f} ({})".format(
-        m["k_sigma"], m["dmax"], st["sep_ratio"], "không chồng lấn" if st["sep_ratio"] < 1 else "CHỒNG LẤN"))
+    f = m.get("dmax_frac", 0.0)
+    L.append("- d_max = max(max_k(d̄_k + {:g}·σ_d,k), {:g}·D_min/2) = max({:.4f}, {:.4f}) = **{:.4f}**; "
+             "D_min = {:.4f}; d_max / (D_min/2) = {:.2f} ({})".format(
+                 m["k_sigma"], f, st.get("dmax_stat", m["dmax"]), st.get("dmax_floor", 0.0), m["dmax"],
+                 st["dmin"], st["sep_ratio"], "không chồng lấn" if st["sep_ratio"] < 1 else "CHỒNG LẤN"))
     c = st["c"]
     L.append("- Kênh C: C_empty = {:.1f}, trạm trống dao động ±{:.1f}, nắp gần nhất cách {:.1f} → C_margin = {:.1f}"
              .format(c["empty_mean"], c["empty_spread"], c["cap_min_gap"], m["c_margin"]))
@@ -1085,10 +1097,11 @@ def write_report(ctx):
             "trung bình {navg} lần đọc cách nhau {iv} ms. Giá trị R, G, B được chuẩn hóa thành tọa độ sắc độ "
             "r = R/(R+G+B), g = G/(R+G+B). Tâm của ba lớp được tính từ {ng}, {nr} và {nw} mẫu huấn luyện (xanh lá, "
             "đỏ, trắng); nắp được gán vào lớp có tâm gần nhất theo khoảng cách Euclid. Ngưỡng loại bỏ "
-            "d_max = {dmax:.4f} được xác định bằng max_k(d̄_k + {k:g}σ_k); nắp có khoảng cách lớn hơn d_max được đưa "
+            "d_max = {dmax:.4f} được xác định bằng max(max_k(d̄_k + {k:g}σ_k), {f:g}·D_min/2), trong đó D_min là "
+            "khoảng cách nhỏ nhất giữa hai tâm lớp; nắp có khoảng cách lớn hơn d_max được đưa "
             "vào khu vực vứt bỏ và báo lỗi qua Serial. Trạm được xem là không có nắp khi |C − {ce:.0f}| < {cm:.0f}.").format(
         led=m["led"], settle=m["settle_ms"], navg=m["navg"], iv=READ_INTERVAL_MS, ng=n["green"]["n"],
-        nr=n["red"]["n"], nw=n["white"]["n"], dmax=m["dmax"], k=m["k_sigma"], ce=m["c_empty"], cm=m["c_margin"])
+        nr=n["red"]["n"], nw=n["white"]["n"], dmax=m["dmax"], k=m["k_sigma"], f=m.get("dmax_frac", 0.0), ce=m["c_empty"], cm=m["c_margin"])
     if ev:
         met = ev["metrics"]
         lo, hi = ev["accuracy_ci95"]
@@ -1195,6 +1208,8 @@ def build_parser():
     c.add_argument("--every", type=float, default=0.0, help="tự lấy mẫu mỗi N giây thay vì nhấn Enter")
     tr = sp.add_parser("train")
     tr.add_argument("--k-sigma", type=float, default=DEFAULT_K_SIGMA, help="K trong d_max = max(d̄ + Kσ)")
+    tr.add_argument("--dmax-frac", type=float, default=DEFAULT_DMAX_FRAC,
+                    help="d_max tối thiểu = f·D_min/2 (0 = chỉ dùng quy tắc Kσ)")
     sp.add_parser("push")
     e = sp.add_parser("evaluate")
     e.add_argument("--set", default="test")
@@ -1205,6 +1220,7 @@ def build_parser():
     w.add_argument("--n-train", type=int, default=30)
     w.add_argument("--n-test", type=int, default=20)
     w.add_argument("--k-sigma", type=float, default=DEFAULT_K_SIGMA)
+    w.add_argument("--dmax-frac", type=float, default=DEFAULT_DMAX_FRAC)
     w.add_argument("--every", type=float, default=0.0)
     tune_opts(w)
     return p

@@ -134,8 +134,9 @@ python3 tools/host_compat/gen_macro_trap.py ~/.platformio/packages/framework-ard
 
 - Mỗi phép đo chờ 300 ms, sau đó lấy trung bình 5 lần đọc RGBC thô từ thanh ghi 0x00–0x07, cách nhau 120 ms.
 - Tính sắc độ r = R/(R+G+B), g = G/(R+G+B), rồi gán màu theo tâm lớp gần nhất (khoảng cách Euclid).
-- Nếu khoảng cách tới tâm gần nhất lớn hơn d_max = max(d̄ + 3σ), nắp được đưa vào khu vực **vứt bỏ** và firmware báo lỗi qua Serial.
+- Nếu khoảng cách tới tâm gần nhất lớn hơn d_max = max(max_k(d̄_k + 3σ_k), 0,5·D_min/2), nắp được đưa vào khu vực **vứt bỏ** và firmware báo lỗi qua Serial.
 - Nếu |C − C_empty| < C_margin, coi như **không có nắp** và tiếp tục chờ.
+- Ở chế độ `AUTO`, firmware chỉ gắp khi **3 phép đo liên tiếp** cùng nhãn và kênh C lệch nhau không quá 3 % (khoảng 2,3 s). Phép đo lúc nắp đang được đặt xuống hoặc nhấc ra (in `# CHO ON DINH k/3`) không dẫn tới gắp. D_min là khoảng cách nhỏ nhất giữa hai tâm lớp; sàn 0,5·D_min/2 (`--dmax-frac`) tránh d_max quá hẹp khi 30 lần đặt nắp lúc hiệu chỉnh gần như giống hệt nhau.
 
 GY-33 không cho chỉnh thời gian tích phân và độ lợi; chỉ chỉnh được mức LED (0–10, số nhỏ là sáng hơn). Firmware lưu mức LED trong model và tự đặt lại sau mỗi lần khởi động.
 
