@@ -4,6 +4,8 @@ Tài liệu này nối tiếp `docs/hieu_chuan_servo.md`. Từ bản này env `r
 
 ## 0. Trạng thái hiện tại
 
+> **2026-11-30: tạm dừng.** Kiểm tra ở mục 2 cho thấy J2/J3 sai lệch lớn (ở "Trạm: phía trên" đầu kẹp cách trục đế 310 mm, đáy gripper cao 58 mm, so với 279 mm và 91 mm trong mô phỏng), và giới hạn cơ khí thật là J2 ≤ 2030 µs, J3 ≥ 830 µs. Hiệu chuẩn lại theo `docs/hieu_chuan_lai.md` trước khi chạy `ARM SORT`. Bảng xung ở mục 2 sẽ được tính lại sau đó.
+
 | Phần | Trạng thái | Hệ quả |
 |---|---|---|
 | Đế, vai, khuỷu (MG996R) | Đã hiệu chuẩn (`[DO-THAT]`, sai số dư 0,45–0,58°) | Firmware phát xung cho GPIO25, 26, 27 |

@@ -1,0 +1,30 @@
+# Do lai 2026-11-30 theo docs/hieu_chuan_lai.md. Dong bat dau bang # bi bo qua; dong de trong r/z hoac value bi bo qua.
+joint,us,method,value,radius,us3,r,z
+# --- Vai + khuyu (muc 3): us = xung J2, us3 = xung J3, r = so doc thuoc dan tren ban (mm), z = do cao mat day gripper (mm)
+arm,1500,,,,1490,,
+arm,1500,,,,1250,,
+arm,1500,,,,1050,,
+arm,1650,,,,1050,,
+arm,1650,,,,880,,
+arm,1650,,,,1250,,
+arm,1650,,,,1490,,
+arm,1800,,,,1250,,
+arm,1800,,,,1050,,
+arm,1800,,,,880,,
+arm,1900,,,,880,,
+arm,1900,,,,1050,,
+# --- J1 de (muc 4): value = day cung (mm) tu vet goc 1500 us, DUONG neu lech sang TRAI khi dung sau robot nhin ra truoc
+# radius = khoang cach ngang tu tam truc de toi vet goc (mm), DO THAT, cung mot so cho moi dong
+base,1500,chord,0,
+base,1250,chord,,
+base,1000,chord,,
+base,700,chord,,
+base,1750,chord,,
+base,2000,chord,,
+base,2300,chord,,
+# --- Kep: so do 2026-11-30 (SG90 moi), giu nguyen
+gripper,1300,gap,52,
+gripper,1400,gap,45,
+gripper,1500,gap,37,
+gripper,1600,gap,28,
+gripper,1700,gap,18,

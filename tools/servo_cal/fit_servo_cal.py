@@ -19,6 +19,14 @@ CSV (mau: tools/servo_cal/measurements_template.csv), moi dong mot lan do:
                         gripper.gap_at() cua mo phong (hinh hoc do tu gripper that)
     deg     (moi khop): value = goc khop do truc tiep (do): theta1, theta2, phi hoac goc banh rang kep
   radius  : chi dung cho chord
+
+Cach do DAU KEP (joint = arm, docs/hieu_chuan_lai.md) -- hieu chuan DONG THOI vai va khuyu, KHONG can
+thuoc do goc. De dung yen o 1500 us. Moi dong mot tu the (us = xung J2 vai, us3 = xung J3 khuyu):
+    r : so doc tren thuoc dan doc mat ban theo huong Home, tai diem day doi tha tu mot diem CO DINH duoi day kep
+        (mm, tang khi ra xa robot). Goc 0 cua thuoc tuy y: script fit them hang so r0.
+    z : do cao mat day gripper so voi mat ban (mm).
+  Mo hinh: theta2 = 90 + (us - c2)/k2, phi = (us3 - c3)/k3 -> mk2_kinematics.fk (dau "cap") -> (r + r0, z_day).
+  Fit binh phuong toi thieu 5 an (c2, k2, c3, k3, r0); in sai so du (mm) va do bat dinh cua tung an.
 Mo hinh moi khop: us = c + k q (hoi quy tuyen tinh, can >= 3 muc xung khac nhau). In ra:
   xung o Home (theta1 = 0, theta2 = 90, phi = 0), k (us / do khop, co dau = chieu quay), sai so du (do),
   xung tai cac gioi han khop cua params.py (canh bao neu ra ngoai 500..2500 us),
@@ -35,6 +43,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[2]
 JOINTS = ("base", "shoulder", "elbow", "gripper")
 HOME_Q = {"base": 0.0, "shoulder": 90.0, "elbow": 0.0}
+ARM_RMS_WARN, ARM_MAX_WARN = 1.5, 3.0   # mm: sai so du cua cach do dau kep
 METHODS = {"base": ("chord", "deg"), "shoulder": ("cos", "deg"), "elbow": ("sin", "deg"), "gripper": ("gap", "deg")}
 PULSE_HARD = (500.0, 2500.0)
 
@@ -88,15 +97,36 @@ def joint_limits(P):
     return {"base": th1, "shoulder": th2, "elbow": phi, "gripper": (0.0, P.GRIP_TRAVEL_DEG)}
 
 
-def analyse(P, GR, records):
+def analyse(P, GR, records, K=None):
+    arm = [(r["us"], r["us3"], r["r"], r["z"]) for r in records if r["joint"] == "arm"]
+    records = [r for r in records if r["joint"] != "arm"]
+    pre, arm_ok = ({}, True)
+    if arm:
+        pre, arm_ok = analyse_arm(P, K, arm)
+        if any(r["joint"] in ("shoulder", "elbow") for r in records):
+            print("  (bo qua cac dong shoulder/elbow: dung ket qua dau kep)")
+            records = [r for r in records if r["joint"] not in ("shoulder", "elbow")]
+        print()
     by = {j: [] for j in JOINTS}
     for r in records:
         by[r["joint"]].append((r["us"], to_angle(P, GR, r["joint"], r["method"], r["value"], r.get("radius"))))
     res, ok = {}, True
     lims = joint_limits(P)
     print("Khop      n  muc   xung Home   k (us/do khop)  du (do)   xung tai gioi han khop")
+    ok &= arm_ok
     for j in JOINTS:
         rows = by[j]
+        if j in pre:
+            c, k = pre[j]["c"], pre[j]["k"]
+            lo, hi = lims[j]
+            u_lo, u_hi = c + k * lo, c + k * hi
+            bad = not (PULSE_HARD[0] <= min(u_lo, u_hi) and max(u_lo, u_hi) <= PULSE_HARD[1])
+            ok &= not bad
+            print("{:9s} {:2d}  dau   {:8.1f}   {:+10.3f}  (mm){:5.2f}   q={:.1f}..{:.1f} do -> {:.0f}..{:.0f} us{}".format(
+                j, pre[j]["n"], pre[j]["u_home"], k, pre[j]["rms"], lo, hi, u_lo, u_hi,
+                "   CANH BAO: gioi han khop can xung ngoai 500..2500 us" if bad else ""))
+            res[j] = pre[j]
+            continue
         if not rows:
             print("{:9s} -- chua co so do".format(j))
             continue
@@ -142,15 +172,89 @@ def analyse(P, GR, records):
     return res, ok
 
 
+def arm_model(P, K):
+    """(us2, us3, x) -> (r, z_day) mm; x = (c2, k2, c3, k3, r0)."""
+    zb = P.CAP_GRIP_W[2] + P.GRIP_W_HEIGHT      # diem "cap" cao hon mat day gripper
+    K.set_tool("cap")
+
+    def f(us2, us3, x):
+        th2, phi = 90.0 + (us2 - x[0]) / x[1], (us3 - x[2]) / x[3]
+        p = K.fk(0.0, math.radians(th2), math.radians(phi))
+        return p[0] + x[4], p[2] - zb
+    return f
+
+
+def fit_arm(P, K, rows, x0=None):
+    """rows: [(us2, us3, r, z)] -> dict(x, std, rms, max, res). Fit vai + khuyu tu vi tri dau kep."""
+    from scipy.optimize import least_squares
+    f = arm_model(P, K)
+    if x0 is None:
+        x0 = [P.SERVO_PULSE_HOME_US[1], P.SERVO_PULSE_PER_DEG[1], P.SERVO_PULSE_HOME_US[2], P.SERVO_PULSE_PER_DEG[2],
+              float(np.mean([r[2] for r in rows])) - 280.0]
+
+    def resid(x):
+        out = []
+        for us2, us3, r, z in rows:
+            rm, zm = f(us2, us3, x)
+            out += [rm - r, zm - z]
+        return np.array(out)
+    s = least_squares(resid, x0, x_scale=[10, 1, 10, 1, 10])
+    e = s.fun
+    dof = max(len(e) - len(s.x), 1)
+    sigma2 = float(e @ e) / dof
+    try:
+        std = np.sqrt(np.diag(np.linalg.inv(s.jac.T @ s.jac)) * sigma2)
+    except np.linalg.LinAlgError:
+        std = np.full(len(s.x), np.inf)
+    return dict(x=s.x, std=std, rms=float(np.sqrt(np.mean(e ** 2))), max=float(np.abs(e).max()), res=e.reshape(-1, 2))
+
+
+def analyse_arm(P, K, rows):
+    """In ket qua fit dau kep; tra ve (dict cho shoulder/elbow, ok)."""
+    n2, n3 = len({r[0] for r in rows}), len({r[1] for r in rows})
+    print("Vai + khuyu tu vi tri dau kep: {} tu the, {} muc J2, {} muc J3".format(len(rows), n2, n3))
+    if len(rows) < 6 or n2 < 3 or n3 < 3:
+        print("  CANH BAO: can >= 6 tu the, >= 3 muc xung moi khop")
+        return {}, False
+    a = fit_arm(P, K, rows)
+    c2, k2, c3, k3, r0 = a["x"]
+    s = a["std"]
+    print("  tu the       J2    J3   theta2    phi   du r   du z (mm)")
+    for (us2, us3, r, z), (dr, dz) in zip(rows, a["res"]):
+        print("             {:5.0f} {:5.0f}  {:7.2f} {:7.2f}  {:+5.1f}  {:+5.1f}{}".format(
+            us2, us3, 90 + (us2 - c2) / k2, (us3 - c3) / k3, dr, dz, "   <- lon" if max(abs(dr), abs(dz)) > ARM_MAX_WARN else ""))
+    print("  vai   : xung Home {:.1f} +- {:.1f} us, k {:+.3f} +- {:.3f} us/do".format(c2, s[0], k2, s[1]))
+    print("  khuyu : xung Home {:.1f} +- {:.1f} us, k {:+.3f} +- {:.3f} us/do".format(c3, s[2], k3, s[3]))
+    print("  r0 (goc thuoc) {:.1f} mm; sai so du RMS {:.2f} mm, lon nhat {:.2f} mm".format(r0, a["rms"], a["max"]))
+    warn = []
+    if a["rms"] > ARM_RMS_WARN:
+        warn.append("RMS > {:g} mm".format(ARM_RMS_WARN))
+    if a["max"] > ARM_MAX_WARN:
+        warn.append("co tu the lech > {:g} mm: do lai tu the do".format(ARM_MAX_WARN))
+    if warn:
+        print("  CANH BAO: " + "; ".join(warn))
+    out = {"shoulder": dict(c=c2 - 90 * k2, k=k2, rms=a["rms"], u_home=c2, n=len(rows)),
+           "elbow": dict(c=c3, k=k3, rms=a["rms"], u_home=c3, n=len(rows))}
+    return out, not warn
+
+
 def read_csv(path):
     out = []
     with open(path, newline="") as f:
         for i, r in enumerate(csv.DictReader(row for row in f if row.strip() and not row.lstrip().startswith("#"))):
             j = r["joint"].strip().lower()
-            if j not in JOINTS:
+            if j not in JOINTS + ("arm",):
                 raise ValueError("dong {}: joint '{}' khong hop le".format(i + 2, j))
-            rad = (r.get("radius") or "").strip()
-            out.append(dict(joint=j, us=float(r["us"]), method=r["method"].strip().lower(), value=float(r["value"]),
+            g = lambda k: (r.get(k) or "").strip()
+            if j == "arm":
+                if not (g("r") or g("z")):
+                    continue                  # dong mau chua dien
+                out.append(dict(joint=j, us=float(r["us"]), us3=float(g("us3")), r=float(g("r")), z=float(g("z"))))
+                continue
+            if not g("value"):
+                continue                      # dong mau chua dien
+            rad = g("radius")
+            out.append(dict(joint=j, us=float(r["us"]), method=g("method").lower(), value=float(g("value")),
                             radius=float(rad) if rad else None))
     return out
 
@@ -188,6 +292,28 @@ def selftest(P, GR):
     return bad == 0
 
 
+def selftest_arm(P, K):
+    """Du lieu gia cho cach do dau kep: 10 tu the cua docs/hieu_chuan_lai.md, thuoc 1 mm, lap 50 lan; k lech <= 3 %, Home <= 12 us."""
+    true = (1475.0, -8.2, 1490.0, 10.7, -150.0)
+    poses = [(1500, 1490), (1500, 1250), (1500, 1050), (1650, 1050), (1650, 880), (1650, 1250), (1650, 1490),
+             (1800, 1250), (1800, 1050), (1800, 880)]
+    f = arm_model(P, K)
+    rng = np.random.default_rng(2)
+    worst = np.zeros(4)
+    for _ in range(50):
+        rows = []
+        for us2, us3 in poses:
+            r, z = f(us2, us3, true)
+            rows.append((us2, us3, round(r + rng.normal(0, 0.5)), round(z + rng.normal(0, 0.5))))
+        x = fit_arm(P, K, rows)["x"]
+        d = np.array([x[0] - true[0], (x[1] - true[1]) / true[1], x[2] - true[2], (x[3] - true[3]) / true[3]])
+        worst = np.maximum(worst, np.abs(d))
+    good = worst[0] <= 12 and worst[2] <= 12 and worst[1] <= 0.03 and worst[3] <= 0.03
+    print("Dau kep (50 lan): Home vai lech <= {:.1f} us, k vai <= {:.2%}; Home khuyu <= {:.1f} us, k khuyu <= {:.2%}  {}".format(
+        worst[0], worst[1], worst[2], worst[3], "DAT" if good else "KHONG DAT"))
+    return good
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("csv", nargs="?", help="file so do")
@@ -198,13 +324,19 @@ def main():
     try:
         import params as P
         import gripper as GR
+        import mk2_kinematics as K
     except ImportError as e:
         sys.exit("Khong import duoc params / gripper tu {} ({}). Dung --sim; can numpy, scipy, trimesh.".format(a.sim, e))
     if a.selftest:
-        sys.exit(0 if selftest(P, GR) else 1)
+        ok = selftest(P, GR)
+        ok &= selftest_arm(P, K)
+        sys.exit(0 if ok else 1)
     if not a.csv:
         ap.error("can file CSV hoac --selftest")
-    _, ok = analyse(P, GR, read_csv(a.csv))
+    try:
+        _, ok = analyse(P, GR, read_csv(a.csv), K)
+    except ValueError as e:
+        sys.exit("Loi so do: {}".format(e))
     sys.exit(0 if ok else 1)
 
 

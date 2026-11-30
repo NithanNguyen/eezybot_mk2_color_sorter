@@ -1,5 +1,7 @@
 # Hiệu chuẩn servo (bước 6)
 
+> **2026-11-30:** số của J1, J2, J3 đo theo bước B3 dưới đây cho sai lệch lớn khi chạy thật. Hiệu chuẩn lại J1–J3 theo **`docs/hieu_chuan_lai.md`** (chỉ cần thước thẳng và dây dọi). Số của kẹp vẫn dùng được.
+
 Mục tiêu là tìm, cho từng servo, **độ rộng xung ứng với tư thế Home** và **hệ số µs trên mỗi độ khớp (có dấu)**. Số đo được ghi vào `params.py` mục 4 rồi xuất sang `include/arm_config.h`, và firmware đổi góc khớp thành xung theo các số này. Trạng thái hiện tại (cả 4 servo đã đo) ghi ở `docs/chay_lan_dau.md` mục 0.
 
 Quy trình chỉ cần thước thẳng chia mm, dây dọi (sợi chỉ buộc một đai ốc), giấy A4, băng dính, bút, đồng hồ vạn năng và tua vít.
