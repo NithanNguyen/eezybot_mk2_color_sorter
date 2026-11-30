@@ -1,0 +1,101 @@
+{
+  "set": "test",
+  "created": "2026-11-30T21:39:53",
+  "rows": [
+    "green",
+    "red",
+    "white",
+    "empty",
+    "other"
+  ],
+  "matrix": [
+    [
+      20,
+      0,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      17,
+      0,
+      3,
+      0
+    ],
+    [
+      0,
+      0,
+      20,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      20
+    ],
+    [
+      0,
+      0,
+      0,
+      20,
+      0
+    ]
+  ],
+  "metrics": {
+    "n": 100,
+    "per_label": {
+      "green": {
+        "n": 20,
+        "correct": 20,
+        "rejected": 0,
+        "no_cap": 0,
+        "wrong_color": 0
+      },
+      "red": {
+        "n": 20,
+        "correct": 17,
+        "rejected": 3,
+        "no_cap": 0,
+        "wrong_color": 0
+      },
+      "white": {
+        "n": 20,
+        "correct": 20,
+        "rejected": 0,
+        "no_cap": 0,
+        "wrong_color": 0
+      },
+      "empty": {
+        "n": 20,
+        "correct": 20,
+        "rejected": 0,
+        "no_cap": 0,
+        "wrong_color": 0
+      },
+      "other": {
+        "n": 20,
+        "correct": 20,
+        "rejected": 0,
+        "no_cap": 0,
+        "wrong_color": 0
+      }
+    },
+    "correct": 97,
+    "accuracy": 0.97,
+    "wrong_color": 0
+  },
+  "accuracy_ci95": [
+    0.915479219195973,
+    0.9897456617765851
+  ],
+  "simulated": false,
+  "parity": {
+    "checked": 100,
+    "mismatch": 0,
+    "examples": []
+  }
+}
