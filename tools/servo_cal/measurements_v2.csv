@@ -1,7 +1,7 @@
 # Do lai 2026-11-30 theo docs/hieu_chuan_lai.md. Dong bat dau bang # bi bo qua; dong de trong r/z hoac value bi bo qua.
 joint,us,method,value,radius,us3,r,z
 # --- Vai + khuyu (muc 3): us = xung J2, us3 = xung J3, r = so doc thuoc dan tren ban (mm), z = do cao mat day gripper (mm)
-arm,1500,,,,1490,1890,218
+arm,1500,,,,1490,189,218
 arm,1500,,,,1250,180,172
 arm,1500,,,,1050,157,131
 arm,1650,,,,1050,184,123
