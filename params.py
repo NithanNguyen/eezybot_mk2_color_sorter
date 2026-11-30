@@ -126,8 +126,10 @@ PEN_LIFT = 15.0                 # do cao nhac but khi di chuyen toi/roi diem dau
 #    Gioi han duoi day cach bien va cham >= 2.5 do. Vi tri cu the van nen do tren tay that.
 # ---------------------------------------------------------------------------
 THETA1_LIM = (-45.0, 45.0)      # khop de (servo 0..180 qua hop so 2:1)       [ntbd URDF]
-THETA2_LIM = (42.5, 125.0)                                                    # [DO-STL va cham]
-PHI_LIM = (-65.0, 20.0)                                                       # [DO-STL va cham]
+# 2026-11-30: can duoi theta2 va phi doi sang gioi han co khi DO TREN TAY THAT (J2 khong vuot 2030 us, J3 khong
+# xuong duoi 830 us; doi sang goc bang hieu chuan muc 4). STL cu: theta2 >= 42.5, phi >= -65 (khong dung voi tay that).
+THETA2_LIM = (28.2, 125.0)      # can duoi: J2 = 2030 us                       [DO-THAT]; can tren [DO-STL va cham]
+PHI_LIM = (-57.1, 20.0)         # can duoi: J3 = 830 us                        [DO-THAT]; can tren [DO-STL va cham]
 REL_LIM = (-145.0, -60.0)       # phi - theta2                                [DO-STL va cham]
 
 # ---------------------------------------------------------------------------
@@ -142,10 +144,13 @@ SERVO_RANGE = (0.0, 180.0)
 # duoi day, tinh truc tiep tu goc khop nen khong phu thuoc SERVO_OFFSET / SERVO_SIGN:
 #   xung[i] = SERVO_PULSE_HOME_US[i] + SERVO_PULSE_PER_DEG[i] * (q_i - q_home_i)   (us)
 #   q = (theta1, theta2, phi) do, q_home = (0, 90, 0)
-# Nguon: eezybot_mk2_robot/tools/servo_cal/fit_servo_cal.py voi measurements_template.csv (commit f00919d),
-# du khop de 0.56 do, vai 0.45 do, khuyu 0.58 do (docs/hieu_chuan_servo.md).
-SERVO_PULSE_HOME_US = (1500.0, 1500.0, 1490.1)                                # [DO-THAT]
-SERVO_PULSE_PER_DEG = (-27.4924, -12.6536, +11.6390)                          # [DO-THAT] us / do khop, co dau
+# Nguon: hieu chuan lai 2026-11-30 (eezybot_mk2_robot/docs/hieu_chuan_lai.md, tools/servo_cal/measurements_v2.csv
+# commit 4340ebe): de bang chord 700..2300 us (du 0.45 do); vai + khuyu fit DONG THOI tu vi tri dau kep o 12 tu the
+# (du RMS 2.51 mm, lon nhat 5.0 mm). Kiem tra doc lap: 1906/925 us du doan r 310.7 / day gripper 63.1 mm, do 310 / 60;
+# 2030/830 us du doan day 27.6 mm, do 25 mm. Vai THAT nghieng ~12 do ra truoc o 1500 us (Home = 1369 us).
+# Hieu chuan cu (commit f00919d: 1500/1500/1490.1, -27.49/-12.65/+11.64) sai he so vai do ngoai suy.
+SERVO_PULSE_HOME_US = (1486.7, 1368.9, 1480.5)                                # [DO-THAT]
+SERVO_PULSE_PER_DEG = (-24.2054, -10.6931, +11.3990)                          # [DO-THAT] us / do khop, co dau
 # Kep: xung = GRIP_PULSE_CLOSED_US + GRIP_PULSE_PER_DEG * goc banh rang kep (0 = dong).
 # Do B3 tren SG90 moi (2026-11-30): fit_servo_cal.py, 5 muc xung (method gap), du khop 0.22 do.
 # Kiem tra: dong 1877 us, giu nap (15 do) 1694 us, cham nap (21.27 do) 1618 us, mo (40 do) 1389 us.
@@ -157,12 +162,12 @@ GRIP_PULSE_MEASURED = True
 MG996R_PULSE_US = (500, 2500)                                                 # [CHON]
 
 CTRL_BASE_DEG     = (-90.0, 90.0)
-CTRL_SHOULDER_DEG = (-57.0, 40.0) 
+# Vai: can duoi -59.0 = theta2 31.0 do = J2 2000 us (cach diem chan co khi 2030 us 30 us)        [CHON]
+CTRL_SHOULDER_DEG = (-59.0, 40.0)
 # Khuyu: gioi han tren 17.5 de 003 khong quay cham 001 base (phi <= 20 do).
-# Gioi han duoi: -57.3 -> -62.5 (nguoi dung chot 2026-10-23, phuong an (a) cua bai phan loai): voi ke
-# cao 43 mm, -57.3 chi cho ngon chong len nap ~1.2 mm; -62.5 van cach bien va cham STL PHI_LIM = -65 do
-# 2.5 do. PHAI kiem tra tren tay that: tay ngang chuc xuong ~62.5 do khong ket/va cham.
-CTRL_ELBOW_DEG    = (-62.5, 17.5)
+# Gioi han duoi: -55.3 = J3 850 us, cach diem chan co khi that 830 us 20 us (2026-11-30). Gia tri cu -62.5
+# (2026-10-23, cho ke 43 mm) vuot gioi han that -> nang ke len 65 mm (SHELF_LEG_HEIGHT).                  [CHON]
+CTRL_ELBOW_DEG    = (-55.3, 17.5)
 
 # ---------------------------------------------------------------------------
 # 5. Servo MG996R — TowerPro (https://towerpro.com.tw/product/mg996r/)
@@ -224,8 +229,10 @@ CAP_WALL_SEGMENTS = 16          # thanh nap = 16 tam phang (sai so ban kinh 0.29
 # Ke tram cam bien: mat mica trong 60 x 60 x 3, lo tron D23 o giua, 4 chan luc giac deu
 SHELF_SIZE = 60.0                                                             # [YEU-CAU]
 SHELF_THICKNESS = 3.0                                                         # [YEU-CAU]
-SHELF_LEG_HEIGHT = 40.0                                                       # [YEU-CAU]
-SHELF_HEIGHT = SHELF_LEG_HEIGHT + SHELF_THICKNESS   # = 43 mm, mat tren mica   [YEU-CAU]
+# 2026-11-30: nang ke tu 43 len 65 mm (nguoi dung chon) vi tay that khong ha du thap toi ke 43 mm
+# (khuyu that chi chuc toi phi = -57 do). Do lai chieu cao thuc te sau khi lam chan moi va sua o day.
+SHELF_LEG_HEIGHT = 62.0                                                       # [YEU-CAU]
+SHELF_HEIGHT = SHELF_LEG_HEIGHT + SHELF_THICKNESS   # = 65 mm, mat tren mica   [YEU-CAU]
 SHELF_LEG_ACROSS = 5.0          # luc giac: dinh -> dinh doi dien                [YEU-CAU]
 SHELF_HOLE_D = 23.0                                                           # [YEU-CAU]
 SHELF_CENTER = (279.0, 0.0)     # doi dien tay may; giua dai gap duoc 274.5..283.5 mm [TINH]
@@ -243,11 +250,11 @@ BIN_NUMBER = {"red": 1, "green": 2, "white": 3}
 # Vung vut bo: vung phang ve tren ban, ben trai
 REJECT_SIZE = 80.0                                                            # [CHON]
 REJECT_ANGLE_DEG = 30.0                                                       # [TINH]
-REJECT_R = 285.0                # dai tha duoc o z = 66 mm: 265..295 mm           [TINH]
+REJECT_R = 310.0                # 2026-11-30 (tu 285): dai tha duoc o z = 66 mm voi gioi han that 299..326 mm [TINH]
 DROP_ABOVE = 50.0               # day nap cach mat tren hop / mat ban khi tha     [YEU-CAU]
 
 # Gap / tha
-CAP_GRASP_Z = 59.0              # z diem "cap" khi kep: tam duoi ngon 51.5..54.8 mm trong nap 43..56 [TINH]
+CAP_GRASP_Z = SHELF_HEIGHT + 16.0  # = 81: diem "cap" cao hon mat ke 16 mm nhu thiet ke cu (59 voi ke 43) [TINH]
 PRE_GRASP_LIFT = 40.0           # diem "phia tren diem gap" cao hon diem kep 40 mm  [CHON]
 GRIP_OPEN_DEG = 40.0            # mo khi ha xuong: ngon cach nap 8.9 mm moi ben    [TINH]
 GRIP_HOLD_DEG = 15.0            # lenh kep: thap hon goc cham nap 21.27 do > SERVO_ERR_SAT_DEG -> SG90 bao hoa mo-men [CHON]

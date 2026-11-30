@@ -44,35 +44,35 @@
     <mesh name="shelf_p13" vertex="0.00651423 -0.00974923 -0.0015 0.0200454 -0.03 -0.0015 0.03 -0.03 -0.0015 0.03 -0.0200454 -0.0015 0.00974923 -0.00651423 -0.0015 0.00651423 -0.00974923 0.0015 0.0200454 -0.03 0.0015 0.03 -0.03 0.0015 0.03 -0.0200454 0.0015 0.00974923 -0.00651423 0.0015"/>
     <mesh name="shelf_p14" vertex="0.00974923 -0.00651423 -0.0015 0.03 -0.0200454 -0.0015 0.03 -0.00596737 -0.0015 0.0115 -0.00228749 -0.0015 0.00974923 -0.00651423 0.0015 0.03 -0.0200454 0.0015 0.03 -0.00596737 0.0015 0.0115 -0.00228749 0.0015"/>
     <mesh name="shelf_p15" vertex="0.0115 -0.00228749 -0.0015 0.03 -0.00596737 -0.0015 0.03 0.00596737 -0.0015 0.0115 0.00228749 -0.0015 0.0115 -0.00228749 0.0015 0.03 -0.00596737 0.0015 0.03 0.00596737 0.0015 0.0115 0.00228749 0.0015"/>
-    <mesh name="shelf_leg" vertex="0.0025 0 -0.02 0.00125 0.00216506 -0.02 -0.00125 0.00216506 -0.02 -0.0025 3.06162e-19 -0.02 -0.00125 -0.00216506 -0.02 0.00125 -0.00216506 -0.02 0.0025 0 0.02 0.00125 0.00216506 0.02 -0.00125 0.00216506 0.02 -0.0025 3.06162e-19 0.02 -0.00125 -0.00216506 0.02 0.00125 -0.00216506 0.02"/>
+    <mesh name="shelf_leg" vertex="0.0025 0 -0.031 0.00125 0.00216506 -0.031 -0.00125 0.00216506 -0.031 -0.0025 3.06162e-19 -0.031 -0.00125 -0.00216506 -0.031 0.00125 -0.00216506 -0.031 0.0025 0 0.031 0.00125 0.00216506 0.031 -0.00125 0.00216506 0.031 -0.0025 3.06162e-19 0.031 -0.00125 -0.00216506 0.031 0.00125 -0.00216506 0.031"/>
   </asset>
   <worldbody>
     <light pos="0.3 -0.3 0.8" dir="-0.3 0.3 -0.8"/>
     <geom name="table" type="plane" size="0.6 0.6 0.01" material="grid" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
     <body name="shelf" pos="0.279 0 0">
-      <geom name="shelf_p0" type="mesh" mesh="shelf_p0" pos="0 0 0.0415" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_p1" type="mesh" mesh="shelf_p1" pos="0 0 0.0415" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_p2" type="mesh" mesh="shelf_p2" pos="0 0 0.0415" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_p3" type="mesh" mesh="shelf_p3" pos="0 0 0.0415" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_p4" type="mesh" mesh="shelf_p4" pos="0 0 0.0415" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_p5" type="mesh" mesh="shelf_p5" pos="0 0 0.0415" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_p6" type="mesh" mesh="shelf_p6" pos="0 0 0.0415" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_p7" type="mesh" mesh="shelf_p7" pos="0 0 0.0415" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_p8" type="mesh" mesh="shelf_p8" pos="0 0 0.0415" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_p9" type="mesh" mesh="shelf_p9" pos="0 0 0.0415" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_p10" type="mesh" mesh="shelf_p10" pos="0 0 0.0415" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_p11" type="mesh" mesh="shelf_p11" pos="0 0 0.0415" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_p12" type="mesh" mesh="shelf_p12" pos="0 0 0.0415" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_p13" type="mesh" mesh="shelf_p13" pos="0 0 0.0415" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_p14" type="mesh" mesh="shelf_p14" pos="0 0 0.0415" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_p15" type="mesh" mesh="shelf_p15" pos="0 0 0.0415" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_leg0" type="mesh" mesh="shelf_leg" pos="0.0275 0.0278349 0.02" rgba="0.8 0.8 0.82 1" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_leg1" type="mesh" mesh="shelf_leg" pos="-0.0275 0.0278349 0.02" rgba="0.8 0.8 0.82 1" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_leg2" type="mesh" mesh="shelf_leg" pos="-0.0275 -0.0278349 0.02" rgba="0.8 0.8 0.82 1" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="shelf_leg3" type="mesh" mesh="shelf_leg" pos="0.0275 -0.0278349 0.02" rgba="0.8 0.8 0.82 1" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <geom name="gy33" type="box" pos="0 0 0.034" size="0.0125 0.0125 0.006" rgba="0.12 0.2 0.5 1" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
-      <site name="station" pos="0 0 0.043" size="0.002" rgba="1 1 0 1"/>
-      <site name="sensor" pos="0 0 0.04" size="0.002" rgba="1 1 1 1"/>
+      <geom name="shelf_p0" type="mesh" mesh="shelf_p0" pos="0 0 0.0635" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_p1" type="mesh" mesh="shelf_p1" pos="0 0 0.0635" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_p2" type="mesh" mesh="shelf_p2" pos="0 0 0.0635" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_p3" type="mesh" mesh="shelf_p3" pos="0 0 0.0635" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_p4" type="mesh" mesh="shelf_p4" pos="0 0 0.0635" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_p5" type="mesh" mesh="shelf_p5" pos="0 0 0.0635" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_p6" type="mesh" mesh="shelf_p6" pos="0 0 0.0635" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_p7" type="mesh" mesh="shelf_p7" pos="0 0 0.0635" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_p8" type="mesh" mesh="shelf_p8" pos="0 0 0.0635" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_p9" type="mesh" mesh="shelf_p9" pos="0 0 0.0635" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_p10" type="mesh" mesh="shelf_p10" pos="0 0 0.0635" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_p11" type="mesh" mesh="shelf_p11" pos="0 0 0.0635" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_p12" type="mesh" mesh="shelf_p12" pos="0 0 0.0635" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_p13" type="mesh" mesh="shelf_p13" pos="0 0 0.0635" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_p14" type="mesh" mesh="shelf_p14" pos="0 0 0.0635" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_p15" type="mesh" mesh="shelf_p15" pos="0 0 0.0635" rgba="0.75 0.88 0.95 0.35" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_leg0" type="mesh" mesh="shelf_leg" pos="0.0275 0.0278349 0.031" rgba="0.8 0.8 0.82 1" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_leg1" type="mesh" mesh="shelf_leg" pos="-0.0275 0.0278349 0.031" rgba="0.8 0.8 0.82 1" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_leg2" type="mesh" mesh="shelf_leg" pos="-0.0275 -0.0278349 0.031" rgba="0.8 0.8 0.82 1" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="shelf_leg3" type="mesh" mesh="shelf_leg" pos="0.0275 -0.0278349 0.031" rgba="0.8 0.8 0.82 1" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <geom name="gy33" type="box" pos="0 0 0.056" size="0.0125 0.0125 0.006" rgba="0.12 0.2 0.5 1" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
+      <site name="station" pos="0 0 0.065" size="0.002" rgba="1 1 0 1"/>
+      <site name="sensor" pos="0 0 0.062" size="0.002" rgba="1 1 1 1"/>
     </body>
     <body name="bin" pos="0.230363 -0.133 0" quat="0.965925826 0 0 -0.258819045">
       <geom name="bin_floor" type="box" pos="0 0 0.0015" size="0.0885 0.033 0.0015" rgba="0.98 0.74 0.35 1" group="1" contype="8" conaffinity="0" condim="3" friction="0.4 0.005 0.0001" solref="0.002 1.0" solimp="0.95 0.99 0.0005"/>
@@ -89,7 +89,7 @@
       <geom name="bin_mark_red" type="box" pos="0.058 0 0.0031" size="0.0235 0.026 0.0001" rgba="0.85 0.10 0.10 0.45" contype="0" conaffinity="0" group="1"/>
       <site name="bin_red" pos="0.058 0 0.05" size="0.002" rgba="0 0 0 1"/>
     </body>
-    <body name="reject" pos="0.246817 0.1425 0" quat="0.965925826 0 0 0.258819045">
+    <body name="reject" pos="0.268468 0.155 0" quat="0.965925826 0 0 0.258819045">
       <geom name="reject_fill" type="box" pos="0 0 0.0001" size="0.04 0.04 0.0001" rgba="1 0.3 0.3 0.25" contype="0" conaffinity="0" group="1"/>
       <geom name="reject_edge0" type="box" pos="0 0.039 0.00025" size="0.04 0.001 0.00025" rgba="0.9 0.1 0.1 1" contype="0" conaffinity="0" group="1"/>
       <geom name="reject_edge1" type="box" pos="0 -0.039 0.00025" size="0.04 0.001 0.00025" rgba="0.9 0.1 0.1 1" contype="0" conaffinity="0" group="1"/>
@@ -507,7 +507,7 @@
             <site name="tool" pos="0.11 0.00048 0.0005" size="0.002" rgba="1 0 0 1"/>
             <site name="tcp" pos="0.13269 0.00048 0.0005" size="0.002" rgba="1 0 0 1"/>
             <body name="gear_l" pos="0.045 0.01398 -0.007">
-              <inertial pos="0.00508528 1.40339e-07 0.007" mass="0.00622139" fullinertia="2.56e-07 9.54147e-07 1.1594e-06 -5.33049e-24 -2.57714e-25 1.17018e-27"/>
+              <inertial pos="0.00508528 1.40339e-07 0.007" mass="0.00622139" fullinertia="2.56e-07 9.54147e-07 1.1594e-06 -2.79578e-23 -2.53068e-25 2.38273e-26"/>
               <joint name="gripper" type="hinge" axis="0 0 1" armature="1e-06" damping="0.0168564" limited="true" range="0 1.5708"/>
               <geom type="mesh" mesh="GR_gear_l" rgba="0.16 0.62 0.56 1" contype="0" conaffinity="0" group="1"/>
               <body name="finger_l" pos="0.035 0 0">
@@ -543,12 +543,12 @@
               </body>
             </body>
             <body name="uplink_l" pos="0.0633303 0.00598 -0.007">
-              <inertial pos="0.017507 0 0.007" mass="0.00206584" fullinertia="1.44251e-08 2.80231e-07 2.77807e-07 -8.63452e-25 3.74456e-26 0"/>
+              <inertial pos="0.017507 0 0.007" mass="0.00206584" fullinertia="1.44251e-08 2.80231e-07 2.77807e-07 -3.98906e-24 4.57057e-26 0"/>
               <joint name="uplink_l" type="hinge" axis="0 0 1" armature="1e-06"/>
               <geom type="mesh" mesh="GR_uplink_l" rgba="0.23 0.53 1 1" contype="0" conaffinity="0" group="1"/>
             </body>
             <body name="gear_r" pos="0.045 -0.01302 -0.007">
-              <inertial pos="0.00508528 1.40339e-07 0.007" mass="0.00622139" fullinertia="2.56e-07 9.54147e-07 1.1594e-06 -5.33049e-24 -2.57714e-25 1.17018e-27"/>
+              <inertial pos="0.00508528 1.40339e-07 0.007" mass="0.00622139" fullinertia="2.56e-07 9.54147e-07 1.1594e-06 -2.79578e-23 -2.53068e-25 2.38273e-26"/>
               <joint name="gear_r" type="hinge" axis="0 0 -1" armature="1e-06" limited="true" range="0 1.5708"/>
               <geom type="mesh" mesh="GR_gear_r" rgba="0.16 0.62 0.56 1" contype="0" conaffinity="0" group="1"/>
               <body name="finger_r" pos="0.035 0 0">
@@ -584,7 +584,7 @@
               </body>
             </body>
             <body name="uplink_r" pos="0.0633303 -0.00502 -0.007">
-              <inertial pos="0.017507 0 0.007" mass="0.00206584" fullinertia="1.44251e-08 2.80231e-07 2.77807e-07 -8.63452e-25 3.74456e-26 0"/>
+              <inertial pos="0.017507 0 0.007" mass="0.00206584" fullinertia="1.44251e-08 2.80231e-07 2.77807e-07 -3.98906e-24 4.57057e-26 0"/>
               <joint name="uplink_r" type="hinge" axis="0 0 -1" armature="1e-06"/>
               <geom type="mesh" mesh="GR_uplink_r" rgba="0.23 0.53 1 1" contype="0" conaffinity="0" group="1"/>
             </body>
@@ -640,8 +640,8 @@
     <!-- Servo MG996R (4.8V): tau_stall=0.922 Nm, w0=5.51 rad/s,
          kp=tau_stall/5.0 deg, back-EMF dat o damping cua khop -->
     <position name="servo_base" joint="base_yaw" gear="2.0" kp="10.5633" forcelimited="true" forcerange="-0.921825 0.921825" ctrllimited="true" ctrlrange="-1.5708 1.5708"/>
-    <position name="servo_shoulder" joint="shoulder" kp="10.5633" forcelimited="true" forcerange="-0.921825 0.921825" ctrllimited="true" ctrlrange="-0.994838 0.698132"/>
-    <position name="servo_elbow" joint="elbow_servo" kp="10.5633" forcelimited="true" forcerange="-0.921825 0.921825" ctrllimited="true" ctrlrange="-1.09083 0.305433"/>
+    <position name="servo_shoulder" joint="shoulder" kp="10.5633" forcelimited="true" forcerange="-0.921825 0.921825" ctrllimited="true" ctrlrange="-1.02974 0.698132"/>
+    <position name="servo_elbow" joint="elbow_servo" kp="10.5633" forcelimited="true" forcerange="-0.921825 0.921825" ctrllimited="true" ctrlrange="-0.965167 0.305433"/>
     <!-- Servo kep SG90 (truc = banh rang trai, ti so 1): 0 = dong, 1.571 rad = mo het;
          kep but D10: 0.0748 rad (4.29 do) -->
     <position name="servo_gripper" joint="gripper" gear="1" kp="2.02277" forcelimited="true" forcerange="-0.17652 0.17652" ctrllimited="true" ctrlrange="0 1.5708"/>
