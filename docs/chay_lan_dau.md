@@ -10,17 +10,19 @@ Tài liệu này nối tiếp `docs/hieu_chuan_servo.md`. Từ bản này env `r
 
 | Vật | Trước | Bây giờ |
 |---|---|---|
-| Kệ trạm (tâm lỗ) | (279; 0) mm, mặt mica cao 43 mm | **Giữ (279; 0) mm, mặt mica cao 65 mm**: chân 62 mm + mica 3 mm. GY-33 vẫn sát mặt dưới mica |
+| Kệ trạm (tâm lỗ) | (279; 0) mm, mặt mica cao 43 mm | **Giữ (279; 0) mm, mặt kệ cao 65 mm**: chân 62 mm + tấm mặt 3 mm. GY-33 vẫn sát mặt dưới tấm mặt |
 | Vùng vứt bỏ (tâm, 80 × 80 mm) | r = 285 mm, góc +30° → (246,8; 142,5) mm | **r = 310 mm, góc +30° → (268,5; 155,0) mm** |
 | Hộp 3 ngăn | tâm r = 266 mm, góc −30° | Không đổi |
 
-Nếu chân kệ làm xong không đúng 62 mm, đo chiều cao mặt mica thật và báo lại. Khi đó chỉ cần sửa `SHELF_LEG_HEIGHT` rồi xuất lại cấu hình, **không phải hiệu chuẩn lại servo**.
+Nếu chân kệ làm xong không đúng 62 mm, đo chiều cao mặt kệ thật và báo lại. Khi đó chỉ cần sửa `SHELF_LEG_HEIGHT` rồi xuất lại cấu hình, **không phải hiệu chuẩn lại servo**.
+
+> **2026-11-30 (tối):** tấm mặt kệ đã đổi từ mica sang **bìa carton**. Mô phỏng vẫn lấy tấm mặt dày 3 mm (`SHELF_THICKNESS`), nên nếu bìa dày khác 3 mm thì mặt kệ không còn ở 65 mm: đo chiều cao mặt bìa thật rồi sửa `SHELF_THICKNESS` hoặc `SHELF_LEG_HEIGHT` trong `params.py` mục 8 và xuất lại `arm_config.h` (`CAP_GRASP_Z` = mặt kệ + 16 mm tự đổi theo). Vật liệu mặt kệ đổi thì tín hiệu GY-33 cũng đổi, vì vậy mô hình màu đã được hiệu chỉnh lại trên mặt bìa (dòng "Mô hình màu" bên dưới).
 
 | Phần | Trạng thái | Hệ quả |
 |---|---|---|
 | Đế, vai, khuỷu (MG996R) | Hiệu chuẩn lại 2026-11-30: đế dư 0,45°; vai + khuỷu fit vị trí đầu kẹp dư RMS 2,5 mm, kiểm tra độc lập lệch ≤ 3 mm | Home = **1487 / 1369 / 1480 µs** (vai không còn ở 1500 µs) |
 | Kẹp (SG90 mới) | Đã hiệu chuẩn 2026-11-30 (`[DO-THAT]`, sai số dư 0,22°, `GRIP_PULSE_MEASURED = True`) | Firmware phát xung GPIO33: đóng 1877 µs, giữ nắp (15°) 1694 µs, chạm nắp (21,27°) 1618 µs, mở (40°) 1389 µs |
-| Mô hình màu | `include/color_model.h` có sẵn | Board mới chưa có model trong NVS nên firmware dùng model biên dịch sẵn này |
+| Mô hình màu | Hiệu chỉnh lại 2026-11-30 trên mặt bìa carton (`reports/color/report.md`): d_max = 0,0241, C_empty = 243,0, C_margin = 72,7; tập kiểm tra 100/100, ESP32 và Python cùng nhãn ở 100/100 mẫu | Model nằm trong NVS sau `colorcal.py push`; `include/color_model.h` chứa cùng số liệu và chỉ dùng khi NVS chưa có model |
 
 Do đó có thể chạy đủ chu trình gắp–thả. Làm lần lượt mục 1 → 5, không bỏ bước.
 
@@ -82,7 +84,7 @@ US 1489
 Ở mỗi tư thế, kiểm tra:
 - **Chiều quay.** Ngăn hộp nằm bên **phải** robot (y âm) khi đứng sau robot nhìn ra trước. Vùng vứt bỏ nằm bên **trái**. Nếu đế quay ngược thì dấu của dữ liệu `chord` bị ghi ngược: dừng lại và đo lại J1.
 - **Vị trí.** Tâm giữa hai ngón kẹp phải nằm gần đúng điểm p. Ví dụ ở "Trạm: phía trên", tâm kẹp ở ngay trên tâm kệ và cao hơn mặt kệ 56 mm (121 − 65); đáy gripper cao khoảng 113,5 mm so với mặt bàn. Lệch vài mm là bình thường vì đế có độ rơ và cánh tay bị võng.
-- **"Trạm: điểm kẹp" làm sau cùng.** Đây là tư thế sát giới hạn nhất: J3 = 859 µs, cách giới hạn lệnh 850 µs và điểm chặn cơ khí 830 µs. Theo mô hình, mép dưới ngón kẹp cách mặt mica 8,5 mm (`check_sort_layout.py` [2]), còn sai số mô hình đo được khoảng 3 mm. Đi từ "phía trên" xuống bằng các bước nhỏ và dừng ngay nếu ngón chạm kệ.
+- **"Trạm: điểm kẹp" làm sau cùng.** Đây là tư thế sát giới hạn nhất: J3 = 859 µs, cách giới hạn lệnh 850 µs và điểm chặn cơ khí 830 µs. Theo mô hình, mép dưới ngón kẹp cách mặt kệ 8,5 mm khi mặt kệ ở 65 mm (`check_sort_layout.py` [2]), còn sai số mô hình đo được khoảng 3 mm. Đi từ "phía trên" xuống bằng các bước nhỏ và dừng ngay nếu ngón chạm kệ.
 
 Xong thì đưa tay về Home theo thứ tự ngược lại, gõ `STOP` rồi tắt S1.
 
@@ -121,7 +123,7 @@ Kẹp đã hiệu chuẩn (2026-11-30): số trong `params.py` mục 4, đã xu�
 1. Gắp thử bằng tay: đặt một nắp lên trạm rồi `ARM SORT WHITE`. Nắp phải được nhấc khỏi kệ, không trượt khi di chuyển và rơi vào ngăn trắng. Nếu kẹp không giữ nổi hoặc SG90 nóng/rít khi giữ, báo lại để chỉnh `GRIP_HOLD_DEG` trong `params.py` (không sửa `arm_config.h`).
 2. Lặp lại với `GREEN`, `RED`, `REJECT`.
 3. Kiểm tra cảm biến màu bằng vài nắp đặt trên trạm (lệnh `MEAS`, `CLS`: xem `color_console.h`). Nếu nhận sai thì chạy lại `python3 tools/colorcal/colorcal.py wizard`.
-4. `AUTO 1`, đặt từng nắp lên trạm. Đề cương yêu cầu 25 chu trình không có lỗi nghiêm trọng.
+4. `AUTO 1`, đặt từng nắp lên trạm rồi rút tay ra. Firmware chỉ gắp khi 3 phép đo liên tiếp cùng nhãn và kênh C lệch nhau không quá 3 % (khoảng 2,3 s), trong lúc chờ sẽ in `# CHO ON DINH k/3`. Đề cương yêu cầu 25 chu trình không có lỗi nghiêm trọng.
 
 ## 6. Chạy tự động khi bật S1 (không cắm USB), từ firmware `robot-0.4`
 
@@ -133,7 +135,7 @@ Firmware có lệnh `AUTO BOOT 1|0`, lưu vào NVS nên vẫn giữ sau khi tắ
 
 **Mỗi lần chạy:**
 1. Khi S1 đang tắt, đặt tay về gần Home bằng tay (firmware phát Home ngay lúc khởi động) và để trạm trống.
-2. Bật S1. Sau khoảng 5 s tay về Home và bắt đầu chờ nắp. Đặt nắp áp sát mặt mica, đúng tâm lỗ, như khi hiệu chỉnh màu.
+2. Bật S1. Sau khoảng 5 s tay về Home và bắt đầu chờ nắp. Đặt nắp áp sát mặt kệ, đúng tâm lỗ, như khi hiệu chỉnh màu, rồi rút tay ra để 3 phép đo liên tiếp ổn định.
 3. Dừng bằng cách tắt S1.
 
 **Lưu ý:**

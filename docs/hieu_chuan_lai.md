@@ -105,6 +105,8 @@ Sau đó commit và push `measurements_v2.csv`, rồi báo cho tôi. Tôi sẽ l
 3. Kiểm tra trạm cao 43 mm còn với tới được hay không.
 4. Xuất lại `arm_config.h` và cập nhật bảng xung trong `docs/chay_lan_dau.md`.
 
+> **Đã làm xong (2026-11-30):** kết quả bước 3 là tay thật không hạ tới kệ 43 mm, do đó kệ được nâng lên 65 mm và vùng vứt bỏ dời ra r = 310 mm. Số liệu mới nằm ở `docs/chay_lan_dau.md` mục 0 và mục 2.
+
 ## Giới hạn của cách đo
 
 - Script dùng hình học của mô phỏng: `L_UPPER` = 135 mm, `L_FORE` = 147 mm, `H_SHOULDER` và khoảng lệch gripper trong `params.py`. Nếu các số này sai, sai số dư sẽ lớn hơn khoảng 1,5 mm. Khi đó cần đo lại kích thước khâu chứ không phải chỉ đo lại servo.
