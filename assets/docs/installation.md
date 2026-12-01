@@ -36,7 +36,9 @@ inferred from the wheel tags (every package is `cp38 manylinux`, needing glibc �
 Step 1 lets you confirm this on your own machine. OpenGL images were rendered on a virtual display (Xvfb); the viewer
 window has not been tested with a real NVIDIA driver.
 
-**2026-10-23 addendum (sorting task; `CTRL_ELBOW_DEG` changed to −62.5°).** The model build, kinematics check, M0/M2
+**2026-11-30 addendum (servo recalibration).** The mechanical stops measured on the real arm (J2 = 2030 µs, J3 = 830 µs) changed `THETA2_LIM` to (28.2, 125), `PHI_LIM` to (−57.1, 20), `CTRL_SHOULDER_DEG` to (−59, 40) and `CTRL_ELBOW_DEG` to (−55.3, 17.5); the expected ctrlrange output below uses these values. The rack was raised to 65 mm for the same reason ([sorting-task.md §2](sorting-task.md#2-layout)).
+
+**2026-10-23 addendum (sorting task; `CTRL_ELBOW_DEG` changed to −62.5°, superseded on 2026-11-30).** The model build, kinematics check, M0/M2
 experiment, the first two snapshot commands and the sorting task were re-run in the same environment. Expected outputs were updated.
 - `mk2.xml` and `mk2_pen.xml` differ from the previous version only in the `ctrlrange` of `servo_elbow`.
 - `run_sim.py --pen` still produces two plots byte-identical to the reference images.
@@ -312,8 +314,8 @@ Expected:
 
 ```
 servo_base      [-1.5708  1.5708] rad = [-90.  90.] deg
-servo_shoulder  [-0.9948  0.6981] rad = [-57.  40.] deg
-servo_elbow     [-1.0908  0.3054] rad = [-62.5  17.5] deg
+servo_shoulder  [-1.0297  0.6981] rad = [-59.  40.] deg
+servo_elbow     [-0.9652  0.3054] rad = [-55.3  17.5] deg
 servo_gripper   [0.     1.5708] rad = [ 0. 90.] deg
 ```
 

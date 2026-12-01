@@ -127,7 +127,7 @@ What each line shows:
    - The third test pose is (0, 45, −55), not −60: when this step was written, φ = −60° was outside the old `CTRL_ELBOW_DEG` range (−57.3°). The pose was kept so results stay comparable.
 4. A table for **choosing R and the drawing centre**. The marked line is the real paper surface (1 mm thick, on the table). Choose R well below R_max to keep a margin.
 
-**Why R_max on the paper surface is 34.1 mm (old clamp: 56.4 mm).** Two causes. Table [4] was re-run while changing one factor at a time:
+**Why R_max on the paper surface is 36.1 mm (old clamp: 56.4 mm).** Table [4] was re-run while changing one factor at a time:
 
 | Case | R_max at z = 1 mm |
 |---|---|
@@ -135,14 +135,18 @@ What each line shows:
 | Old clamp + `CTRL_ELBOW_DEG` | 34.9 mm |
 | Real gripper, `PHI_LIM` only | 42.2 mm |
 | Real gripper + `CTRL_ELBOW_DEG` lower bound −57.3° (2026-10-16) | 22.9 mm |
-| Real gripper + `CTRL_ELBOW_DEG` lower bound −62.5° (current, since 2026-10-23) | **34.1 mm** (centre x = 275 mm) |
+| Real gripper + `CTRL_ELBOW_DEG` lower bound −62.5° (2026-10-23 to 2026-11-29) | 34.1 mm (centre x = 275 mm) |
+| Measured `PHI_LIM` −57.1° and `CTRL_ELBOW_DEG` −55.3°, but old `THETA2_LIM` 42.5° | 17.9 mm (centre x = 295 mm) |
+| Measured limits, old `CTRL_ELBOW_DEG` −62.5° | 41.1 mm (centre x = 310 mm) |
+| Measured limits: `THETA2_LIM` ≥ 28.2°, `CTRL_SHOULDER_DEG` ≥ −59°, `CTRL_ELBOW_DEG` ≥ −55.3° (current, since 2026-11-30) | **36.1 mm** (centre x = 315 mm) |
 
 - **The real gripper holds the pen higher.** The pen grip point is 0.5 mm above W; the old clamp was 8 mm below W. The tip is therefore 8.5 mm higher relative to the wrist, so the horizontal arm must tilt down further to reach the paper.
-- **The elbow servo command range stops at φ ≥ −62.5°** (`CTRL_ELBOW_DEG`; −57.3° before 2026-10-23, commit "update - Operating Angle"). This is still tighter than the collision limit `PHI_LIM` = −65°. IK checks this range too, so out-of-range points raise `IKError` instead of being silently clipped.
+- **The elbow servo command range stops at φ ≥ −55.3°** (`CTRL_ELBOW_DEG`, J3 = 850 µs, 20 µs from the measured stop at 830 µs; −62.5° from 2026-10-23 and −57.3° before that). On its own this would shrink R_max to 17.9 mm, but the measured shoulder stop lets θ₂ go down to 28.2° instead of 42.5°, so the arm leans further forward and the best centre moves out to x = 315 mm. IK checks the command ranges too, so out-of-range points raise `IKError` instead of being silently clipped.
+- The default figure (R = 20 mm at x = 290 mm) is still inside the workspace: `run_sim.py --pen` runs with T = 3.60 s.
 - For a larger drawing:
-  - Raise the paper: z = 10 mm gives R_max 51.3 mm; z = 20 mm gives 62.9 mm.
+  - Raise the paper: z = 10 mm gives R_max 46.0 mm; z = 20 mm gives 59.5 mm.
   - Or let the pen protrude further: k mm more is equivalent to raising the paper by k mm.
-  - Or widen `CTRL_ELBOW_DEG` if the real servo can reach it (never beyond `PHI_LIM` = −65°).
+  - Widening `CTRL_ELBOW_DEG` further is not possible: the real elbow stops at J3 = 830 µs (φ = −57.1°).
 
 ## 3. M0 vs M2 drawing experiment
 

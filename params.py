@@ -109,7 +109,7 @@ TOOL_OFFSET_Y = TCP_W[1]
 # ---------------------------------------------------------------------------
 PAPER_SIZE = (210.0, 297.0)     # (theo x, theo y) mm                          [ISO 216]
 PAPER_THICKNESS = 1.0           # mm, mat tren giay o z = 1 mm                 [YEU-CAU]
-PAPER_CENTER = (290.0, 0.0)     # (x, y) tam to giay = tam hinh ve mac dinh; R = 20 mm o day van kha thi (R_max 34.1 mm tai x = 275: check_kinematics.py --pen [4])
+PAPER_CENTER = (290.0, 0.0)     # (x, y) tam to giay = tam hinh ve mac dinh; R = 20 mm o day van kha thi: gioi han 2026-11-30 cho R_max 36.1 mm tai x = 315 (check_kinematics.py --pen [4]), run_sim.py --pen ve duoc voi T = 3.60 s
 INK_WIDTH = 1.0                 # be rong net but (mm)                         [YEU-CAU]
 # Ngoi coi la "cham giay" (ra muc) khi khe ngoi-giay <= INK_GAP. Tiep xuc cung trong MuJoCo
 # rung vi mo +-0.015 mm; nguong nay chi anh huong viec ghi muc, khong anh huong luc tiep xuc.
@@ -226,17 +226,17 @@ CAP_COLORS = ("green", "red", "white")
 CAP_PER_COLOR = 3                                                             # [YEU-CAU]
 CAP_WALL_SEGMENTS = 16          # thanh nap = 16 tam phang (sai so ban kinh 0.29 mm) [CHON]
 
-# Ke tram cam bien: mat mica trong 60 x 60 x 3, lo tron D23 o giua, 4 chan luc giac deu
+# Ke tram cam bien: tam mat 60 x 60 x 3 (mica trong toi 2026-11-30, nay bia carton: do lai do day), lo tron D23 o giua, 4 chan luc giac deu
 SHELF_SIZE = 60.0                                                             # [YEU-CAU]
 SHELF_THICKNESS = 3.0                                                         # [YEU-CAU]
 # 2026-11-30: nang ke tu 43 len 65 mm (nguoi dung chon) vi tay that khong ha du thap toi ke 43 mm
 # (khuyu that chi chuc toi phi = -57 do). Do lai chieu cao thuc te sau khi lam chan moi va sua o day.
 SHELF_LEG_HEIGHT = 62.0                                                       # [YEU-CAU]
-SHELF_HEIGHT = SHELF_LEG_HEIGHT + SHELF_THICKNESS   # = 65 mm, mat tren mica   [YEU-CAU]
+SHELF_HEIGHT = SHELF_LEG_HEIGHT + SHELF_THICKNESS   # = 65 mm, mat tren tam mat   [YEU-CAU]
 SHELF_LEG_ACROSS = 5.0          # luc giac: dinh -> dinh doi dien                [YEU-CAU]
 SHELF_HOLE_D = 23.0                                                           # [YEU-CAU]
-SHELF_CENTER = (279.0, 0.0)     # doi dien tay may; giua dai gap duoc 274.5..283.5 mm [TINH]
-# Module GY-33: sat mat duoi mica, tam ngay duoi lo, mat cam bien huong len; khong mo hinh gia do
+SHELF_CENTER = (279.0, 0.0)     # doi dien tay may; dai gap duoc o z = 81 mm la 276..346.5 mm (check_sort_layout.py [3]) -> 279 cach bien trong 3 mm [TINH]
+# Module GY-33: sat mat duoi tam mat ke, tam ngay duoi lo, mat cam bien huong len; khong mo hinh gia do
 SENSOR_SIZE = (25.0, 25.0, 12.0)                                              # [YEU-CAU]
 
 # Hop dich 1 khoi 3 ngan, truc dai huong xuyen tam (de chi quay 1 goc). Ngan 1 (do) xa robot nhat.
@@ -279,5 +279,5 @@ CONTACT_SOLIMP = (0.95, 0.99, 0.0005)
 POLL_MS = 500
 READ_INTERVAL_MS = 120
 CAP_PLACE_DELAY_S = 1.0         # nguoi dat nap tiep theo sau khi tay ve Home     [CHON]
-STATION_TOL = 5.0               # nap "o tram" neu tam lech <= 5 mm va nam tren mat mica [CHON]
+STATION_TOL = 5.0               # nap "o tram" neu tam lech <= 5 mm va nam tren mat ke [CHON]
 CAP_QUEUE_X = 420.0             # nap cho xep hang ngoai tam voi (r > 370 mm)       [CHON]

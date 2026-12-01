@@ -7,8 +7,9 @@ Tu the (diem 'cap' = tam nap khi kep, mm) -> goc servo (do), du tru toi gioi han
   ngan 1 (red): tha      p = [ 280.6 -162.   116. ]  servo = [29.83 48.09 57.39]  du tru = 14.92 do
   vut bo: phia tren      p = [268.5 155.  121. ]  servo = [149.82  54.25  55.48]  du tru = 15.09 do
   vut bo: tha            p = [268.5 155.   66. ]  servo = [149.82  38.48  39.91]  du tru = 5.21 do
-Thu tu dat nap (seed 0): red, red, green, white, red, other, other, white, white, green, green
+Thu tu dat nap (seed 0): red, red, green, white, red, white, white, green, green
 Gioi han khop (quy doi tu 150 mm/s, 1500 mm/s^2, 30000 mm/s^3 qua r = 280 mm): 0.536 rad/s, 5.36 rad/s^2, 107.1 rad/s^3; dau cong tac <= 150 mm/s, 1500 mm/s^2, 30000 mm/s^3 (gian thoi gian)
+<<<<<<< HEAD
 [t=   3.28 s] CLS,RED,RED,0.001499,0.461412,0.274220,281.000,167.000,161.000,621.000,0
 [t=   3.28 s] # SORT RED (lan 1)  [nap 1: cap_red_1, dong test.csv 31]
            gap: z diem kep (thuc) = 75.7 mm, kep 20.30 do, luc kep 5.38 N, nhac nap 40.0 mm, truot max 0.53 mm; day nap luc tha 98.9 mm; nap nam o: red -> DUNG dich
@@ -45,6 +46,72 @@ Gioi han khop (quy doi tu 150 mm/s, 1500 mm/s^2, 30000 mm/s^3 qua r = 280 mm): 0
 [t=  88.42 s] # SORT GREEN (lan 3)  [nap 11: cap_green_1, dong test.csv 19]
            gap: z diem kep (thuc) = 75.7 mm, kep 20.30 do, luc kep 5.38 N, nhac nap 40.0 mm, truot max 0.53 mm; day nap luc tha 99.9 mm; nap nam o: green -> DUNG dich
 [t=  94.70 s] Tram trong, het nap -> dung.
+=======
+[t=   3.28 s] CLS,RED,RED,0.005428,0.376565,0.320481,150.400,128.000,121.000,419.800,0
+[t=   3.28 s] # CHO ON DINH 1/3 (RED, C=420)
+[t=   4.06 s] CLS,RED,RED,0.005428,0.376565,0.320481,150.400,128.000,121.000,419.800,0
+[t=   4.06 s] # CHO ON DINH 2/3 (RED, C=420)
+[t=   4.84 s] CLS,RED,RED,0.005428,0.376565,0.320481,150.400,128.000,121.000,419.800,0
+[t=   4.84 s] # SORT RED (lan 1)  [nap 1: cap_red_1, dong test.csv 31]
+           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.17 mm; day nap luc tha 98.9 mm; nap nam o: red -> DUNG dich
+[t=  13.10 s] CLS,RED,RED,0.002133,0.383414,0.317717,142.400,118.000,111.000,389.200,0
+[t=  13.10 s] # CHO ON DINH 1/3 (RED, C=389)
+[t=  13.88 s] CLS,RED,RED,0.002133,0.383414,0.317717,142.400,118.000,111.000,389.200,0
+[t=  13.88 s] # CHO ON DINH 2/3 (RED, C=389)
+[t=  14.66 s] CLS,RED,RED,0.002133,0.383414,0.317717,142.400,118.000,111.000,389.200,0
+[t=  14.66 s] # SORT RED (lan 2)  [nap 2: cap_red_2, dong test.csv 36]
+           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.17 mm; day nap luc tha 98.9 mm; nap nam o: red -> DUNG dich
+[t=  23.42 s] CLS,GREEN,GREEN,0.002128,0.208556,0.454545,78.000,170.000,126.000,397.600,0
+[t=  23.42 s] # CHO ON DINH 1/3 (GREEN, C=398)
+[t=  24.20 s] CLS,GREEN,GREEN,0.002128,0.208556,0.454545,78.000,170.000,126.000,397.600,0
+[t=  24.20 s] # CHO ON DINH 2/3 (GREEN, C=398)
+[t=  24.98 s] CLS,GREEN,GREEN,0.002128,0.208556,0.454545,78.000,170.000,126.000,397.600,0
+[t=  24.98 s] # SORT GREEN (lan 1)  [nap 3: cap_green_2, dong test.csv 10]
+           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.17 mm; day nap luc tha 100.3 mm; nap nam o: green -> DUNG dich
+[t=  33.54 s] CLS,WHITE,WHITE,0.000031,0.267342,0.380808,406.200,578.600,534.600,1589.600,0
+[t=  33.54 s] # CHO ON DINH 1/3 (WHITE, C=1590)
+[t=  34.32 s] CLS,WHITE,WHITE,0.000031,0.267342,0.380808,406.200,578.600,534.600,1589.600,0
+[t=  34.32 s] # CHO ON DINH 2/3 (WHITE, C=1590)
+[t=  35.10 s] CLS,WHITE,WHITE,0.000031,0.267342,0.380808,406.200,578.600,534.600,1589.600,0
+[t=  35.10 s] # SORT WHITE (lan 1)  [nap 4: cap_white_0, dong test.csv 54]
+           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.16 mm; day nap luc tha 100.9 mm; nap nam o: white -> DUNG dich
+[t=  43.42 s] CLS,RED,RED,0.006726,0.387296,0.314784,137.800,112.000,106.000,373.000,0
+[t=  43.42 s] # CHO ON DINH 1/3 (RED, C=373)
+[t=  44.20 s] CLS,RED,RED,0.006726,0.387296,0.314784,137.800,112.000,106.000,373.000,0
+[t=  44.20 s] # CHO ON DINH 2/3 (RED, C=373)
+[t=  44.98 s] CLS,RED,RED,0.006726,0.387296,0.314784,137.800,112.000,106.000,373.000,0
+[t=  44.98 s] # SORT RED (lan 3)  [nap 5: cap_red_0, dong test.csv 39]
+           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.17 mm; day nap luc tha 98.9 mm; nap nam o: red -> DUNG dich
+[t=  53.24 s] CLS,WHITE,WHITE,0.000169,0.267291,0.380940,405.000,577.200,533.000,1588.400,0
+[t=  53.24 s] # CHO ON DINH 1/3 (WHITE, C=1588)
+[t=  54.02 s] CLS,WHITE,WHITE,0.000169,0.267291,0.380940,405.000,577.200,533.000,1588.400,0
+[t=  54.02 s] # CHO ON DINH 2/3 (WHITE, C=1588)
+[t=  54.80 s] CLS,WHITE,WHITE,0.000169,0.267291,0.380940,405.000,577.200,533.000,1588.400,0
+[t=  54.80 s] # SORT WHITE (lan 2)  [nap 6: cap_white_2, dong test.csv 59]
+           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.16 mm; day nap luc tha 100.9 mm; nap nam o: white -> DUNG dich
+[t=  63.12 s] CLS,WHITE,WHITE,0.000079,0.267345,0.380864,404.600,576.400,532.400,1583.200,0
+[t=  63.12 s] # CHO ON DINH 1/3 (WHITE, C=1583)
+[t=  63.90 s] CLS,WHITE,WHITE,0.000079,0.267345,0.380864,404.600,576.400,532.400,1583.200,0
+[t=  63.90 s] # CHO ON DINH 2/3 (WHITE, C=1583)
+[t=  64.68 s] CLS,WHITE,WHITE,0.000079,0.267345,0.380864,404.600,576.400,532.400,1583.200,0
+[t=  64.68 s] # SORT WHITE (lan 3)  [nap 7: cap_white_1, dong test.csv 53]
+           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.16 mm; day nap luc tha 100.9 mm; nap nam o: white -> DUNG dich
+[t=  73.00 s] CLS,GREEN,GREEN,0.001284,0.207958,0.455172,78.400,171.600,127.000,401.000,0
+[t=  73.00 s] # CHO ON DINH 1/3 (GREEN, C=401)
+[t=  73.78 s] CLS,GREEN,GREEN,0.001284,0.207958,0.455172,78.400,171.600,127.000,401.000,0
+[t=  73.78 s] # CHO ON DINH 2/3 (GREEN, C=401)
+[t=  74.56 s] CLS,GREEN,GREEN,0.001284,0.207958,0.455172,78.400,171.600,127.000,401.000,0
+[t=  74.56 s] # SORT GREEN (lan 2)  [nap 8: cap_green_0, dong test.csv 11]
+           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.17 mm; day nap luc tha 100.3 mm; nap nam o: green -> DUNG dich
+[t=  82.62 s] CLS,GREEN,GREEN,0.000941,0.207101,0.456697,77.000,169.800,125.000,395.600,0
+[t=  82.62 s] # CHO ON DINH 1/3 (GREEN, C=396)
+[t=  83.40 s] CLS,GREEN,GREEN,0.000941,0.207101,0.456697,77.000,169.800,125.000,395.600,0
+[t=  83.40 s] # CHO ON DINH 2/3 (GREEN, C=396)
+[t=  84.18 s] CLS,GREEN,GREEN,0.000941,0.207101,0.456697,77.000,169.800,125.000,395.600,0
+[t=  84.18 s] # SORT GREEN (lan 3)  [nap 9: cap_green_1, dong test.csv 19]
+           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.17 mm; day nap luc tha 100.3 mm; nap nam o: green -> DUNG dich
+[t=  90.46 s] Tram trong, het nap -> dung.
+>>>>>>> e5d53472b0840ac51dc564c2a59e2b57615c533b
 
 Toc do servo lon nhat = [1.07 0.9  0.93] rad/s (MG996R khong tai 5.51 rad/s @4.8V) -> OK
 Van toc dau cong tac lon nhat (lenh, sai phan 20 ms) = 150.0 mm/s (gioi han 150 mm/s) -> OK
@@ -54,13 +121,11 @@ Khe ho nho nhat tren quy dao LENH (FK; diem thap nhat = day nap khi mang nap, me
   ve Home (kep rong)                     mat ban 108.5 mm, hop dich 58.5 mm, ke 87.3 mm
   tram -> ngan 2 (mang nap)              mat ban 100.0 mm, ke 38.4 mm, hop dich 50.0 mm
   tram -> ngan 3 (mang nap)              mat ban 100.0 mm, ke 40.0 mm, hop dich 50.0 mm
-  tram -> tren vung vut bo (mang nap)    mat ban 105.0 mm, ke 40.0 mm
 So chu ky lenh co tam kep cham ke/hop/ban: 0
-Thoi gian 1 chu ky (dat nap -> tay ve Home): TB 7.38 s, min 7.06, max 8.14
-Thoi gian tu luc dat nap toi luc ra quyet dinh: TB 0.78 s
+Thoi gian 1 chu ky (dat nap -> tay ve Home): TB 8.77 s, min 8.62, max 8.88
+Thoi gian tu luc dat nap toi luc ra quyet dinh: TB 2.34 s
 Ma tran: mau that (hang) x noi nap nam sau chu trinh (cot: ngan 1 do, ngan 2 xanh, ngan 3 trang, vut bo, ngoai)
   green  [0 3 0 0 0]
   red    [3 0 0 0 0]
   white  [0 0 3 0 0]
-  other  [0 0 0 2 0]
-Nap toi dung dich da chon (co hoc gap-tha): 11/11; nap toi dung noi theo mau that (toan chu trinh): 11/11
+Nap toi dung dich da chon (co hoc gap-tha): 9/9; nap toi dung noi theo mau that (toan chu trinh): 9/9

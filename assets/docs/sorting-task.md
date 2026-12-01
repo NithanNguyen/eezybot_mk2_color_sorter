@@ -16,12 +16,12 @@ by `build_model.py` + `sort_scene.py` ([installation.md §4](installation.md#4-b
 
 ## 1. Objects
 
-Dimensions are the project owner's requirements (2026-10-23) unless noted otherwise.
+Dimensions are the project owner's requirements (2026-10-23; rack raised to 65 mm on 2026-11-30) unless noted otherwise.
 
 | Object | MuJoCo model |
 |---|---|
-| Sensor station rack | Clear acrylic plate 60 × 60 × 3 mm with a central Ø23 hole, top face at z = 43 mm. Four regular hexagonal standoffs (5 mm across corners), 40 mm tall, flush with the four corners. The plate is assembled from 16 convex pieces around the hole |
-| GY-33 module | Box 25 × 25 × 12 mm, centred under the hole, top face touching the underside of the acrylic (z = 40 mm). Mount not modelled |
+| Sensor station rack | Top plate 60 × 60 × 3 mm with a central Ø23 hole, top face at z = 65 mm (`SHELF_HEIGHT`). Four regular hexagonal standoffs (5 mm across corners), 62 mm tall, flush with the four corners. The plate is assembled from 16 convex pieces around the hole. The real plate is cardboard since 2026-11-30 (acrylic before); its material only matters for the sensor, which is not simulated, but its real thickness sets `SHELF_HEIGHT` |
+| GY-33 module | Box 25 × 25 × 12 mm, centred under the hole, top face touching the underside of the top plate (z = 62 mm). Mount not modelled |
 | Bottle caps | 3 green + 3 red + 3 white. Hollow cylinder Ø30 × 13 mm, 1 mm wall, 2.5 g, placed **upside down**. Plus 2 blue "foreign objects", used only with `--foreign` |
 | Target bin | One block with 3 compartments, 3 mm walls and floor. Outside 177 × 66 × 50 mm, each compartment 55 × 60 mm inside. Dimensions chosen by the simulation `[CHON]` |
 | Reject area | Flat 80 × 80 mm area drawn on the table `[CHON]` |
@@ -34,31 +34,32 @@ Values tagged `[TINH]` are recomputed by `python tools/check_sort_layout.py`.
 
 | Object | Position | Rationale |
 |---|---|---|
-| Rack | Centre (279; 0) | Gripping needs the "cap" point (cap centre) at z = 59 mm. At this height the arm reaches radii 274.5…283.5 mm; 279 is mid-band |
-| 3-compartment bin | Long axis radial, at −30°, centre r = 266 mm. Compartment 3 (white) r = 208, compartment 2 (green) r = 266, compartment 1 (red, farthest) r = 324 | Release at z = 116 mm; the reach band at this height is 193…338.5 mm, leaving ~14 mm at each end. Radial placement means the base turns to a single angle (limit ±45°) |
-| Reject area | Centre r = 285 mm, at +30° | Release at z = 66 mm; reach band 267…294.5 mm |
+| Rack | Centre (279; 0) | Gripping needs the "cap" point (cap centre) at z = 81 mm. At this height the arm reaches radii 276…346.5 mm, so 279 is 3 mm inside the inner edge (`check_sort_layout.py` [3]); the grip pose has 0.79° margin to the nearest servo command limit ([4]) |
+| 3-compartment bin | Long axis radial, at −30°, centre r = 266 mm. Compartment 3 (white) r = 208, compartment 2 (green) r = 266, compartment 1 (red, farthest) r = 324 | Release at z = 116 mm; the reach band at this height is 193…353 mm. Radial placement means the base turns to a single angle (limit ±45°) |
+| Reject area | Centre r = 310 mm, at +30° → (268.5; 155.0) | Release at z = 66 mm; reach band 292.5…335 mm (r = 285 before 2026-11-30 left the band) |
 
-**Why the grip point is at z = 59 mm and `CTRL_ELBOW_DEG` = −62.5°.**
-- An upside-down cap on the rack occupies z = 43…56 mm. The finger is 15 mm thick; the "cap" point is at mid-thickness.
-- At z = 59 mm the lower finger pad (3.3 mm thick) spans z = 51.5…54.8 mm, fully on the cap body; the upper pad is above the cap.
-- With the old bound of −57.3°, the lowest reachable "cap" point is 62.3 mm, where the lower pad overlaps the cap by only ~1.2 mm.
-- The project owner chose to widen the bound to −62.5°, still 2.5° from the STL collision limit (`PHI_LIM` = −65°).
-- **Must be verified on the real arm:** tilt the horizontal arm about 62.5° below horizontal (main arm at about 43.5°) and confirm there is no jamming or collision.
+**Why the rack is 65 mm high and the grip point is at z = 81 mm.**
+- The servo recalibration of 2026-11-30 measured the mechanical stops of the real arm: shoulder J2 = 2030 µs and elbow J3 = 830 µs, i.e. θ₂ ≥ 28.2° and φ ≥ −57.1° (`THETA2_LIM`, `PHI_LIM`, `[DO-THAT]`). The elbow command bound `CTRL_ELBOW_DEG` = −55.3° (J3 = 850 µs) keeps 20 µs from that stop.
+- With these bounds the arm can no longer lower the cap point to the old 43 mm rack (the old bound −62.5° came from the STL collision check only), so the rack was raised to 65 mm and `CAP_GRASP_Z` = `SHELF_HEIGHT` + 16 = 81 mm.
+- An upside-down cap on the rack occupies z = 65…78 mm. The finger is 15 mm thick and the "cap" point is at mid-thickness, so the lower finger pad (3.3 mm thick) spans z = 73.5…76.8 mm, fully on the cap body, and the lower finger edge is 8.5 mm above the rack in the commanded pose (`check_sort_layout.py` [2]).
+- If the real rack top is not at 65 mm (for example because the cardboard is not 3 mm thick), change `SHELF_THICKNESS` or `SHELF_LEG_HEIGHT`, run `python tools/check_sort_layout.py`, rebuild the model and re-export `arm_config.h`.
 
 ## 3. Cycle (per cap)
 
 1. Arm at Home (servos 90/90/90), gripper open 40°. After `CAP_PLACE_DELAY_S` = 1 s, a "person" places one cap on the station. Cap order is random, set by `--seed`.
-2. The ESP32 reads channel C every `POLL_MS` = 500 ms (firmware `src/robot/sorter.h`).
+2. The station is checked every `POLL_MS` = 500 ms (firmware `src/robot/sorter.h`). The firmware takes a full measurement at each check; the simulation reads channel C only for the presence test and then takes the full measurement.
    - When |C − C_empty| ≥ C_margin (cap present), wait `settle_ms` = 300 ms (≥ 200 ms as required).
    - Then average 5 RGBC readings, 120 ms apart. Total measurement time about 0.78 s.
+   - **Stability gate** (firmware commit `a184696`): the cap is sorted only after `STABLE_N` = 3 consecutive measurements give the same label with channel C within 3 % of the previous one. Until then `# CHO ON DINH k/3` is printed; a `NO_CAP` reading resets the count. The decision therefore comes about 3 × 0.78 ≈ 2.3 s after the cap is detected.
 3. Classify with `color_sim.classify()`, a copy of `colormath::classify()` (`lib/ColorClassifier/ColorMath.h`), computed in float32 like the ESP32.
    - The class is the nearest class centre in the (r, g) plane.
    - d > d_max → reject, printing `# ERR UNKNOWN_COLOR ...` like the firmware.
    - |C − C_empty| < C_margin → no cap, keep waiting.
+   - d_max = max(max_k(d̄_k + 3σ_k), 0.5·D_min/2) is computed by the firmware tool `colorcal.py` and stored in `model.json` (0.0241 for the 2026-11-30 calibration).
 4. Move to 40 mm above the grip point, descend vertically, grip, lift vertically.
    - The grip command is 15°, below the cap-contact angle 21.27° by more than `SERVO_ERR_SAT_DEG`, so the SG90 clamps at saturated torque.
 5. Move to the point where **the cap bottom is 50 mm above the top of the bin** ("cap" point z = 50 + 50 + 16 = 116 mm) and open.
-   - For the reject area, the cap bottom is 50 mm above the table (z = 66 mm). The arm first goes above the area at z = 99 mm, then descends vertically.
+   - For the reject area, the cap bottom is 50 mm above the table (z = 66 mm). The arm first goes above the area at z = 121 mm, then descends vertically.
 6. Return Home and wait for the next cap.
 
 Trajectories (command every 20 ms → IK → servos):
@@ -69,7 +70,8 @@ Trajectories (command every 20 ms → IK → servos):
 **Sensor in simulation.** MuJoCo does not simulate the TCS34725 optics, so each measurement **replays one real reading** from `data/color/test.csv` with the label of the object currently on the station.
 - Caps and foreign objects: sampled without replacement.
 - Empty station: sampled with replacement.
-- `data/color/model.json` and `test.csv` are copied unchanged from the `eezybot_mk2_robot` repository (commit `a172b69`, calibration 2026-10-23).
+- The three confirmation measurements of one placement replay **the same** `test.csv` row, because the cap does not move `[GIA-DINH]`. The gate therefore always passes in simulation and only adds its time.
+- `data/color/model.json` and `test.csv` are copied unchanged from the `eezybot_mk2_robot` repository (commit `07889a8`, calibration 2026-11-30 on the cardboard rack top).
 
 ## 4. Running and checking
 
@@ -79,54 +81,58 @@ Trajectories (command every 20 ms → IK → servos):
 python color_sim.py
 ```
 
-Expected: the matrix matches `reports/color/eval_test.json` in the firmware repository (99/100; one red sample on line 24 is "unknown").
+Expected: the matrix matches `reports/color/eval_test.json` in the firmware repository (100/100).
 
 ```
   green  [20  0  0  0  0]
-  red    [ 0 19  0  1  0]
+  red    [ 0 20  0  0  0]
   white  [ 0  0 20  0  0]
   empty  [ 0  0  0  0 20]
   other  [ 0  0  0 20  0]
-Dung 99/100 = 99.0%
+Dung 100/100 = 100.0%
 ```
 
 **Check 2 — run the cycle:**
 
 ```bash
-python run_sort.py              # 9 caps, seed 0; 79 s simulated time (wall time depends on the machine)
+python run_sort.py              # 9 caps, seed 0; 90.5 s simulated time (wall time depends on the machine)
 python run_sort.py --view       # live view; at most real time (slower machines run slower)
 python run_sort.py --foreign 2  # add 2 foreign objects -> must go to the reject area with "# ERR UNKNOWN_COLOR"
 ```
 
-Expected output (`python run_sort.py`, abridged):
+Expected output (`python run_sort.py`, abridged; run 2026-12-01 with MuJoCo 4.0.1, the pinned 3.2.3 may differ in the last digits):
 
 ```
 Tu the (diem 'cap' = tam nap khi kep, mm) -> goc servo (do), du tru toi gioi han gan nhat:
-  tram: diem kep         p = [279.   0.  59.]  servo = [89.8  43.5  28.91]  du tru = 1.00 do
-  tram: phia tren        p = [279.   0.  99.]  servo = [89.8  57.94 41.46]  du tru = 13.96 do
-  ngan 3 (white): tha    p = [ 180.1 -104.   116. ]  servo = [29.74 87.97 39.35]  du tru = 6.39 do
-  ngan 2 (green): tha    p = [ 230.4 -133.   116. ]  servo = [29.79 67.52 45.25]  du tru = 14.90 do
-  ngan 1 (red): tha      p = [ 280.6 -162.   116. ]  servo = [29.83 48.09 57.39]  du tru = 5.59 do
-  vut bo: phia tren      p = [246.8 142.5  99. ]  servo = [149.81  56.17  42.78]  du tru = 13.67 do
-  vut bo: tha            p = [246.8 142.5  66. ]  servo = [149.81  44.79  32.59]  du tru = 2.29 do
+  tram: diem kep         p = [279.   0.  81.]  servo = [89.8  51.7  35.49]  du tru = 0.79 do
+  tram: phia tren        p = [279.   0. 121.]  servo = [89.8  64.76 49.3 ]  du tru = 14.60 do
+  ngan 3 (white): tha    p = [ 180.1 -104.   116. ]  servo = [29.74 87.97 39.35]  du tru = 4.65 do
+  ngan 2 (green): tha    p = [ 230.4 -133.   116. ]  servo = [29.79 67.52 45.25]  du tru = 10.55 do
+  ngan 1 (red): tha      p = [ 280.6 -162.   116. ]  servo = [29.83 48.09 57.39]  du tru = 14.92 do
+  vut bo: phia tren      p = [268.5 155.  121. ]  servo = [149.82  54.25  55.48]  du tru = 15.09 do
+  vut bo: tha            p = [268.5 155.   66. ]  servo = [149.82  38.48  39.91]  du tru = 5.21 do
 Thu tu dat nap (seed 0): red, red, green, white, red, white, white, green, green
-[t=   3.28 s] CLS,RED,RED,0.001499,0.461412,0.274220,281.000,167.000,161.000,621.000,0
-[t=   3.28 s] # SORT RED (lan 1)  [nap 1: cap_red_1, dong test.csv 31]
-           gap: z diem kep (thuc) = 53.5 mm, kep 20.30 do, luc kep 5.38 N, nhac nap 40.3 mm, truot max 0.46 mm; day nap luc tha 99.1 mm; nap nam o: red -> DUNG dich
+[t=   3.28 s] CLS,RED,RED,0.005428,0.376565,0.320481,150.400,128.000,121.000,419.800,0
+[t=   3.28 s] # CHO ON DINH 1/3 (RED, C=420)
+[t=   4.06 s] CLS,RED,RED,0.005428,0.376565,0.320481,150.400,128.000,121.000,419.800,0
+[t=   4.06 s] # CHO ON DINH 2/3 (RED, C=420)
+[t=   4.84 s] CLS,RED,RED,0.005428,0.376565,0.320481,150.400,128.000,121.000,419.800,0
+[t=   4.84 s] # SORT RED (lan 1)  [nap 1: cap_red_1, dong test.csv 31]
+           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.17 mm; day nap luc tha 98.9 mm; nap nam o: red -> DUNG dich
 ...
-[t=  78.82 s] Tram trong, het nap -> dung.
+[t=  90.46 s] Tram trong, het nap -> dung.
 
-Toc do servo lon nhat = [1.07 0.97 0.86] rad/s (MG996R khong tai 5.51 rad/s @4.8V) -> OK
+Toc do servo lon nhat = [1.07 0.9  0.93] rad/s (MG996R khong tai 5.51 rad/s @4.8V) -> OK
 Van toc dau cong tac lon nhat (lenh, sai phan 20 ms) = 150.0 mm/s (gioi han 150 mm/s) -> OK
 Khe ho nho nhat tren quy dao LENH (FK; diem thap nhat = day nap khi mang nap, mep duoi ngon khi kep rong):
-  Home -> tren tram (kep rong)           mat ban 91.5 mm, ke + nap 35.5 mm
-  tram -> ngan 1 (mang nap)              mat ban 83.0 mm, ke 40.0 mm, hop dich 44.8 mm
-  ve Home (kep rong)                     mat ban 108.5 mm, hop dich 58.5 mm, ke 109.3 mm
-  tram -> ngan 2 (mang nap)              mat ban 83.0 mm, ke 40.0 mm, hop dich 44.8 mm
-  tram -> ngan 3 (mang nap)              mat ban 83.0 mm, ke 40.0 mm, hop dich 47.6 mm
+  Home -> tren tram (kep rong)           mat ban 113.5 mm, ke + nap 35.5 mm
+  tram -> ngan 1 (mang nap)              mat ban 100.0 mm, ke 39.4 mm, hop dich 50.0 mm
+  ve Home (kep rong)                     mat ban 108.5 mm, hop dich 58.5 mm, ke 87.3 mm
+  tram -> ngan 2 (mang nap)              mat ban 100.0 mm, ke 38.4 mm, hop dich 50.0 mm
+  tram -> ngan 3 (mang nap)              mat ban 100.0 mm, ke 40.0 mm, hop dich 50.0 mm
 So chu ky lenh co tam kep cham ke/hop/ban: 0
-Thoi gian 1 chu ky (dat nap -> tay ve Home): TB 7.48 s, min 7.32, max 7.60
-Thoi gian tu luc dat nap toi luc ra quyet dinh: TB 0.78 s
+Thoi gian 1 chu ky (dat nap -> tay ve Home): TB 8.77 s, min 8.62, max 8.88
+Thoi gian tu luc dat nap toi luc ra quyet dinh: TB 2.34 s
 Ma tran: mau that (hang) x noi nap nam sau chu trinh (cot: ngan 1 do, ngan 2 xanh, ngan 3 trang, vut bo, ngoai)
   green  [0 3 0 0 0]
   red    [3 0 0 0 0]
@@ -134,7 +140,7 @@ Ma tran: mau that (hang) x noi nap nam sau chu trinh (cot: ngan 1 do, ngan 2 xan
 Nap toi dung dich da chon (co hoc gap-tha): 9/9; nap toi dung noi theo mau that (toan chu trinh): 9/9
 ```
 
-`--seed 1`, `--seed 2` and `--seed 3` were also tested: all give 9/9. `--foreign 2` gives 11/11: the 2 foreign objects produce two `# ERR UNKNOWN_COLOR nearest=WHITE dist=0.08..` lines and end up in the reject area.
+`--seed 1`, `--seed 2` and `--seed 3` were also tested: all give 9/9. `--foreign 2` gives 11/11: each foreign object produces three `# ERR UNKNOWN_COLOR nearest=WHITE dist=0.063..0.064 dmax=0.0241` lines (one per confirmation reading) and ends up in the reject area.
 
 Passes when:
 - The last line shows `9/9` on both sides.
@@ -164,10 +170,10 @@ Files in `results/sort/`:
 ## 6. Task-specific limitations
 
 State these in the report.
-- **Sag while gripping.** The commanded grip point is at z = 59 mm, but MuJoCo gives an actual z of about 53.5 mm (≈ 5.5 mm sag).
-  - Cause: extended pose, finite-gain P servos with `SERVO_ERR_SAT_DEG` = 5° `[GIA-DINH]`.
-  - The lower finger edge is then only about 3 mm above the acrylic.
-  - Measure the actual z at this pose on the real arm. If the finger touches the acrylic, increase `CAP_GRASP_Z` (up to about 60 mm so the lower pad still holds the cap).
+- **Sag while gripping.** The commanded grip point is at z = 81 mm, but MuJoCo gives an actual z of about 78.9 mm (≈ 2.1 mm sag).
+  - Cause: finite-gain P servos with `SERVO_ERR_SAT_DEG` = 5° `[GIA-DINH]`.
+  - The lower finger edge is then about 6.4 mm above the rack top.
+  - Measure the actual z at this pose on the real arm. If the finger touches the rack, increase `CAP_GRASP_Z` (up to about 82 mm so the lower pad still holds the cap).
 - **Friction coefficient** `CONTACT_FRICTION` = 0.4 is assumed, not measured. The simulated grip force is about 5.4 N (both fingers) while the cap weighs only 0.025 N, so grasp results are insensitive to this value.
 - **Cap collision shape** is 12 R2 capsules around the rim + 1 box on the top face (the visual is still a hollow cap).
   - The first version used a single cylinder. When 3 caps fell into the same compartment, cylinder–cylinder contact bounced caps out: 45/54 drops landed in the right compartment, and the simulation was sometimes unstable.
@@ -175,6 +181,7 @@ State these in the report.
   - The cap keeps the exact mass and inertia of a hollow cylinder.
 - The model sets `jacobian="dense"`: with 11 free caps (nv = 82), the `auto` mode of MuJoCo 3.2.3 switches to a sparse Jacobian and stops with `mj_makeConstraint: constraint Jacobian mis-allocation`.
 - **The person placing caps** is simulated by instantly placing the cap at rest, exactly at the hole centre. Each `test.csv` row is already a 5-reading average, so the channel-C presence reading is less noisy than a single real reading.
+  - Readings taken while a hand is still placing or lifting the cap (the reason for the firmware stability gate) are therefore not simulated: the gate only adds its 2 × 0.78 s of extra measurement time.
 - **Arm collision checking.** Only the fingers have collision geometry.
   - Clearance between the cap and the gripper links, gears and base is checked geometrically (≥ 5 mm, `nap D30` line in [installation.md §4](installation.md#4-build-the-model-from-stl)).
   - Clearance between the lowest point (cap bottom when carrying, lower finger edge when empty) and the rack/bin is computed on the commanded trajectory. The arm body and servos are not checked against objects.
