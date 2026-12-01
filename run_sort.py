@@ -5,7 +5,8 @@ Chu trinh (de bai, 2026-10-23), lap lai cho tung nap:
   2. ESP32 doc kenh C moi POLL_MS; khi C khac C_empty (co nap) thi cho settle_ms (300 ms >= 200 ms)
      roi lay trung binh navg = 5 lan doc RGBC (data/color/model.json). Mo phong cam bien: color_sim.py.
   3. Phan loai: tam lop gan nhat trong mat phang (r, g); d > d_max -> vut bo + "# ERR UNKNOWN_COLOR";
-     |C - C_empty| < C_margin -> khong co nap, tiep tuc cho.
+     |C - C_empty| < C_margin -> khong co nap, tiep tuc cho. Nhu firmware (src/robot/sorter.cpp, tu commit
+     a184696): chi gap khi STABLE_N = 3 phep do lien tiep cung nhan va |C - C_truoc| <= 3 % C_truoc.
   4. Den diem phia tren diem gap (cao hon PRE_GRASP_LIFT), ha thang xuong, dong kep, nhac len.
   5. Den diem ma day nap cach mat tren hop dich (hoac mat ban o vung vut bo) DROP_ABOVE = 50 mm, mo kep.
   6. Ve Home, cho nap tiep theo.
@@ -325,6 +326,9 @@ say(f"Gioi han khop (quy doi tu {P.TRAJ_V:g} mm/s, {P.TRAJ_A:g} mm/s^2, {P.TRAJ_
     f"{JV:.3f} rad/s, {JA:.2f} rad/s^2, {JJ:.1f} rad/s^3; dau cong tac <= {P.TRAJ_V:g} mm/s, {P.TRAJ_A:g} mm/s^2, "
     f"{P.TRAJ_J:g} mm/s^3 (gian thoi gian)")
 meas_s = (MODEL["settle_ms"] + (MODEL["navg"] - 1) * P.READ_INTERVAL_MS) / 1000.0
+# Cong on dinh cua firmware (src/robot/sorter.h: STABLE_N, STABLE_C_TOL). Nap nam yen tren tram nen 3 phep do
+# xac nhan phat lai CUNG 1 dong test.csv [GIA-DINH: sai khac giua cac lan doc cua 1 nap dung yen < 3 % kenh C].
+STABLE_N, STABLE_C_TOL = 3, 0.03
 
 # ----------------------------------------------------------------------- khoi dong: Home, mo kep
 state["phase"] = "khoi dong"
@@ -348,7 +352,8 @@ def track(qs):
 
 
 def wait_for_cap(next_cap):
-    """Tay o Home. Nguoi dat nap sau CAP_PLACE_DELAY_S. ESP32: doc C moi POLL_MS; co nap -> do day du."""
+    """Tay o Home. Nguoi dat nap sau CAP_PLACE_DELAY_S. ESP32: doc C moi POLL_MS; co nap -> do day du,
+    roi chi quyet dinh khi STABLE_N phep do lien tiep cung nhan va kenh C lech <= STABLE_C_TOL (giong firmware)."""
     t_place = d.time + P.CAP_PLACE_DELAY_S if next_cap else None
     placed_at = None
     state["phase"] = "cho nap"
@@ -359,15 +364,24 @@ def wait_for_cap(next_cap):
         c_read = sensor.measure(lab, consume=False)["C"] if lab != "empty" else sensor.measure("empty")["C"]
         if abs(c_read - MODEL["c_empty"]) >= MODEL["c_margin"]:
             t_det = d.time
-            hold(meas_s, "do mau")                                   # settle_ms + (navg - 1) * 120 ms
-            lab = station_object()
-            row = sensor.measure(lab)
-            res = CS.classify(MODEL, row["R"], row["G"], row["B"], row["C"], row["sat"])
-            say(f"[t={d.time:7.2f} s] " + CS.cls_line(res, row))
-            if res["label"] == "unknown":
-                say(f"[t={d.time:7.2f} s] " + CS.err_line(res, MODEL, row))
-            if res["label"] != "no_cap":
-                return res, row, lab, placed_at, t_det
+            n_ok, cand, row = 0, None, None
+            while True:
+                hold(meas_s, "do mau")                               # settle_ms + (navg - 1) * 120 ms
+                lab = station_object()
+                if row is None or lab != row["label"]:
+                    row = sensor.measure(lab)                        # 1 lan dat nap = 1 dong test.csv
+                res = CS.classify(MODEL, row["R"], row["G"], row["B"], row["C"], row["sat"])
+                say(f"[t={d.time:7.2f} s] " + CS.cls_line(res, row))
+                if res["label"] == "unknown":
+                    say(f"[t={d.time:7.2f} s] " + CS.err_line(res, MODEL, row))
+                if res["label"] == "no_cap":                         # nap bi nhac ra: xoa chuoi, cho tiep
+                    break
+                same = n_ok > 0 and res["label"] == cand[0] and abs(row["C"] - cand[1]) <= STABLE_C_TOL * cand[1]
+                n_ok = n_ok + 1 if same else 1
+                cand = (res["label"], row["C"])
+                if n_ok >= STABLE_N:
+                    return res, row, lab, placed_at, t_det
+                say(f"[t={d.time:7.2f} s] # CHO ON DINH {n_ok}/{STABLE_N} ({CS.FW_NAME[res['label']]}, C={row['C']:.0f})")
         elif next_cap is None:
             return None
         hold(P.POLL_MS / 1000.0, "cho nap")

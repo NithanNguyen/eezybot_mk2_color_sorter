@@ -1,6 +1,6 @@
 """color_sim.py — Bo phan loai mau nap chai (ban sao cua firmware) + mo phong doc RGBC cua GY-33.
 
-Nguon du lieu (chep nguyen tu repo firmware NithanNguyen/eezybot_mk2_robot, commit a172b69):
+Nguon du lieu (chep nguyen tu repo firmware NithanNguyen/eezybot_mk2_robot, commit 07889a8 (hieu chinh 2026-11-30, mat ke bia carton)):
   data/color/model.json : tam 3 lop (r, g), d_max, C_empty, C_margin, muc LED, navg, settle_ms
   data/color/test.csv   : tap KIEM TRA doc lap do tren tram that (20 mau moi nhan green/red/white/empty/other)
 
@@ -11,6 +11,7 @@ Thuat toan = colormath::classify() (lib/ColorClassifier/ColorMath.h), tinh bang 
   3. r = R/(R+G+B), g = G/(R+G+B)
   4. tam lop gan nhat (Euclid) trong mat phang (r, g)
   5. khoang cach > d_max            -> UNKNOWN  (khu vuc vut bo, bao loi qua Serial)
+     d_max = max(max_k(d_k + 3 sigma_k), 0.5 D_min/2) do colorcal.py tinh san trong model.json
 
 MuJoCo khong mo phong quang hoc cua cam bien. Moi phep do trong mo phong PHAT LAI 1 dong do that cua
 test.csv co nhan dung voi vat dang nam o tram (nap xanh/do/trang, vat la "other", hoac tram trong "empty").
@@ -108,7 +109,7 @@ class SensorSim:
 
 def parity_check(model=None, path=TEST_CSV):
     """Phan loai lai toan bo test.csv; tra ve ma tran nham lan (hang: nhan that; cot: du doan) de so voi
-    reports/color/eval_test.json cua repo firmware (99/100 dung, 1 nap do bi 'khong xac dinh')."""
+    reports/color/eval_test.json cua repo firmware (100/100 dung voi model 2026-11-30)."""
     model = model or load_model()
     rows = read_rows(path)
     labs = ("green", "red", "white", "empty", "other")

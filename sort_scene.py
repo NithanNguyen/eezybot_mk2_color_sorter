@@ -1,8 +1,9 @@
 """sort_scene.py — Cac doi tuong cua bai phan loai mau nap chai (model/mk2_sort.xml).
 
 Sinh cac doan MJCF chen vao mo hinh mac dinh boi build_model.py:
-  * ke tram cam bien: mat mica 60 x 60 x 3 co lo D23 (ghep tu 16 manh loi), 4 chan luc giac cao 40 mm;
-  * module GY-33 25 x 25 x 12 sat mat duoi mica, tam ngay duoi lo (khong mo hinh gia do);
+  * ke tram cam bien: tam mat 60 x 60 x 3 co lo D23 (ghep tu 16 manh loi), 4 chan luc giac cao SHELF_LEG_HEIGHT
+    (62 mm, mat ke 65 mm); tam mat that la bia carton tu 2026-11-30 (truoc la mica);
+  * module GY-33 25 x 25 x 12 sat mat duoi tam mat, tam ngay duoi lo (khong mo hinh gia do);
   * hop dich 1 khoi 3 ngan (thanh/day 3 mm), truc dai huong xuyen tam; vung vut bo ve tren ban;
   * nap chai rong dat up (mat tren D30 x 1 mm + thanh 16 tam phang), khoi luong 2.5 g, khop tu do;
   * tam kep cua 2 ngon (hop mong doc theo bien dang mat trong ngon) de ngon kep nap bang tiep xuc that.

@@ -57,8 +57,8 @@ All three are prebuilt in `model/`. Rebuilding from STL is only required after e
 | Metric | Value |
 |---|---|
 | Caps delivered to the correct compartment | 9 / 9 (also 9 / 9 for seeds 1–3; 11 / 11 with 2 foreign objects) |
-| Classifier on the firmware test set (`color_sim.py`) | 99 / 100 |
-| Cycle time (cap placed → arm back home) | mean 7.48 s (min 7.32, max 7.60) |
+| Classifier on the firmware test set (`color_sim.py`) | 100 / 100 (calibration 2026-11-30) |
+| Cycle time (cap placed → arm back home) | mean 8.77 s (min 8.62, max 8.88), including about 2.3 s for the firmware's 3-reading confirmation |
 | Finger contact with rack / bin / table | 0 command cycles |
 
 > The simulated sensor replays real readings from `data/color/test.csv`; TCS34725 optics are not simulated.
