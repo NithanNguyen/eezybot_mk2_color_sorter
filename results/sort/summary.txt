@@ -11,39 +11,39 @@ Thu tu dat nap (seed 0): red, red, green, white, red, other, other, white, white
 Gioi han khop (quy doi tu 150 mm/s, 1500 mm/s^2, 30000 mm/s^3 qua r = 280 mm): 0.536 rad/s, 5.36 rad/s^2, 107.1 rad/s^3; dau cong tac <= 150 mm/s, 1500 mm/s^2, 30000 mm/s^3 (gian thoi gian)
 [t=   3.28 s] CLS,RED,RED,0.001499,0.461412,0.274220,281.000,167.000,161.000,621.000,0
 [t=   3.28 s] # SORT RED (lan 1)  [nap 1: cap_red_1, dong test.csv 31]
-           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.17 mm; day nap luc tha 98.9 mm; nap nam o: red -> DUNG dich
+           gap: z diem kep (thuc) = 75.7 mm, kep 20.30 do, luc kep 5.38 N, nhac nap 40.0 mm, truot max 0.53 mm; day nap luc tha 98.9 mm; nap nam o: red -> DUNG dich
 [t=  11.54 s] CLS,RED,RED,0.007115,0.456169,0.279221,281.000,172.000,163.000,625.000,0
 [t=  11.54 s] # SORT RED (lan 2)  [nap 2: cap_red_2, dong test.csv 36]
-           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.17 mm; day nap luc tha 98.9 mm; nap nam o: red -> DUNG dich
+           gap: z diem kep (thuc) = 75.7 mm, kep 20.30 do, luc kep 5.38 N, nhac nap 40.0 mm, truot max 0.53 mm; day nap luc tha 98.9 mm; nap nam o: red -> DUNG dich
 [t=  20.30 s] CLS,GREEN,GREEN,0.000606,0.203200,0.483200,127.000,302.000,196.000,652.600,0
 [t=  20.30 s] # SORT GREEN (lan 1)  [nap 3: cap_green_2, dong test.csv 10]
-           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.17 mm; day nap luc tha 100.3 mm; nap nam o: green -> DUNG dich
+           gap: z diem kep (thuc) = 75.7 mm, kep 20.30 do, luc kep 5.38 N, nhac nap 40.0 mm, truot max 0.53 mm; day nap luc tha 99.9 mm; nap nam o: green -> DUNG dich
 [t=  28.86 s] CLS,WHITE,WHITE,0.000163,0.272987,0.378412,782.000,1084.000,998.600,2983.800,0
 [t=  28.86 s] # SORT WHITE (lan 1)  [nap 4: cap_white_0, dong test.csv 54]
-           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.16 mm; day nap luc tha 100.9 mm; nap nam o: white -> DUNG dich
+           gap: z diem kep (thuc) = 75.7 mm, kep 20.30 do, luc kep 5.38 N, nhac nap 40.0 mm, truot max 0.53 mm; day nap luc tha 99.5 mm; nap nam o: white -> DUNG dich
 [t=  37.18 s] CLS,RED,RED,0.001436,0.463621,0.275804,274.000,163.000,154.000,599.000,0
 [t=  37.18 s] # SORT RED (lan 3)  [nap 5: cap_red_0, dong test.csv 39]
-           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.17 mm; day nap luc tha 98.9 mm; nap nam o: red -> DUNG dich
+           gap: z diem kep (thuc) = 75.7 mm, kep 20.30 do, luc kep 5.38 N, nhac nap 40.0 mm, truot max 0.53 mm; day nap luc tha 98.9 mm; nap nam o: red -> DUNG dich
 [t=  45.44 s] CLS,UNKNOWN,WHITE,0.079881,0.193939,0.367677,96.000,182.000,217.000,517.000,0
 [t=  45.44 s] # ERR UNKNOWN_COLOR nearest=WHITE dist=0.0799 dmax=0.0125 sat=0
 [t=  45.44 s] # SORT REJECT (lan 1)  [nap 6: cap_other_0, dong test.csv 88]
-           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.20 mm; day nap luc tha 48.8 mm; nap nam o: reject -> DUNG dich
+           gap: z diem kep (thuc) = 75.7 mm, kep 20.30 do, luc kep 5.38 N, nhac nap 40.0 mm, truot max 0.64 mm; day nap luc tha 48.9 mm; nap nam o: reject -> DUNG dich
 [t=  54.58 s] CLS,UNKNOWN,WHITE,0.080109,0.193458,0.369765,97.000,185.400,219.000,520.800,0
 [t=  54.58 s] # ERR UNKNOWN_COLOR nearest=WHITE dist=0.0801 dmax=0.0125 sat=0
 [t=  54.58 s] # SORT REJECT (lan 2)  [nap 7: cap_other_1, dong test.csv 97]
-           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.20 mm; day nap luc tha 48.8 mm; nap nam o: reject -> DUNG dich
+           gap: z diem kep (thuc) = 75.7 mm, kep 20.30 do, luc kep 5.38 N, nhac nap 40.0 mm, truot max 0.64 mm; day nap luc tha 48.9 mm; nap nam o: reject -> DUNG dich
 [t=  63.72 s] CLS,WHITE,WHITE,0.000451,0.272996,0.378741,793.600,1101.000,1012.400,3028.400,0
 [t=  63.72 s] # SORT WHITE (lan 2)  [nap 8: cap_white_2, dong test.csv 59]
-           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.16 mm; day nap luc tha 100.9 mm; nap nam o: white -> DUNG dich
+           gap: z diem kep (thuc) = 75.7 mm, kep 20.30 do, luc kep 5.38 N, nhac nap 40.0 mm, truot max 0.53 mm; day nap luc tha 99.5 mm; nap nam o: white -> DUNG dich
 [t=  72.04 s] CLS,WHITE,WHITE,0.000253,0.273057,0.378552,782.200,1084.400,998.000,2983.600,0
 [t=  72.04 s] # SORT WHITE (lan 3)  [nap 9: cap_white_1, dong test.csv 53]
-           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.16 mm; day nap luc tha 100.9 mm; nap nam o: white -> DUNG dich
+           gap: z diem kep (thuc) = 75.7 mm, kep 20.30 do, luc kep 5.38 N, nhac nap 40.0 mm, truot max 0.53 mm; day nap luc tha 99.5 mm; nap nam o: white -> DUNG dich
 [t=  80.36 s] CLS,GREEN,GREEN,0.001305,0.202614,0.482026,124.000,295.000,193.000,639.000,0
 [t=  80.36 s] # SORT GREEN (lan 2)  [nap 10: cap_green_0, dong test.csv 11]
-           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.17 mm; day nap luc tha 100.3 mm; nap nam o: green -> DUNG dich
+           gap: z diem kep (thuc) = 75.7 mm, kep 20.30 do, luc kep 5.38 N, nhac nap 40.0 mm, truot max 0.53 mm; day nap luc tha 99.9 mm; nap nam o: green -> DUNG dich
 [t=  88.42 s] CLS,GREEN,GREEN,0.001568,0.201626,0.484553,124.000,298.000,193.000,643.000,0
 [t=  88.42 s] # SORT GREEN (lan 3)  [nap 11: cap_green_1, dong test.csv 19]
-           gap: z diem kep (thuc) = 78.9 mm, kep 20.29 do, luc kep 5.40 N, nhac nap 40.2 mm, truot max 0.17 mm; day nap luc tha 100.3 mm; nap nam o: green -> DUNG dich
+           gap: z diem kep (thuc) = 75.7 mm, kep 20.30 do, luc kep 5.38 N, nhac nap 40.0 mm, truot max 0.53 mm; day nap luc tha 99.9 mm; nap nam o: green -> DUNG dich
 [t=  94.70 s] Tram trong, het nap -> dung.
 
 Toc do servo lon nhat = [1.07 0.9  0.93] rad/s (MG996R khong tai 5.51 rad/s @4.8V) -> OK
