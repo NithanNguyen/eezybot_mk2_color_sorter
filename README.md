@@ -17,6 +17,12 @@ sharing one parameter set, one kinematics model and one double-S trajectory gene
   </a>
 </p>
 
+<p align="center">
+  <a href="https://youtu.be/kBk7JNnpAJI" target="_blank">
+    <img src="https://img.youtube.com/vi/kBk7JNnpAJI/hqdefault.jpg" alt="Video Demo 2" width="60%" />
+  </a>
+</p>
+
 </div>
 
 Course project for CE212 (Automatic Control): forward/inverse kinematics of an articulated 3-DOF arm and smooth
