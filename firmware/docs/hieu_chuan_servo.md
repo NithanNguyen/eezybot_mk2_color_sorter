@@ -63,7 +63,7 @@ Vì sao các mức xung trên an toàn và đủ chính xác:
 ## C. Tính và gửi kết quả
 
 ```bash
-python3 tools/servo_cal/fit_servo_cal.py do_dac.csv      # can numpy, scipy, trimesh (requirements cua eezybot_mk2_sim)
+python3 tools/servo_cal/fit_servo_cal.py do_dac.csv      # can numpy, scipy, trimesh (requirements cua simulation/)
 ```
 
 Script in ra, cho mỗi khớp:
@@ -75,7 +75,7 @@ Script in ra, cho mỗi khớp:
 Script cảnh báo khi sai số dư lớn hơn 1° (nên đo lại) hoặc khi giới hạn khớp đòi xung ngoài 500–2500 µs. Cuối cùng nó in sẵn đoạn `SERVO_PULSE_HOME_US`, `SERVO_PULSE_PER_DEG`, `GRIP_PULSE_CLOSED_US` và `GRIP_PULSE_PER_DEG` để dán vào `params.py`.
 
 Sau đó:
-1. Dán các số vào `eezybot_mk2_sim/params.py` mục 4. Số nào không phải đo thật thì ghi `[GIA-DINH]`. Với kẹp, chỉ đặt `GRIP_PULSE_MEASURED = True` khi đã đo B3 trên SG90 thật.
+1. Dán các số vào `simulation/params.py` mục 4. Số nào không phải đo thật thì ghi `[GIA-DINH]`. Với kẹp, chỉ đặt `GRIP_PULSE_MEASURED = True` khi đã đo B3 trên SG90 thật.
 2. Trong repo mô phỏng chạy `python tools/export_arm_config.py` để sinh lại `include/arm_config.h`, rồi chạy `python3 tools/kinematics/test_kinematics_parity.py`.
 3. Chạy tay máy lần đầu theo `docs/chay_lan_dau.md`.
 
@@ -90,6 +90,6 @@ python3 tools/servo_cal/fit_servo_cal.py --selftest       # script tinh voi du l
 
 ## Nguồn
 - `mk2_connection_diagram.html` (Project): mục 4 bước 2 (chỉnh CV/CC của XL4015), mục 5 (USB và S1, dây OUT+ Buck 2), bảng nguồn (dòng MG996R 0,5–0,9 A).
-- `eezybot_mk2_sim/params.py`: Home, `L_UPPER` = 135 mm, `L_FORE` = 147 mm, giới hạn khớp và tầm lệnh, `GRIP_*`.
-- `eezybot_mk2_sim/gripper.py`: `gap_at()`, khe giữa hai ngón theo góc bánh răng kẹp, dựng từ ảnh gripper thật.
+- `simulation/params.py`: Home, `L_UPPER` = 135 mm, `L_FORE` = 147 mm, giới hạn khớp và tầm lệnh, `GRIP_*`.
+- `simulation/gripper.py`: `gap_at()`, khe giữa hai ngón theo góc bánh răng kẹp, dựng từ ảnh gripper thật.
 - `include/arm_config.h`: SG90 500–2400 µs (datasheet).

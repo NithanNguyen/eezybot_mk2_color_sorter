@@ -1,7 +1,7 @@
 // Mk2Kinematics.h - dong hoc thuan/nguoc giai tich, kiem tra gioi han, Jacobian va anh xa goc servo cua
 // EEZYbotARM Mk2, tinh bang float (khong phu thuoc Arduino).
 //
-// Ban C++ cua eezybot_mk2_sim/mk2_kinematics.py (cung cong thuc, cung thu tu kiem tra gioi han). Moi tham so lay
+// Ban C++ cua simulation/mk2_kinematics.py (cung cong thuc, cung thu tu kiem tra gioi han). Moi tham so lay
 // tu include/arm_config.h, file nay SINH TU params.py nen firmware va mo phong dung chung mot bo so.
 // Kiem chung tren PC: tools/kinematics/test_kinematics_parity.py.
 //

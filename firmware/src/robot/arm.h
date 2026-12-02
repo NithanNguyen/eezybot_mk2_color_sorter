@@ -1,5 +1,5 @@
 // arm.h - dieu khien tay may: task FreeRTOS chu ky 20 ms chay lib/Motion/ArmMotion.h (DoubleS1D + Mk2Kinematics).
-// Thong so dong hoc / quy dao: include/arm_config.h (sinh tu eezybot_mk2_sim/params.py, khong sua tay).
+// Thong so dong hoc / quy dao: include/arm_config.h (sinh tu simulation/params.py, khong sua tay).
 //
 // ARM_OUTPUT_ENABLED = 1 (env robot): moi nhip goc khop -> do rong xung theo hieu chuan that
 //   (arm_config.h SERVO_PULSE_*, Mk2Kinematics::toPulseUs), kep vao MG996R_MIN/MAX_US, phat qua ServoPwm.

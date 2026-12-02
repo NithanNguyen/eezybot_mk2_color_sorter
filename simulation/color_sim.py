@@ -1,6 +1,6 @@
 """color_sim.py — Bo phan loai mau nap chai (ban sao cua firmware) + mo phong doc RGBC cua GY-33.
 
-Nguon du lieu (chep nguyen tu repo firmware NithanNguyen/eezybot_mk2_robot, commit 07889a8 (hieu chinh 2026-11-30, mat ke bia carton)):
+Nguon du lieu (chep nguyen tu firmware/data/color/, commit 07889a8 (hieu chinh 2026-11-30, mat ke bia carton)):
   data/color/model.json : tam 3 lop (r, g), d_max, C_empty, C_margin, muc LED, navg, settle_ms
   data/color/test.csv   : tap KIEM TRA doc lap do tren tram that (20 mau moi nhan green/red/white/empty/other)
 

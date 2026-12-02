@@ -1,6 +1,6 @@
-// arm_config.h - SINH TU DONG boi eezybot_mk2_sim/tools/export_arm_config.py tu params.py. KHONG SUA TAY:
-// sua eezybot_mk2_sim/params.py roi chay lai `python tools/export_arm_config.py`.
-// Nguon: params.py + sort_scene.py, SHA-256 14dea08552077c58
+// arm_config.h - SINH TU DONG boi simulation/tools/export_arm_config.py tu params.py. KHONG SUA TAY:
+// sua simulation/params.py roi chay lai `python tools/export_arm_config.py`.
+// Nguon: params.py + sort_scene.py, SHA-256 87601d4fd77a659d
 // Don vi: mm, do, giay. Goc khop: theta1 = de, theta2 = canh tay chinh so voi phuong ngang,
 // phi = tay ngang so voi phuong ngang (servo khuyu dat phi tuyet doi), phi - theta2 = goc khuyu tuong doi.
 #pragma once

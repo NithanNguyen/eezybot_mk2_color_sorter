@@ -1,5 +1,5 @@
 // Bien dich ArmMotion.h tren PC va chay chu trinh (khong can ESP32). Dung boi tools/motion/test_motion_parity.py
-// de so tung nhip lenh voi eezybot_mk2_sim/results/sort/log.csv.
+// de so tung nhip lenh voi simulation/results/sort/log.csv.
 // Trang thai dau: Home, kep mo (giong run_sort.py sau buoc "khoi dong").
 // stdin : moi dong "SORT <RED|GREEN|WHITE|REJECT>" hoac "HOME"
 // stdout: moi nhip "CMD,<nhip>,<pha>,<s0>,<s1>,<s2>,<kep>" (do), cuoi moi lenh

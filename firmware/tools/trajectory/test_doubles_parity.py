@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
 Kiem tra bo sinh double-S cua firmware (lib/Trajectory/DoubleS1D.h, float) so voi Ruckig tren PC, KHONG can ESP32.
-Can g++, numpy, ruckig va repo eezybot_mk2_sim (lay trajectories.ruckig_1d — cung ham mo phong dung).
+Can g++, numpy, ruckig va thu muc simulation/ (lay trajectories.ruckig_1d — cung ham mo phong dung).
 
-  python3 tools/trajectory/test_doubles_parity.py                     # sim o ../eezybot_mk2_sim
+  python3 tools/trajectory/test_doubles_parity.py                     # sim o ../simulation
   python3 tools/trajectory/test_doubles_parity.py --sim <duong dan> --random 3000
 
 So tung mau tai t_k = k*dt (k = 1..n, giong vong update cua Ruckig):
@@ -107,7 +107,7 @@ def run_cpp(rows):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sim", default=str(ROOT.parent / "eezybot_mk2_sim"), help="duong dan repo eezybot_mk2_sim")
+    ap.add_argument("--sim", default=str(ROOT.parent / "simulation"), help="duong dan thu muc simulation/")
     ap.add_argument("--random", type=int, default=2000, help="so ca ngau nhien")
     a = ap.parse_args()
     sys.path.insert(0, a.sim)

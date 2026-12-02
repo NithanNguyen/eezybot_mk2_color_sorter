@@ -1,10 +1,10 @@
-# eezybot_mk2_robot
+# Firmware ESP32 (`firmware/`)
 
 Firmware ESP32 cho tay máy EEZYbotARM Mk2 (3-DOF) phân loại nắp chai theo màu **xanh lá / đỏ / trắng** – đồ án CE212.
 Phần cứng: ESP32-DevKitC-32D (module ESP32-WROOM-32D, PlatformIO `board = esp32dev`), 3 × MG996R, SG90, cảm biến màu GY-33 (TCS34725). Build bằng PlatformIO.
 
 > Env `robot` **phát xung servo thật** (`ARM_OUTPUT_ENABLED=1`): góc khớp → độ rộng xung theo hiệu chuẩn
-> trong `eezybot_mk2_sim/params.py` mục 4. Cả 4 servo đã hiệu chuẩn (`[DO-THAT]`), kể cả
+> trong `simulation/params.py` mục 4. Cả 4 servo đã hiệu chuẩn (`[DO-THAT]`), kể cả
 > SG90 kẹp (`GRIP_PULSE_MEASURED = True`) nên GPIO33 cũng phát xung. Trước lần chạy đầu đọc `docs/chay_lan_dau.md`. Env `robot_dry` chạy khô, không phát xung.
 
 ## Cấu trúc
@@ -13,7 +13,7 @@ Phần cứng: ESP32-DevKitC-32D (module ESP32-WROOM-32D, PlatformIO `board = es
 platformio.ini        env robot (mặc định, phát xung), robot_dry (chạy khô), servo_center, calib, servo_test
 include/
   board_pins.h        phân bổ chân
-  arm_config.h        SINH TỰ ĐỘNG từ eezybot_mk2_sim/params.py (tools/export_arm_config.py): hình học,
+  arm_config.h        SINH TỰ ĐỘNG từ simulation/params.py (tools/export_arm_config.py): hình học,
                       giới hạn khớp, ánh xạ servo, giới hạn quỹ đạo, các điểm của chu trình. Không sửa tay
 lib/
   GY33/               driver GY-33, chế độ MCU_IIC (0x5A)
@@ -24,13 +24,13 @@ lib/
   Kinematics/         Mk2Kinematics.h: FK, IK giải tích, kiểm tra giới hạn, Jacobian, ánh xạ góc servo
                       (float, tham số từ include/arm_config.h)
   Motion/             ArmMotion.h: đoạn khớp (σ đồng bộ pha + giãn thời gian theo v, a, j của kẹp), đoạn
-                      thẳng (s → IK) và bộ tuần tự chu trình phân loại, giống eezybot_mk2_sim/run_sort.py
+                      thẳng (s → IK) và bộ tuần tự chu trình phân loại, giống simulation/run_sort.py
 src/robot/            firmware chính
 src/servo_center/     xung 1500 µs cho 4 servo, dùng trước khi lắp horn
 src/calib/            hiệu chuẩn servo: điều khiển từng kênh bằng xung, đổi xung từ từ (docs/hieu_chuan_servo.md)
 tools/colorcal/       công cụ Python hiệu chuẩn màu
-tools/trajectory/     kiểm thử DoubleS1D trên PC so với Ruckig (eezybot_mk2_sim/trajectories.ruckig_1d)
-tools/kinematics/     kiểm thử Mk2Kinematics trên PC so với eezybot_mk2_sim/mk2_kinematics.py
+tools/trajectory/     kiểm thử DoubleS1D trên PC so với Ruckig (simulation/trajectories.ruckig_1d)
+tools/kinematics/     kiểm thử Mk2Kinematics trên PC so với simulation/mk2_kinematics.py
 tools/motion/         kiểm thử ArmMotion.h và arm.cpp (stub FreeRTOS) từng nhịp so với log.csv của mô phỏng
 tools/servo_cal/      tính hiệu chuẩn servo từ số đo bằng thước; kiểm thử logic firmware calib trên PC
 tools/host_compat/    bẫy macro Arduino-ESP32 cho các bản biên dịch trên PC
@@ -50,6 +50,8 @@ data/color/, reports/color/   dữ liệu và báo cáo hiệu chuẩn
 Trên GY-33, nối jumper **S0–G** để chọn chế độ MCU_IIC; để hở S1 và hàng chân trên.
 
 ## Sử dụng
+
+Mọi lệnh trong README này chạy từ thư mục `firmware/` (nơi có `platformio.ini`), nên trong VS Code hãy mở thư mục `firmware/` làm project PlatformIO.
 
 ```bash
 pip3 install -r tools/colorcal/requirements.txt
@@ -103,11 +105,11 @@ Script gửi `ARM SORT` cho 4 đích, ghi trace vào `esp32_trace.txt`, so từn
 
 ### Kiểm thử bộ sinh quỹ đạo, động học và chuyển động trên PC
 
-Cần `g++` và repo [eezybot_mk2_sim](https://github.com/NithanNguyen/eezybot_mk2_sim) clone cạnh repo này.
+Cần `g++`. Các script mặc định tìm mô phỏng ở thư mục [`../simulation`](../simulation) của cùng repo.
 
 ```bash
 pip3 install -r tools/trajectory/requirements.txt
-python3 tools/trajectory/test_doubles_parity.py              # hoặc --sim <đường dẫn eezybot_mk2_sim>
+python3 tools/trajectory/test_doubles_parity.py              # hoặc --sim <đường dẫn thư mục simulation>
 ```
 
 Script biên dịch `tools/trajectory/host_doubles.cpp` (kèm `-Wdouble-promotion -Werror` để chặn phép tính `double`). Sau đó nó so từng mẫu s(t), v(t), a(t) và thời gian T với Ruckig trên 2029 ca: đường thẳng thật của chu trình, chuyển động khớp σ, 2000 ca ngẫu nhiên phủ cả 4 trường hợp (đạt hoặc không đạt v_max, a_max) và các ca biên. Kết quả đạt khi dòng cuối kết thúc bằng `0 khac biet.` và mã thoát là 0.
@@ -122,7 +124,7 @@ Script này kiểm tra trước rằng các hằng số động học trong `inc
 python3 tools/motion/test_motion_parity.py                  # g++ có -pthread; hoặc --sim <đường dẫn>
 ```
 
-Script so lệnh của firmware **từng nhịp 20 ms** với `eezybot_mk2_sim/results/sort/log.csv` (11 chu trình gồm cả 4 đích): số nhịp và tên pha phải trùng, góc 3 servo và góc kẹp lệch ≤ 0,005° (nhỏ hơn 1 bước LEDC 16 bit ≈ 0,0275°), vận tốc kẹp ≤ 150 mm/s. Nguồn [1] chỉ chạy `lib/Motion/ArmMotion.h`; nguồn [2] chạy chính `src/robot/arm.cpp` (task, hàng đợi, lệnh `ARM`, đường in Serial) với stub FreeRTOS trong `tools/motion/stub`.
+Script so lệnh của firmware **từng nhịp 20 ms** với `simulation/results/sort/log.csv` (11 chu trình gồm cả 4 đích): số nhịp và tên pha phải trùng, góc 3 servo và góc kẹp lệch ≤ 0,005° (nhỏ hơn 1 bước LEDC 16 bit ≈ 0,0275°), vận tốc kẹp ≤ 150 mm/s. Nguồn [1] chỉ chạy `lib/Motion/ArmMotion.h`; nguồn [2] chạy chính `src/robot/arm.cpp` (task, hàng đợi, lệnh `ARM`, đường in Serial) với stub FreeRTOS trong `tools/motion/stub`.
 
 Mọi chương trình kiểm thử trên PC include `tools/host_compat/arduino_macro_trap.h` sau header hệ thống và trước `lib/`. File này định nghĩa lại 383 macro của Arduino-ESP32 (`cores/esp32/*.h`) và newlib `<ctype.h>` (`_U _L _N _S _P _C _X _B`) thành hằng số. Nếu code trong `lib/` đặt tên trùng một macro, PC báo lỗi giống ESP32, ví dụ biến `_L` trùng macro `_L` của newlib. Khi đổi phiên bản Arduino-ESP32, sinh lại bẫy từ framework đã cài:
 

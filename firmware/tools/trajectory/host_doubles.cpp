@@ -1,5 +1,5 @@
 // Bien dich DoubleS1D.h tren PC va lay mau tung bien dang (khong can ESP32).
-// Dung boi tools/trajectory/test_doubles_parity.py de so sanh voi Ruckig (eezybot_mk2_sim/trajectories.ruckig_1d).
+// Dung boi tools/trajectory/test_doubles_parity.py de so sanh voi Ruckig (simulation/trajectories.ruckig_1d).
 // stdin : moi dong "h vmax amax jmax dt"
 // stdout: moi ca 1 dong "CASE <ok> <T> <n> <vlim> <alim>" roi n dong mau tai t_k = k*dt, k = 1..n,
 //         n = ceil(T/dt) (mau cuoi = dich, giong vong update cua Ruckig). Moi phep tinh cua bo sinh o float.

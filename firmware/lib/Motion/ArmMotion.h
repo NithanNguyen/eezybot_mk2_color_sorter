@@ -1,7 +1,7 @@
 // ArmMotion.h - lap ke hoach va tuan tu chuyen dong cua chu trinh phan loai, tinh bang float
 // (khong phu thuoc Arduino, khong cap phat dong).
 //
-// Ban C++ cua phan chuyen dong trong eezybot_mk2_sim/run_sort.py: cung hai kieu doan, cung thu tu buoc, cung so
+// Ban C++ cua phan chuyen dong trong simulation/run_sort.py: cung hai kieu doan, cung thu tu buoc, cung so
 // nhip 20 ms. Kiem chung tren PC tung nhip lenh voi results/sort/log.csv: tools/motion/test_motion_parity.py.
 //
 //   JointMove : q(t) = q0 + sigma(t) (q1 - q0), sigma = DoubleS1D 0 -> 1 voi gioi han khop JOINT_*_MAX / max|dq|

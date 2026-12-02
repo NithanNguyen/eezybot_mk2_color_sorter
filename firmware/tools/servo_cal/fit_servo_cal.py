@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Tinh hieu chuan servo tu so do bang thuoc (buoc 6, docs/hieu_chuan_servo.md). Can numpy, scipy va eezybot_mk2_sim.
+Tinh hieu chuan servo tu so do bang thuoc (buoc 6, docs/hieu_chuan_servo.md). Can numpy, scipy va thu muc simulation/.
 
-  python3 tools/servo_cal/fit_servo_cal.py do_dac.csv              # sim o ../eezybot_mk2_sim
+  python3 tools/servo_cal/fit_servo_cal.py do_dac.csv              # sim o ../simulation
   python3 tools/servo_cal/fit_servo_cal.py --selftest              # kiem tra script bang du lieu gia co nhieu
 
 CSV (mau: tools/servo_cal/measurements_template.csv), moi dong mot lan do:
@@ -30,7 +30,7 @@ thuoc do goc. De dung yen o 1500 us. Moi dong mot tu the (us = xung J2 vai, us3 
 Mo hinh moi khop: us = c + k q (hoi quy tuyen tinh, can >= 3 muc xung khac nhau). In ra:
   xung o Home (theta1 = 0, theta2 = 90, phi = 0), k (us / do khop, co dau = chieu quay), sai so du (do),
   xung tai cac gioi han khop cua params.py (canh bao neu ra ngoai 500..2500 us),
-  va doan params.py de dan vao eezybot_mk2_sim/params.py.
+  va doan params.py de dan vao simulation/params.py.
 """
 import argparse
 import csv
@@ -159,7 +159,7 @@ def analyse(P, GR, records, K=None):
             g["c"], P.GRIP_HOLD_DEG, g["c"] + g["k"] * P.GRIP_HOLD_DEG, P.CAP_GRIP_DEG, g["c"] + g["k"] * P.CAP_GRIP_DEG,
             P.GRIP_OPEN_DEG, g["c"] + g["k"] * P.GRIP_OPEN_DEG))
     if all(j in res for j in ("base", "shoulder", "elbow")):
-        print("\nDoan dan vao eezybot_mk2_sim/params.py (muc 4):")
+        print("\nDoan dan vao simulation/params.py (muc 4):")
         print("SERVO_PULSE_HOME_US = ({:.1f}, {:.1f}, {:.1f})        # [DO-THAT] xung tai Home: de, vai, khuyu".format(
             *(res[j]["u_home"] for j in ("base", "shoulder", "elbow"))))
         print("SERVO_PULSE_PER_DEG = ({:+.4f}, {:+.4f}, {:+.4f})    # [DO-THAT] us / do KHOP (theta1, theta2, phi), co dau".format(
@@ -317,7 +317,7 @@ def selftest_arm(P, K):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("csv", nargs="?", help="file so do")
-    ap.add_argument("--sim", default=str(ROOT.parent / "eezybot_mk2_sim"), help="duong dan repo eezybot_mk2_sim")
+    ap.add_argument("--sim", default=str(ROOT.parent / "simulation"), help="duong dan thu muc simulation/")
     ap.add_argument("--selftest", action="store_true")
     a = ap.parse_args()
     sys.path.insert(0, a.sim)

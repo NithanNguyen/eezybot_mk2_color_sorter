@@ -114,6 +114,6 @@ Sau đó commit và push `measurements_v2.csv`, rồi báo cho tôi. Tôi sẽ l
 
 ## Nguồn
 - `tools/servo_cal/fit_servo_cal.py`: `arm_model()`, `fit_arm()`, `selftest_arm()`; cách đo `chord`.
-- `eezybot_mk2_sim/mk2_kinematics.fk()` (đầu công tác `cap`), `params.py`: `CAP_GRIP_W`, `GRIP_W_HEIGHT` (điểm `cap` cao hơn đáy gripper 7,5 mm), `REL_LIM`, `THETA2_LIM`, `PHI_LIM`.
+- `simulation/mk2_kinematics.fk()` (đầu công tác `cap`), `params.py`: `CAP_GRIP_W`, `GRIP_W_HEIGHT` (điểm `cap` cao hơn đáy gripper 7,5 mm), `REL_LIM`, `THETA2_LIM`, `PHI_LIM`.
 - `src/calib`: lệnh `ON`, `SEL`, `US`, `RATE`, `LIM`, `STOP`.
 - `docs/hieu_chuan_servo.md` mục 0 (an toàn nguồn).

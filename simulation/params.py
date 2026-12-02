@@ -144,7 +144,7 @@ SERVO_RANGE = (0.0, 180.0)
 # duoi day, tinh truc tiep tu goc khop nen khong phu thuoc SERVO_OFFSET / SERVO_SIGN:
 #   xung[i] = SERVO_PULSE_HOME_US[i] + SERVO_PULSE_PER_DEG[i] * (q_i - q_home_i)   (us)
 #   q = (theta1, theta2, phi) do, q_home = (0, 90, 0)
-# Nguon: hieu chuan lai 2026-11-30 (eezybot_mk2_robot/docs/hieu_chuan_lai.md, tools/servo_cal/measurements_v2.csv
+# Nguon: hieu chuan lai 2026-11-30 (firmware/docs/hieu_chuan_lai.md, tools/servo_cal/measurements_v2.csv
 # commit 4340ebe): de bang chord 700..2300 us (du 0.45 do); vai + khuyu fit DONG THOI tu vi tri dau kep o 12 tu the
 # (du RMS 2.51 mm, lon nhat 5.0 mm). Kiem tra doc lap: 1906/925 us du doan r 310.7 / day gripper 63.1 mm, do 310 / 60;
 # 2030/830 us du doan day 27.6 mm, do 25 mm. Vai THAT nghieng ~12 do ra truoc o 1500 us (Home = 1369 us).
@@ -186,7 +186,7 @@ MG996R_SHAFT_OFFSET = 9.75
 # Servo kep SG90 — TowerPro SG90 datasheet: 1.8 kgf.cm, 0.1 s/60 do (4.8 V), 9 g,
 # kich thuoc ~22.2 x 11.8 x 31 mm                                             [DATASHEET]
 SG90 = {"stall_kgfcm": 1.8, "s_per_60deg": 0.10, "mass_g": 9.0, "size": (22.2, 11.8, 31.0)}
-# Do rong xung SG90 (us), theo datasheet — chuyen tu eezybot_mk2_robot/include/arm_config.h (truoc 2026-11-12)
+# Do rong xung SG90 (us), theo datasheet — chuyen tu firmware/include/arm_config.h (truoc 2026-11-12)
 SG90_PULSE_US = (500, 2400)                                                   # [DATASHEET]
 # Sai so goc tai do mo-men bat dau bao hoa (do cung cua vong P ben trong servo).
 # Nha san xuat KHONG cong bo -> hieu chinh bang dap ung buoc do tren servo that.
@@ -262,7 +262,7 @@ GRIP_MOVE_S = 0.5               # thoi gian cho sau moi lenh dong/mo kep        
 DROP_WAIT_S = 0.6               # cho nap roi sau khi mo kep                       [CHON]
 
 # Gioi han quy dao cua dau cong tac (theo de cuong CE212). params.py la NGUON: firmware nhan cac gia tri nay qua
-# tools/export_arm_config.py -> eezybot_mk2_robot/include/arm_config.h. Ap dung cho ca duong thang (ha/nhac)
+# tools/export_arm_config.py -> firmware/include/arm_config.h. Ap dung cho ca duong thang (ha/nhac)
 # lan chuyen dong khop (run_sort.joint_move gian thoi gian de dau cong tac khong vuot).
 TRAJ_V, TRAJ_A, TRAJ_J = 150.0, 1500.0, 30000.0       # mm/s, mm/s^2, mm/s^3
 # Khong gian khop (th1, th2, phi): quy doi tu gioi han tren qua ban kinh lam viec dac trung 280 mm
@@ -274,7 +274,7 @@ CONTACT_FRICTION = 0.4                                                        # 
 CONTACT_SOLREF = (0.002, 1.0)   # cung, giong tiep xuc ngoi-giay va gioi han khop trong mo hinh
 CONTACT_SOLIMP = (0.95, 0.99, 0.0005)
 
-# Cam bien + chu trinh (eezybot_mk2_robot): POLL_MS (src/robot/sorter.h), READ_INTERVAL_MS
+# Cam bien + chu trinh (firmware/): POLL_MS (src/robot/sorter.h), READ_INTERVAL_MS
 # (lib/ColorClassifier/ColorClassifier.h). settle_ms, navg lay tu data/color/model.json.
 POLL_MS = 500
 READ_INTERVAL_MS = 120

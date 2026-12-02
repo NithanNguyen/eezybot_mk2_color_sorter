@@ -71,7 +71,7 @@ Trajectories (command every 20 ms → IK → servos):
 - Caps and foreign objects: sampled without replacement.
 - Empty station: sampled with replacement.
 - The three confirmation measurements of one placement replay **the same** `test.csv` row, because the cap does not move `[GIA-DINH]`. The gate therefore always passes in simulation and only adds its time.
-- `data/color/model.json` and `test.csv` are copied unchanged from the `eezybot_mk2_robot` repository (commit `07889a8`, calibration 2026-11-30 on the cardboard rack top).
+- `data/color/model.json` and `test.csv` are copied unchanged from `../firmware/data/color/` (commit `07889a8`, calibration 2026-11-30 on the cardboard rack top).
 
 ## 4. Running and checking
 

@@ -21,7 +21,7 @@ Simulation package for the CE212 course project *"3-DOF robot arm for product so
 servo-angle mapping layer, MuJoCo dynamics of the real arm (13 original STL parts, servo torque saturation, gravity sag),
 and two experiments that mirror the hardware tasks: drawing a star + circle with two trajectory methods, and sorting
 bottle caps by colour with the same classifier and calibration as the ESP32 firmware
-([eezybot_mk2_robot](https://github.com/NithanNguyen/eezybot_mk2_robot)).
+([`firmware/`](../firmware)).
 
 > [!NOTE]
 > Results come from simulation only and have not yet been validated on the physical arm. Several parameters in `params.py`
@@ -80,7 +80,7 @@ All three are prebuilt in `model/`. Rebuilding from STL is only required after e
 ## Quick start
 
 ```bash
-git clone https://github.com/NithanNguyen/eezybot_mk2_sim.git && cd eezybot_mk2_sim
+git clone https://github.com/NithanNguyen/eezybot_mk2_sim.git && cd eezybot_mk2_sim/simulation
 python3 -m venv ~/venvs/mk2 && source ~/venvs/mk2/bin/activate
 pip install -r requirements.txt
 python -m mujoco.viewer --mjcf=model/mk2.xml            # drag the sliders in the Control panel
@@ -90,7 +90,7 @@ python run_sort.py --view --foreign 2                   # watch the full sorting
 ## Quick run
 
 ```bash
-cd eezybot_mk2_sim && source ~/venvs/mk2/bin/activate
+cd eezybot_mk2_sim/simulation && source ~/venvs/mk2/bin/activate
 python run_sort.py --view --foreign 2                   # watch the full sorting cycle
 ```
 Full setup with per-step checks and the STL rebuild: [installation.md](assets/docs/installation.md).
@@ -106,7 +106,7 @@ Full setup with per-step checks and the STL rebuild: [installation.md](assets/do
 | `python snapshot.py --xyz X Y Z [--pen] [--grip DEG]` | Pose render via IK for reports | `results/*.png` |
 | `python build_model.py --stl-dir <STL_DIR>` | Rebuild the three models from the original STL | `model/` |
 | `python tools/check_assembly.py --stl-dir <STL_DIR>` | Interpenetration and gripper self-collision check | console |
-| `python tools/export_arm_config.py [--check]` | Export geometry, joint limits, servo map, trajectory limits and sorting points from `params.py` to the firmware | `../eezybot_mk2_robot/include/arm_config.h` |
+| `python tools/export_arm_config.py [--check]` | Export geometry, joint limits, servo map, trajectory limits and sorting points from `params.py` to the firmware | `../firmware/include/arm_config.h` |
 
 Expected outputs and pass criteria for each command: [simulation-guide.md](assets/docs/simulation-guide.md) and
 [sorting-task.md](assets/docs/sorting-task.md).
@@ -114,7 +114,7 @@ Expected outputs and pass criteria for each command: [simulation-guide.md](asset
 ## Repository structure
 
 ```
-eezybot_mk2_sim/
+simulation/
 ├── params.py              # all parameters (arm, gripper, pen, servos, sorting layout), each with its source
 ├── mk2_kinematics.py      # closed-form FK/IK, joint and servo limits, servo mapping; set_tool()
 ├── gripper.py             # real gripper: geometry, finger kinematics, prism meshes, masses
@@ -130,7 +130,7 @@ eezybot_mk2_sim/
 ├── snapshot.py            # pose renders
 ├── tools/                 # STL hole measurement, assembly check, sorting-layout check, photo -> profile,
 │                          # firmware arm_config.h export
-├── data/color/            # model.json (calibration) + test.csv, copied from eezybot_mk2_robot
+├── data/color/            # model.json (calibration) + test.csv, copied from ../firmware/data/color/
 ├── model/                 # prebuilt MJCF models and meshes
 ├── results/               # sample outputs (overwritten by the scripts)
 └── assets/
@@ -155,7 +155,7 @@ eezybot_mk2_sim/
 
 - Arm STL: daGHIZmo, *EEZYbotARM Mk2*, [Thingiverse thing:1454048](https://www.thingiverse.com/thing:1454048), licensed **CC BY-NC**. The meshes in `model/meshes/EBAmk2_*` are derived from these files.
 - Simulation: [MuJoCo](https://mujoco.readthedocs.io); time-optimal trajectories: [Ruckig](https://github.com/pantor/ruckig) (Berscheid & Kröger, RSS 2021).
-- Firmware and colour calibration: [eezybot_mk2_robot](https://github.com/NithanNguyen/eezybot_mk2_robot).
+- Firmware and colour calibration: [`firmware/`](../firmware).
 
 No license file is provided for the code in this repository yet.
 

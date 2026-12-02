@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Kiem tra dong hoc cua firmware (lib/Kinematics/Mk2Kinematics.h, float) so voi eezybot_mk2_sim/mk2_kinematics.py
-(double) tren PC, KHONG can ESP32. Can g++, numpy va repo eezybot_mk2_sim.
+Kiem tra dong hoc cua firmware (lib/Kinematics/Mk2Kinematics.h, float) so voi simulation/mk2_kinematics.py
+(double) tren PC, KHONG can ESP32. Can g++, numpy va thu muc simulation/.
 
-  python3 tools/kinematics/test_kinematics_parity.py                  # sim o ../eezybot_mk2_sim
+  python3 tools/kinematics/test_kinematics_parity.py                  # sim o ../simulation
   python3 tools/kinematics/test_kinematics_parity.py --sim <duong dan> --random 20000
 
 Buoc 0: cac hang so trong include/arm_config.h ma dong hoc dung phai trung params.py (neu khong: chay lai
-        eezybot_mk2_sim/tools/export_arm_config.py).
+        simulation/tools/export_arm_config.py).
 So sanh (dau vao lam tron float32 truoc khi dua cho CA HAI ben):
   FK  (gripper, cap)  : vi tri, |dp| <= 5e-4 mm
   IK  (gripper, cap)  : trang thai (OK / NEAR_AXIS / OUT_OF_REACH / gioi han nao) va goc, |dq| <= 2e-5 rad
@@ -142,7 +142,7 @@ def run_cpp(lines):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sim", default=str(ROOT.parent / "eezybot_mk2_sim"), help="duong dan repo eezybot_mk2_sim")
+    ap.add_argument("--sim", default=str(ROOT.parent / "simulation"), help="duong dan thu muc simulation/")
     ap.add_argument("--random", type=int, default=20000, help="so mau ngau nhien moi loai")
     a = ap.parse_args()
     sys.path.insert(0, a.sim)
@@ -156,7 +156,7 @@ def main():
     cfg_bad, n_cfg = check_cfg(P, vals)
     if cfg_bad:
         print("\n".join(cfg_bad))
-        sys.exit("include/arm_config.h khong khop params.py -> chay eezybot_mk2_sim/tools/export_arm_config.py")
+        sys.exit("include/arm_config.h khong khop params.py -> chay simulation/tools/export_arm_config.py")
 
     rng = np.random.RandomState(5)
     N = a.random

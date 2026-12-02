@@ -1,5 +1,5 @@
 // Bien dich Mk2Kinematics.h tren PC (khong can ESP32). Dung boi tools/kinematics/test_kinematics_parity.py
-// de so sanh voi eezybot_mk2_sim/mk2_kinematics.py. Moi phep tinh dong hoc o float.
+// de so sanh voi simulation/mk2_kinematics.py. Moi phep tinh dong hoc o float.
 // stdin, moi dong mot lenh (tool: 0 = gripper, 1 = cap):
 //   FK  tool th1 th2 phi      -> "x y z"
 //   IK  tool x y z            -> "<STATUS> th1 th2 phi"   (goc = 0 khi NEAR_AXIS / OUT_OF_REACH)

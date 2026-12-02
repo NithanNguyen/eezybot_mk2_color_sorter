@@ -1,8 +1,8 @@
-"""tools/export_arm_config.py — Sinh eezybot_mk2_robot/include/arm_config.h tu params.py.
+"""tools/export_arm_config.py — Sinh firmware/include/arm_config.h tu params.py.
 
 params.py la NGUON DUY NHAT cua hinh hoc, gioi han khop, anh xa servo, gioi han quy dao va cac diem cua chu
 trinh phan loai. Firmware khong sua tay arm_config.h; sua params.py roi chay lai script nay.
-    python tools/export_arm_config.py                         # ghi ../eezybot_mk2_robot/include/arm_config.h
+    python tools/export_arm_config.py                         # ghi ../firmware/include/arm_config.h
     python tools/export_arm_config.py --out duong/dan/arm_config.h
     python tools/export_arm_config.py --check                 # chi so sanh, ma thoat 1 neu file da cu
 Header ghi SHA-256 cua params.py va sort_scene.py: --check bao "cu" khi mot trong hai file doi.
@@ -15,7 +15,7 @@ sys.path.insert(0, ROOT)
 import params as P
 import sort_scene as SS
 
-DEFAULT_OUT = os.path.normpath(os.path.join(ROOT, "..", "eezybot_mk2_robot", "include", "arm_config.h"))
+DEFAULT_OUT = os.path.normpath(os.path.join(ROOT, "..", "firmware", "include", "arm_config.h"))
 
 
 def ff(v):
@@ -47,8 +47,8 @@ def render():
     def pt(name, p, comment=""):
         a(f"constexpr Point3 {name} = {{{ff(p[0])}, {ff(p[1])}, {ff(p[2])}}};" + (f"  // {comment}" if comment else ""))
 
-    a("// arm_config.h - SINH TU DONG boi eezybot_mk2_sim/tools/export_arm_config.py tu params.py. KHONG SUA TAY:")
-    a("// sua eezybot_mk2_sim/params.py roi chay lai `python tools/export_arm_config.py`.")
+    a("// arm_config.h - SINH TU DONG boi simulation/tools/export_arm_config.py tu params.py. KHONG SUA TAY:")
+    a("// sua simulation/params.py roi chay lai `python tools/export_arm_config.py`.")
     a(f"// Nguon: params.py + sort_scene.py, SHA-256 {source_hash()}")
     a("// Don vi: mm, do, giay. Goc khop: theta1 = de, theta2 = canh tay chinh so voi phuong ngang,")
     a("// phi = tay ngang so voi phuong ngang (servo khuyu dat phi tuyet doi), phi - theta2 = goc khuyu tuong doi.")
@@ -158,8 +158,8 @@ def main():
         print(f"{args.out}: {'KHOP params.py' if same else 'CU — chay lai tools/export_arm_config.py'}")
         sys.exit(0 if same else 1)
     if not os.path.isdir(os.path.dirname(os.path.abspath(args.out))):
-        sys.exit(f"Khong thay thu muc {os.path.dirname(args.out)}. Clone eezybot_mk2_robot canh eezybot_mk2_sim "
-                 f"hoac dung --out.")
+        sys.exit(f"Khong thay thu muc {os.path.dirname(args.out)}. Can thu muc firmware/ canh simulation/ "
+                 f"(cung repo) hoac dung --out.")
     with open(args.out, "w") as f:
         f.write(text)
     print(f"Da ghi {args.out}")

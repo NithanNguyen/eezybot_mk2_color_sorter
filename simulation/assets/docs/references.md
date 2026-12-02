@@ -17,7 +17,7 @@
 
 ## Sorting task
 
-- Firmware repository https://github.com/NithanNguyen/eezybot_mk2_robot (commit `07889a8`):
+- Firmware folder [`firmware/`](../../../firmware) of this repository (commit `07889a8`, formerly the separate repository `eezybot_mk2_robot`):
   - `data/color/model.json`, `data/color/test.csv`, `reports/color/eval_test.json`;
   - `lib/ColorClassifier/ColorMath.h` (algorithm), `lib/ColorClassifier/ColorClassifier.h` (`READ_INTERVAL_MS`), `src/robot/sorter.h` (`POLL_MS`, `STABLE_N`, `STABLE_C_TOL`);
   - `src/robot/color_console.cpp` (`CLS` / `ERR` line format), `include/arm_config.h` (now generated from `params.py` by `tools/export_arm_config.py`; the trajectory limits 150 / 1500 / 30000 come from the project proposal).

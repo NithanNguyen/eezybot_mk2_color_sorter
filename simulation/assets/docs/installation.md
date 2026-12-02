@@ -136,12 +136,12 @@ Passes when it prints `venv OK`, the git version and the unzip version.
 git clone https://github.com/NithanNguyen/eezybot_mk2_sim.git ~/eezybot_mk2_sim
 ```
 
-If already cloned, update with `cd ~/eezybot_mk2_sim && git pull`.
+If already cloned, update with `cd ~/eezybot_mk2_sim && git pull`. The simulation lives in the `simulation/` folder of this repository, next to the ESP32 firmware in `firmware/`.
 
 **Check:**
 
 ```bash
-ls ~/eezybot_mk2_sim/requirements.txt ~/eezybot_mk2_sim/build_model.py ~/eezybot_mk2_sim/gripper.py
+ls ~/eezybot_mk2_sim/simulation/requirements.txt ~/eezybot_mk2_sim/simulation/build_model.py ~/eezybot_mk2_sim/simulation/gripper.py
 ```
 
 Passes when all three paths are printed without `No such file or directory`.
@@ -170,7 +170,7 @@ Passes when `which python` points into `venvs/mk2`. If it points to `/usr/bin/py
 ### 2.4 Install the libraries
 
 ```bash
-cd ~/eezybot_mk2_sim
+cd ~/eezybot_mk2_sim/simulation
 pip install -r requirements.txt
 ```
 
@@ -255,7 +255,7 @@ Notes:
 ## 4. Build the model from STL
 
 ```bash
-cd ~/eezybot_mk2_sim
+cd ~/eezybot_mk2_sim/simulation
 python build_model.py --stl-dir "$STL_DIR"
 ```
 
@@ -286,7 +286,7 @@ TONG khoi luong chuyen dong: 588.7 g  (FILL_FACTOR=1.0)
   + but (chi --pen): 15.0 g [GIA-DINH]
 
 Servo: tau_stall=0.922 N m, w0=5.51 rad/s, kp=10.563 N m/rad, b=0.1673 N m s/rad
-Da ghi .../eezybot_mk2_sim/model/mk2.xml (mac dinh, khong but), .../eezybot_mk2_sim/model/mk2_pen.xml (--pen) va .../eezybot_mk2_sim/model/mk2_sort.xml (bai phan loai)
+Da ghi .../simulation/model/mk2.xml (mac dinh, khong but), .../simulation/model/mk2_pen.xml (--pen) va .../simulation/model/mk2_sort.xml (bai phan loai)
 ```
 
 Meaning of the check lines:

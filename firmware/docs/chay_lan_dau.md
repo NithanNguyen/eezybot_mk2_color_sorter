@@ -1,6 +1,6 @@
 # Chạy tay máy thật lần đầu
 
-Tài liệu này nối tiếp `docs/hieu_chuan_servo.md`. Từ bản này env `robot` **phát xung servo thật**: mỗi nhịp 20 ms, góc khớp được đổi sang độ rộng xung theo số hiệu chuẩn trong `eezybot_mk2_sim/params.py` (mục 4, `SERVO_PULSE_*`), rồi kẹp vào 500–2500 µs.
+Tài liệu này nối tiếp `docs/hieu_chuan_servo.md`. Từ bản này env `robot` **phát xung servo thật**: mỗi nhịp 20 ms, góc khớp được đổi sang độ rộng xung theo số hiệu chuẩn trong `simulation/params.py` (mục 4, `SERVO_PULSE_*`), rồi kẹp vào 500–2500 µs.
 
 ## 0. Trạng thái hiện tại
 
@@ -144,7 +144,7 @@ Firmware có lệnh `AUTO BOOT 1|0`, lưu vào NVS nên vẫn giữ sau khi tắ
 - Khi cần làm việc qua USB, tắt S1, tháo dây OUT+ Buck 2, cắm USB rồi gõ một lệnh bất kỳ trong 5 s đầu (ví dụ `STATUS`) để hủy tự chạy. Nếu `AUTO` đã chạy rồi thì gõ `AUTO 0`. Muốn tắt hẳn thì gõ `AUTO BOOT 0`. Việc mở Serial Monitor có thể làm ESP32 khởi động lại, khi đó lại có 5 s chờ. `colorcal.py` tự gửi `PING` và `AUTO 0` khi kết nối, nên không bị tay máy chen ngang lúc hiệu chỉnh màu.
 
 ## Nguồn
-- `eezybot_mk2_sim/params.py` mục 4 (`SERVO_PULSE_*`, `GRIP_PULSE_*`, `MG996R_PULSE_US`); `sort_scene.task_points()` (các điểm p).
+- `simulation/params.py` mục 4 (`SERVO_PULSE_*`, `GRIP_PULSE_*`, `MG996R_PULSE_US`); `sort_scene.task_points()` (các điểm p).
 - `include/arm_config.h` (sinh từ `params.py`); `src/robot/arm.cpp` (`pulses()`, `output()`, lệnh `ARM OFF`).
 - `docs/hieu_chuan_servo.md` (an toàn nguồn, CC Buck 1, lệnh `calib`).
 - `mk2_connection_diagram.html` (Project): mục 4 bước 9, mục 5.

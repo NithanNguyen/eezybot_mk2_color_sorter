@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
-Kiem tra chuyen dong cua firmware (lib/Motion/ArmMotion.h) so voi mo phong eezybot_mk2_sim/run_sort.py, TUNG NHIP
-LENH 20 ms, tren ca chu trinh phan loai. Can g++, numpy va repo eezybot_mk2_sim (results/sort/log.csv, caps.csv).
+Kiem tra chuyen dong cua firmware (lib/Motion/ArmMotion.h) so voi mo phong simulation/run_sort.py, TUNG NHIP
+LENH 20 ms, tren ca chu trinh phan loai. Can g++, numpy va thu muc simulation/ (results/sort/log.csv, caps.csv).
 
   python3 tools/motion/test_motion_parity.py                       # ArmMotion.h + lop Arduino (arm.cpp) tren PC
   python3 tools/motion/test_motion_parity.py --trace esp32.txt     # so trace da ghi tu ESP32 (chay kho)
@@ -198,7 +198,7 @@ def run_port(port, dests, save):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--sim", default=str(ROOT.parent / "eezybot_mk2_sim"), help="duong dan repo eezybot_mk2_sim")
+    ap.add_argument("--sim", default=str(ROOT.parent / "simulation"), help="duong dan thu muc simulation/")
     ap.add_argument("--trace", help="file trace da ghi tu ESP32 (dong CMD,... va ARM DONE ...)")
     ap.add_argument("--port", help="cong Serial cua ESP32: tu gui ARM SORT cho 4 dich va ghi trace")
     ap.add_argument("--save", default="esp32_trace.txt", help="noi luu trace khi dung --port")
