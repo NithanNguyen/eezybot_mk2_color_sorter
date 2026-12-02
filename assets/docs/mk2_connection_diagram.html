@@ -1,0 +1,411 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Đấu dây EEZYbotARM Mk2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one engineering sheet. Fig.1 power + rail table, ground rule, Fig.2 signals + pin table, assembly/test steps, notes, BOM, numbered sources. */
+:root{
+  --bg:#f5f6f8; --sheet:#ffffff; --fg:#1b1f24; --muted:#5b6470; --line:#d6dae0; --box:#f0f2f5;
+  --w12:#b36b00; --w6:#c42b2b; --w5s:#a3237f; --w33:#1d66c2; --wsig:#16824a; --wi2c:#0b7f86;
+  --bad:#b42318; --badbg:#fdecea;
+  --f-display:"IBM Plex Sans Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1216; --sheet:#161a20; --fg:#e6e9ee; --muted:#9aa3ae; --line:#2c333c; --box:#1d222a;
+  --w12:#f0a63a; --w6:#ff6b6b; --w5s:#f07bd0; --w33:#6aa9ff; --wsig:#4fd18a; --wi2c:#3fcfd6;
+  --bad:#ff8a80; --badbg:#2d1715; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1216; --sheet:#161a20; --fg:#e6e9ee; --muted:#9aa3ae; --line:#2c333c; --box:#1d222a;
+  --w12:#f0a63a; --w6:#ff6b6b; --w5s:#f07bd0; --w33:#6aa9ff; --wsig:#4fd18a; --wi2c:#3fcfd6;
+  --bad:#ff8a80; --badbg:#2d1715; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto;padding-inline:20px;padding-block:28px 56px;display:grid;gap:32px}
+header{display:grid;gap:6px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--f-display);font-weight:600;font-size:clamp(26px,4vw,34px);line-height:1.15;margin:0;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:600;font-size:20px;margin:0;text-wrap:balance}
+p{margin:0;max-width:75ch}
+.lede{color:var(--muted)}
+.small{font-size:13.5px;color:var(--muted)}
+section{display:grid;gap:12px;min-width:0}
+figure{margin:0;background:var(--sheet);border:1px solid var(--line);border-radius:6px;display:grid}
+.scroll{overflow-x:auto}
+svg.sch{display:block;width:100%;min-width:760px;height:auto;color:var(--fg);font-family:var(--f-mono)}
+figcaption{border-top:1px solid var(--line);padding:10px 16px;font-size:13px;color:var(--muted)}
+.box{fill:var(--box);stroke:var(--fg);stroke-width:1.4}
+.mcu{fill:var(--box);stroke:var(--fg);stroke-width:2}
+.xbox{fill:var(--sheet);stroke:var(--fg);stroke-width:1.4}
+.t{fill:var(--fg);font-size:12px}
+.tb{fill:var(--fg);font-size:13px;font-weight:500;font-family:var(--f-display)}
+.tm{fill:var(--muted);font-size:11px}
+.w{fill:none;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.wd{stroke-dasharray:7 5;stroke-linecap:butt}
+.w12{stroke:var(--w12)} .w6{stroke:var(--w6)} .w5s{stroke:var(--w5s)}
+.w33{stroke:var(--w33)} .wsig{stroke:var(--wsig)} .wi2c{stroke:var(--wi2c)}
+.int{fill:none;stroke:var(--muted);stroke-width:1.4}
+.res{fill:var(--sheet);stroke:var(--muted);stroke-width:1.4}
+.dot{fill:var(--fg)}
+.gi{color:var(--w12)}
+.l12{fill:var(--w12)} .l6{fill:var(--w6)} .l5s{fill:var(--w5s)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:6px;background:var(--sheet)}
+table{border-collapse:collapse;width:100%;font-size:14px;min-width:620px}
+th,td{text-align:left;padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-display);font-weight:600;font-size:13px;letter-spacing:.03em;color:var(--muted);background:var(--box)}
+tr:last-child td{border-bottom:none}
+td.mono,code{font-family:var(--f-mono);font-size:13px}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.net{font-family:var(--f-mono);font-size:13px;font-weight:500;white-space:nowrap}
+.sw{display:inline-block;width:22px;height:0;border-top:3px dashed;vertical-align:middle;margin-right:8px}
+.rule{border:1px solid var(--line);border-left:3px solid var(--bad);background:var(--badbg);padding:12px 16px;border-radius:4px;display:grid;gap:6px}
+.rule b.h{color:var(--bad)}
+ol,ul{margin:0;padding-left:22px;display:grid;gap:7px;max-width:78ch}
+sup{font-size:11px;line-height:0}
+sup a{color:var(--w33);text-decoration:none}
+.src a{color:var(--w33);text-decoration-thickness:1px;text-underline-offset:2px}
+.src li{word-break:break-word}
+a:focus-visible{outline:2px solid var(--w33);outline-offset:2px}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">CE212 · Tay máy articulated 3-DOF · Sơ đồ phần cứng</div>
+  <h1>Đấu dây EEZYbotARM Mk2</h1>
+  <p class="lede">Adapter 12 V cấp cho hai module hạ áp XL4015 có chỉnh dòng: Buck 1 nuôi ba MG996R, Buck 2 nuôi chung SG90 và ESP32. Cảm biến màu GY-33 lấy nguồn 3V3 từ ESP32 và giao tiếp I²C. Dây servo hàn trực tiếp vào ngõ ra module.</p>
+</header>
+
+<!-- ============ 1. NGUỒN ============ -->
+<section>
+  <h2>1. Nguồn</h2>
+  <figure>
+    <div class="scroll">
+    <svg class="sch" viewBox="0 0 900 470" role="img" aria-label="Hình 1. Adapter 12 V: cực dương qua công tắc tổng S1 tới cút X1, chia hai dây tới IN+ của Buck 1 và Buck 2; cực âm vào cút X2 là nút GND_IN, nối IN− của hai buck. Buck 1 ra 6 V hàn chung tới dây dương ba MG996R; dây âm ba MG996R hàn chung về OUT− Buck 1. Buck 2 ra 5 V hàn chung tới dây dương SG90 và chân 5V ESP32; OUT− Buck 2 nối dây âm SG90 và GND ESP32. Trong mỗi buck, IN− nối OUT− qua điện trở đo dòng R050.">
+      <defs>
+        <symbol id="gnd" viewBox="-12 0 24 22" width="24" height="22" overflow="visible">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="currentColor" stroke-width="2"/>
+          <line x1="-10" y1="8" x2="10" y2="8" stroke="currentColor" stroke-width="2"/>
+          <line x1="-6" y1="13" x2="6" y2="13" stroke="currentColor" stroke-width="2"/>
+          <line x1="-2" y1="18" x2="2" y2="18" stroke="currentColor" stroke-width="2"/>
+        </symbol>
+      </defs>
+
+      <!-- Adapter -->
+      <rect class="box" x="20" y="200" width="100" height="120" rx="4"/>
+      <text class="tb" x="70" y="256" text-anchor="middle">Adapter</text>
+      <text class="t" x="70" y="274" text-anchor="middle">12 V · 3 A</text>
+      <text class="tm" x="112" y="239" text-anchor="end">+</text>
+      <text class="tm" x="112" y="294" text-anchor="end">−</text>
+
+      <!-- S1 công tắc tổng -->
+      <path class="w w12" d="M120 235 H150"/>
+      <rect class="xbox" x="150" y="222" width="60" height="26" rx="3"/>
+      <text class="tb" x="180" y="240" text-anchor="middle">S1</text>
+      <text class="tm" x="180" y="214" text-anchor="middle">công tắc tổng</text>
+      <path class="w w12" d="M210 235 H250"/>
+
+      <!-- X1 (+12 V) -->
+      <rect class="xbox" x="250" y="215" width="40" height="40" rx="3"/>
+      <text class="t" x="270" y="239" text-anchor="middle">X1</text>
+      <path class="w w12" d="M290 228 H305 V80 H330"/>
+      <path class="w w12" d="M290 242 H320 V330 H330"/>
+      <text class="tm l12" x="299" y="160" text-anchor="end">+12 V</text>
+
+      <!-- X2 (GND_IN) -->
+      <path class="w wd w12" d="M120 290 H250"/>
+      <rect class="xbox" x="250" y="275" width="40" height="30" rx="3"/>
+      <text class="t" x="270" y="294" text-anchor="middle">X2</text>
+      <use href="#gnd" x="258" y="305" class="gi"/>
+      <text class="tm l12" x="262" y="322" text-anchor="end">GND_IN</text>
+
+      <!-- Buck 1 -->
+      <rect class="box" x="330" y="50" width="200" height="100" rx="4"/>
+      <text class="tb" x="430" y="72" text-anchor="middle">Buck 1 · XL4015</text>
+      <text class="t" x="440" y="96" text-anchor="middle">6,0 V · CC 3,0 A</text>
+      <text class="tm" x="336" y="84">IN+</text><text class="tm" x="524" y="84" text-anchor="end">OUT+</text>
+      <text class="tm" x="366" y="144">IN−</text><text class="tm" x="524" y="120" text-anchor="end">OUT−</text>
+      <path class="int" d="M360 150 V125 H420 M470 125 H530"/>
+      <rect class="res" x="420" y="118" width="50" height="14" rx="2"/>
+      <text class="tm" x="445" y="114" text-anchor="middle">R050</text>
+      <use href="#gnd" x="348" y="150" class="gi"/>
+
+      <!-- Buck 2 -->
+      <rect class="box" x="330" y="300" width="200" height="100" rx="4"/>
+      <text class="tb" x="430" y="322" text-anchor="middle">Buck 2 · XL4015</text>
+      <text class="t" x="440" y="346" text-anchor="middle">5,0 V · CC 2,0 A</text>
+      <text class="tm" x="336" y="334">IN+</text><text class="tm" x="524" y="334" text-anchor="end">OUT+</text>
+      <text class="tm" x="366" y="394">IN−</text><text class="tm" x="524" y="370" text-anchor="end">OUT−</text>
+      <path class="int" d="M360 400 V375 H420 M470 375 H530"/>
+      <rect class="res" x="420" y="368" width="50" height="14" rx="2"/>
+      <text class="tm" x="445" y="364" text-anchor="middle">R050</text>
+      <use href="#gnd" x="348" y="400" class="gi"/>
+
+      <!-- Buck 1 → 3 × MG996R -->
+      <path class="w w6" d="M530 80 H640"/>
+      <path class="w w6" d="M640 30 H600 V130 H640"/>
+      <circle class="dot" cx="600" cy="80" r="4.5"/>
+      <text class="tm l6" x="565" y="74" text-anchor="middle">+6 V</text>
+      <rect class="box" x="640" y="10" width="180" height="40" rx="4"/>
+      <text class="tb" x="730" y="28" text-anchor="middle">MG996R · J1 đế</text>
+      <text class="tm" x="730" y="43" text-anchor="middle">S ← GPIO25</text>
+      <rect class="box" x="640" y="60" width="180" height="40" rx="4"/>
+      <text class="tb" x="730" y="78" text-anchor="middle">MG996R · J2 vai</text>
+      <text class="tm" x="730" y="93" text-anchor="middle">S ← GPIO26</text>
+      <rect class="box" x="640" y="110" width="180" height="40" rx="4"/>
+      <text class="tb" x="730" y="128" text-anchor="middle">MG996R · J3 khuỷu</text>
+      <text class="tm" x="730" y="143" text-anchor="middle">S ← GPIO27</text>
+      <text class="tm" x="647" y="34">+</text><text class="tm" x="647" y="84">+</text><text class="tm" x="647" y="134">+</text>
+      <text class="tm" x="813" y="34" text-anchor="end">−</text><text class="tm" x="813" y="84" text-anchor="end">−</text><text class="tm" x="813" y="134" text-anchor="end">−</text>
+      <path class="w wd w6" d="M820 30 H860 V130 H820"/>
+      <path class="w wd w6" d="M820 80 H880 V170 H550 V125 H530"/>
+      <circle class="dot" cx="860" cy="80" r="4.5"/>
+      <text class="tm l6" x="715" y="164" text-anchor="middle">GND_6V</text>
+
+      <!-- Buck 2 → SG90 + ESP32 -->
+      <path class="w w5s" d="M530 330 H600"/>
+      <path class="w w5s" d="M640 260 H600 V360 H640"/>
+      <circle class="dot" cx="600" cy="330" r="4.5"/>
+      <text class="tm l5s" x="565" y="324" text-anchor="middle">+5 V</text>
+      <rect class="box" x="640" y="240" width="180" height="40" rx="4"/>
+      <text class="tb" x="730" y="258" text-anchor="middle">SG90 · kẹp</text>
+      <text class="tm" x="730" y="273" text-anchor="middle">S ← GPIO33</text>
+      <text class="tm" x="647" y="264">+</text><text class="tm" x="813" y="264" text-anchor="end">−</text>
+
+      <rect class="mcu" x="640" y="335" width="180" height="95" rx="6"/>
+      <text class="t" x="647" y="364">5V</text>
+      <text class="t" x="647" y="414">GND</text>
+      <text class="tb" x="745" y="380" text-anchor="middle">ESP32-DevKitC-32D</text>
+      <text class="tm" x="745" y="397" text-anchor="middle">USB ↔ laptop</text>
+
+      <path class="w wd w5s" d="M530 375 H560 V410 H640"/>
+      <path class="w wd w5s" d="M820 260 H860 V450 H580 V410"/>
+      <circle class="dot" cx="580" cy="410" r="4.5"/>
+      <text class="tm l5s" x="715" y="445" text-anchor="middle">GND_5V</text>
+    </svg>
+    </div>
+    <figcaption>Hình 1. S1: công tắc tổng · nét liền: cực dương · nét đứt: mass · chấm đen: mối hàn · ⏚: nút GND_IN (tại X2) · R050: điện trở đo dòng 0,05 Ω bên trong module, nối IN− với OUT−.<sup><a href="#s1">[1]</a></sup></figcaption>
+  </figure>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Module</th><th>Tải</th><th>Áp ra (CV)</th><th>Giới hạn dòng (CC)</th><th>Căn cứ</th></tr></thead>
+    <tbody>
+      <tr><td>Buck 1</td><td>3 × MG996R</td><td class="num">6,0 V</td><td class="num">3,0 A</td><td>MG996R: 4,8–7,2 V; dòng chạy 0,5–0,9 A/con<sup><a href="#s5">[5]</a></sup>. Module không quạt nên giới hạn ≈ 3 A<sup><a href="#s1">[1]</a></sup>.</td></tr>
+      <tr><td>Buck 2</td><td>SG90, ESP32 (kèm GY-33 qua chân 3V3)</td><td class="num">5,0 V</td><td class="num">2,0 A</td><td>SG90: 4,8–6 V, dòng kẹt 0,36–0,75 A<sup><a href="#s7">[7]</a><a href="#s8">[8]</a><a href="#s9">[9]</a></sup>; chân 5V là một trong ba cách cấp nguồn cho board ESP32-DevKitC<sup><a href="#s12">[12]</a></sup>. GY-33 ≈ 15 mA theo datasheet<sup><a href="#s13">[13]</a></sup>. Dòng ESP32 và dòng GY-33 thực tế chưa đo. CC 2,0 A là đề xuất, đặt dư để giới hạn dòng không cắt áp khi SG90 kẹt.</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Công suất ra tối đa do CC giới hạn: 6 × 3 + 5 × 2 = 28 W. Với hiệu suất giả định 90%, phía 12 V cần ≈ 31 W, nhỏ hơn 36 W của adapter. Adapter vì vậy không quá tải kể cả khi servo kẹt.</p>
+</section>
+
+<!-- ============ 2. MASS ============ -->
+<section>
+  <h2>2. Nối mass</h2>
+  <div class="tw">
+  <table>
+    <thead><tr><th>Nút</th><th>Gồm</th><th>Nối tại</th></tr></thead>
+    <tbody>
+      <tr><td><span class="sw" style="color:var(--w12)"></span><span class="net">GND_IN</span></td><td>Cực âm adapter, IN− của Buck 1 và Buck 2</td><td>Cút X2</td></tr>
+      <tr><td><span class="sw" style="color:var(--w6)"></span><span class="net">GND_6V</span></td><td>OUT− Buck 1, dây âm của 3 MG996R</td><td>Mối hàn</td></tr>
+      <tr><td><span class="sw" style="color:var(--w5s)"></span><span class="net">GND_5V</span></td><td>OUT− Buck 2, dây âm SG90, GND ESP32, GND GY-33</td><td>Mối hàn và chân GND của ESP32</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="rule">
+    <p><b class="h">Không nối thêm dây giữa ba nút này.</b></p>
+    <p>Trong XL4015 bản có chỉnh dòng, IN− và OUT− nối với nhau qua điện trở đo dòng R050; hai mass này phải để riêng, nếu nối chung thì chức năng đo dòng không hoạt động<sup><a href="#s1">[1]</a><a href="#s2">[2]</a></sup>. Ba nút do đó đã chung nhau qua các R050, với chênh lệch lớn nhất ≈ 3 A × 0,05 Ω = 0,15 V, đủ nhỏ để làm mốc cho xung PWM.</p>
+    <p>Ví dụ (suy luận từ cấu trúc trên): nối dây âm MG996R vào GND ESP32 sẽ cho dòng ba MG996R chạy qua R050 của Buck 2, làm sai giới hạn dòng của cả hai module và có thể làm sụt áp 5 V, reset ESP32.</p>
+  </div>
+</section>
+
+<!-- ============ 3. TÍN HIỆU ============ -->
+<section>
+  <h2>3. Tín hiệu</h2>
+  <p class="lede">GY-33 gồm chip TCS34725, hai LED trắng và một MCU hãng ST làm cầu nối<sup><a href="#s13">[13]</a></sup>. Dùng chế độ MCU_IIC: ESP32 đọc thanh ghi của MCU trên module, không truy cập trực tiếp chip TCS34725. Module không có chân điều khiển LED; độ sáng LED chỉnh bằng thanh ghi<sup><a href="#s13">[13]</a></sup>.</p>
+  <figure>
+    <div class="scroll">
+    <svg class="sch" style="min-width:600px;max-width:760px;margin-inline:auto" viewBox="200 0 680 420" role="img" aria-label="Hình 2. ESP32 GPIO25, 26, 27 tới dây tín hiệu ba MG996R; GPIO33 tới dây tín hiệu SG90; 3V3 tới VCC GY-33; GPIO21 SDA tới DR, GPIO22 SCL tới CT; GND ESP32 tới GND GY-33. Trên module GY-33, pad S0 nối jumper với pad G để chọn chế độ I²C.">
+      <rect class="mcu" x="220" y="20" width="220" height="380" rx="6"/>
+      <text class="tb" x="330" y="46" text-anchor="middle">ESP32-DevKitC-32D</text>
+      <text class="t" x="432" y="84" text-anchor="end">GPIO25</text>
+      <text class="t" x="432" y="124" text-anchor="end">GPIO26</text>
+      <text class="t" x="432" y="164" text-anchor="end">GPIO27</text>
+      <text class="t" x="432" y="204" text-anchor="end">GPIO33</text>
+      <text class="t" x="432" y="254" text-anchor="end">3V3</text>
+      <text class="t" x="432" y="294" text-anchor="end">GPIO21 · SDA</text>
+      <text class="t" x="432" y="334" text-anchor="end">GPIO22 · SCL</text>
+      <text class="t" x="432" y="374" text-anchor="end">GND</text>
+      <text class="tm" x="236" y="144">PWM 50 Hz (LEDC)</text>
+      <text class="tm" x="236" y="160">mức 3,3 V</text>
+      <text class="tm" x="236" y="314">I²C mặc định</text>
+
+      <path class="w wsig" d="M440 80 H620"/>
+      <path class="w wsig" d="M440 120 H620"/>
+      <path class="w wsig" d="M440 160 H620"/>
+      <path class="w wsig" d="M440 200 H620"/>
+      <rect class="box" x="620" y="64" width="240" height="32" rx="4"/><text class="t" x="632" y="84">MG996R J1 · dây S</text>
+      <rect class="box" x="620" y="104" width="240" height="32" rx="4"/><text class="t" x="632" y="124">MG996R J2 · dây S</text>
+      <rect class="box" x="620" y="144" width="240" height="32" rx="4"/><text class="t" x="632" y="164">MG996R J3 · dây S</text>
+      <rect class="box" x="620" y="184" width="240" height="32" rx="4"/><text class="t" x="632" y="204">SG90 · dây S</text>
+
+      <path class="w w33" d="M440 250 H620"/>
+      <path class="w wi2c" d="M440 290 H620"/>
+      <path class="w wi2c" d="M440 330 H620"/>
+      <path class="w wd w5s" d="M440 370 H620"/>
+      <rect class="box" x="620" y="232" width="240" height="186" rx="4"/>
+      <text class="t" x="630" y="254">VCC</text>
+      <text class="t" x="630" y="294">DR · SDA</text>
+      <text class="t" x="630" y="334">CT · SCL</text>
+      <text class="t" x="630" y="374">GND</text>
+      <text class="tb" x="790" y="300" text-anchor="middle">GY-33</text>
+      <text class="tm" x="790" y="318" text-anchor="middle">I²C 0x5A</text>
+      <text class="t" x="630" y="404">S0</text>
+      <circle class="dot" cx="662" cy="400" r="3.5"/>
+      <path class="int" d="M662 400 H690"/>
+      <circle class="dot" cx="690" cy="400" r="3.5"/>
+      <text class="t" x="700" y="404">G</text>
+      <text class="tm" x="716" y="404">jumper → I²C</text>
+    </svg>
+    </div>
+    <figcaption>Hình 2. Nguồn và mass của servo xem Hình 1. Mặt trước GY-33, hàng chân dưới từ trái sang phải: GND, DR, CT, VCC. Hàng chân trên (NC, INT, SDA, SCL) và pad S1 để hở.<sup><a href="#s13">[13]</a></sup></figcaption>
+  </figure>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Chân ESP32</th><th>Nối tới</th><th>Lý do</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">GPIO25 / 26 / 27</td><td>Dây S của MG996R J1 / J2 / J3</td><td rowspan="2">Không thuộc nhóm strapping (0, 2, 5, 12, 15), flash (6–11), chỉ-vào (34–39), UART0 (1, 3)<sup><a href="#s10">[10]</a></sup>; tránh GPIO14 (MTMS, chân JTAG)<sup><a href="#s12">[12]</a></sup>. Cả bốn chân đều nằm trên header J2 của ESP32-DevKitC<sup><a href="#s12">[12]</a></sup>.</td></tr>
+      <tr><td class="mono">GPIO33</td><td>Dây S của SG90</td></tr>
+      <tr><td class="mono">GPIO21 / 22</td><td>GY-33 DR (SDA) / CT (SCL)</td><td>Chân I²C mặc định (SDA = 21, SCL = 22) của biến thể <code>esp32</code> mà PlatformIO <code>board = esp32dev</code> dùng<sup><a href="#s11">[11]</a></sup>; sơ đồ chân ESP32-DevKitC cũng ghi WIRE_SDA = GPIO21 và WIRE_SCL = GPIO22<sup><a href="#s12">[12]</a></sup>. Ở chế độ MCU_IIC, CT là SCL và DR là SDA<sup><a href="#s13">[13]</a></sup>.</td></tr>
+      <tr><td class="mono">3V3</td><td>GY-33 VCC</td><td>Module nhận 3–5 V, dòng làm việc ≈ 15 mA<sup><a href="#s13">[13]</a></sup>; cùng mức logic 3,3 V với ESP32 (suy luận).</td></tr>
+      <tr><td class="mono">GND</td><td>GY-33 GND</td><td>Cùng nút GND_5V.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Pad / chân trên GY-33</th><th>Xử lý</th><th>Căn cứ</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">S0</td><td>Nối với pad G kề bên bằng jumper (hàn thiếc hoặc kẹp dây): chọn chế độ MCU_IIC. Để hở là chế độ UART.</td><td>Datasheet tr.2, hình tr.7<sup><a href="#s13">[13]</a></sup></td></tr>
+      <tr><td class="mono">S1</td><td>Để hở. Nối S1 xuống G sẽ tắt MCU của module.</td><td>Datasheet tr.2<sup><a href="#s13">[13]</a></sup></td></tr>
+      <tr><td class="mono">NC, INT, SDA, SCL (hàng trên)</td><td>Để hở. Đây là chân của chip TCS34725, chỉ dùng khi S1 nối G. Không nối vào GPIO21/22.</td><td>Datasheet tr.2<sup><a href="#s13">[13]</a></sup></td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th>Thông số I²C của GY-33</th><th>Giá trị</th><th>Căn cứ</th></tr></thead>
+    <tbody>
+      <tr><td>Địa chỉ</td><td class="mono">0x5A (7-bit), tương đương 0xB4 (8-bit)</td><td>Datasheet tr.5<sup><a href="#s13">[13]</a></sup>; IoTy dùng 90 = 0x5A trên ESP32<sup><a href="#s19">[19]</a></sup></td></tr>
+      <tr><td>Xung SCL</td><td>50 kHz (đề xuất; có thể tăng tới 100 kHz nếu chạy ổn)</td><td>Datasheet cho phép 40–200 kHz<sup><a href="#s13">[13]</a></sup>; ghi chú mã mẫu hãng: dưới 100 kHz<sup><a href="#s18">[18]</a></sup></td></tr>
+      <tr><td>Cách đọc</td><td>Ghi địa chỉ thanh ghi, repeated start, đọc. Đọc theo đoạn như hãng: (0x00, 8 byte), (0x08, 4), (0x0C, 3), (0x0F, 1).</td><td>Mã mẫu hãng<sup><a href="#s18">[18]</a></sup>. Tài liệu không nói đọc 16 byte một lần có được hỗ trợ không.</td></tr>
+      <tr><td>Tần suất</td><td>Dữ liệu cập nhật ≈ 10 Hz; không đọc nhanh hơn. Đề xuất chờ ≥ 200 ms sau khi vật vào vị trí rồi mới lấy mẫu.</td><td>Datasheet tr.6<sup><a href="#s13">[13]</a></sup>; mã mẫu hãng trễ 100–200 ms<sup><a href="#s18">[18]</a></sup></td></tr>
+      <tr><td>Thanh ghi dữ liệu</td><td>0x00–0x07 RGBC thô · 0x08–0x09 Lux · 0x0A–0x0B nhiệt độ màu · 0x0C–0x0E RGB đã xử lý · 0x0F màu đơn giản</td><td>Datasheet tr.5<sup><a href="#s13">[13]</a></sup></td></tr>
+      <tr><td>LED</td><td>Thanh ghi 0x10, bit 7–4: mức 0–10, số nhỏ thì sáng hơn; mặc định mức 3, LED sáng khi có điện. Không ghi khi chạy. Tài liệu không nói mức 10 có tắt hẳn không.</td><td>Datasheet tr.4, tr.6<sup><a href="#s13">[13]</a></sup></td></tr>
+      <tr><td>Hiệu chuẩn trắng</td><td>Ghi 0x31 vào 0x10 (mức LED 3 và bit 0 = 1) khi vật trắng đặt đúng khoảng cách đo. Đổi mức LED thì phải hiệu chuẩn lại. Tài liệu chỉ nói lệnh UART lưu kết quả khi mất điện, chưa nói đường I²C.</td><td>Datasheet tr.4–6<sup><a href="#s13">[13]</a></sup>; <code>STM32_IIC/main.c</code><sup><a href="#s18">[18]</a></sup></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">Phân bổ chân ở trên là phân bổ mà firmware đang dùng (<code>include/board_pins.h</code> trong repo <code>eezybot_mk2_robot</code>). Địa chỉ 0x5A là của MCU trên GY-33 và đề cương<sup><a href="#s16">[16]</a></sup> đã ghi đúng 0x5A. Địa chỉ 0x29 là của chip TCS34725 khi truy cập trực tiếp<sup><a href="#s20">[20]</a></sup> nên không dùng ở đây, và thư viện TCS34725 thông thường không dùng được với đường MCU_IIC<sup><a href="#s13">[13]</a></sup>.</p>
+</section>
+
+<!-- ============ 4. LẮP RÁP & KIỂM TRA ============ -->
+<section>
+  <h2>4. Lắp ráp và kiểm tra</h2>
+  <p class="small">Làm theo thứ tự; chỉ sang bước sau khi bước trước đạt.</p>
+  <ol>
+    <li><b>Kiểm tra module.</b> Mặt dưới có điện trở <code>R050</code> giữa hai cực âm<sup><a href="#s1">[1]</a><a href="#s2">[2]</a></sup>. Nếu không có, cách nối mass ở mục 2 vẫn đúng.</li>
+    <li><b>Chỉnh module khi chưa nối tải.</b> Board có thể xuất xưởng ở 7,4 V / 500 mA<sup><a href="#s1">[1]</a></sup>; 7,4 V vượt mức 6 V của SG90.
+      <ul>
+        <li>CV trước: đo áp ra bằng đồng hồ, vặn chiết áp áp (thuận chiều kim đồng hồ là tăng<sup><a href="#s1">[1]</a></sup>).</li>
+        <li>CC sau: đồng hồ thang 10 A chạm OUT+ và OUT−, vặn chiết áp dòng tới mức cần, tháo ra ngay (cách làm đề xuất). Phải chỉnh CV trước, vì chập ngõ ra khi áp ở mức thấp nhất có thể cho dòng tới 5 A<sup><a href="#s1">[1]</a></sup>.</li>
+      </ul>
+      <i>Đạt:</i> Buck 1: 6,0 V, 3,0 A · Buck 2: 5,0 V, 2,0 A.</li>
+    <li><b>Hàn dây servo và S1.</b> S1 (KCD1-101) nối tiếp trên dây +12 V giữa adapter và X1: cắt dây công tắc, hàn vào hai đầu. Xác nhận màu dây trên servo thật (SG90: nâu −, đỏ +, cam/vàng S<sup><a href="#s7">[7]</a></sup>; màu dây MG996R chưa có nguồn xác minh). Dây Buck 1 mang tới 3 A: dùng dây to, ngắn; bọc co nhiệt mối hàn.</li>
+    <li><b>Chuẩn bị GY-33 (chưa cấp điện).</b> Đặt đồng hồ ở chế độ thông mạch, chạm hai que vào nhau thì đồng hồ phải kêu; chỉ đo khi hệ thống đã tắt<sup><a href="#s21">[21]</a></sup>.
+      <ul>
+        <li>Pad <code>G</code> kề S0 với chân <code>GND</code> ở hàng chân dưới: phải kêu (xác nhận G là mass).</li>
+        <li><code>S0</code> với <code>G</code>, khi chưa gắn jumper: không kêu. Gắn jumper rồi đo lại: phải kêu.</li>
+        <li><code>S1</code> với <code>G</code>: phải không kêu.</li>
+      </ul>
+      Hàn dây GND, DR, CT, VCC theo mục 3; hàng chân trên để hở.</li>
+    <li><b>Nạp firmware.</b> Tắt S1, tháo dây OUT+ Buck 2 khỏi chân 5V của ESP32 rồi mới cắm USB và nạp chương trình đưa 4 servo về vị trí Home. Khi chạy độc lập: rút USB, nối lại OUT+ Buck 2 vào chân 5V rồi bật S1. Lý do xem mục 5, ý “Nạp firmware qua USB”. Muốn tay tự chạy phân loại khi bật S1 mà không cắm USB thì gửi lệnh <code>AUTO BOOT 1</code> một lần qua USB: firmware lưu cờ này vào NVS, mỗi lần cấp nguồn sẽ về Home rồi tự bật <code>AUTO</code> sau 5 s, và mọi lệnh Serial trong 5 s đầu hủy lần tự bật (firmware <code>docs/chay_lan_dau.md</code> mục 6).</li>
+    <li><b>Cấp nguồn logic.</b> Rút USB, bật S1. <i>Đạt:</i> ESP32 không reset lặp và chạy chương trình (không dừng ở chế độ nạp firmware); đèn giới hạn dòng Buck 2 tắt. Nếu board dừng ở chế độ nạp, xem mục 5, ý “Tụ C15”.</li>
+    <li><b>Thử từng servo</b> với xung 1500 µs; với SG90, thử thêm đóng kẹp lên vật. <i>Đạt:</i> servo về giữa, đứng yên; ESP32 không reset khi SG90 kẹp. Nếu servo rung hoặc không phản hồi: thêm mạch chuyển mức 3,3 → 5 V trên dây S. MG996R nhận tín hiệu 3,3–5 V<sup><a href="#s6">[6]</a></sup>, nhưng một số SG90 cần 5 V<sup><a href="#s9">[9]</a></sup>.</li>
+    <li><b>Kiểm tra GY-33 (có điện).</b>
+      <ul>
+        <li>Điện trở kéo lên: rút dây CT và DR khỏi ESP32, cấp 3V3 cho VCC, đo điện áp CT và DR so với GND. Khoảng 3,3 V: module đã có kéo lên. Gần 0 V: thêm điện trở kéo lên (thường dùng 4,7 kΩ) từ CT và DR lên 3V3. Datasheet không có sơ đồ nguyên lý nên chưa biết trước<sup><a href="#s13">[13]</a></sup>.</li>
+        <li>Quét I²C: phải thấy địa chỉ 0x5A.</li>
+        <li>Dòng nối tiếp ở VCC: tháo dây 3V3 → VCC, mắc đồng hồ nối tiếp vào chỗ hở, thang DC mA, que đỏ cắm đúng cổng mA<sup><a href="#s21">[21]</a></sup>. Datasheet ghi ≈ 15 mA<sup><a href="#s13">[13]</a></sup>. Không bao giờ chạm que đồng hồ giữa 3V3 và GND khi đang ở thang dòng<sup><a href="#s21">[21]</a></sup>.</li>
+        <li>Hiệu chuẩn trắng, tắt nguồn, bật lại, đọc lại vật trắng: nếu giá trị còn giữ thì hiệu chuẩn được lưu qua mất điện.</li>
+      </ul>
+      <i>Đạt:</i> thấy 0x5A; giá trị RGB đổi theo màu vật đặt trước cảm biến; ESP32 không reset khi servo chạy cùng lúc với đọc cảm biến. Nếu lỗi NACK hoặc timeout khi servo chạy: giảm xung SCL về 40–50 kHz.</li>
+    <li><b>Chạy gắp–thả và vẽ ngôi sao 10 phút.</b> <i>Đạt:</i> áp OUT Buck 1 ≥ 4,8 V<sup><a href="#s5">[5]</a></sup>; đèn giới hạn dòng của hai module không sáng liên tục; module ấm nhưng giữ tay được. Nếu áp sụt hoặc servo rung: thêm tụ 470–1000 µF sát servo<sup><a href="#s6">[6]</a></sup>.</li>
+  </ol>
+</section>
+
+<!-- ============ 5. LƯU Ý ============ -->
+<section>
+  <h2>5. Lưu ý</h2>
+  <ul>
+    <li><b>SG90 dùng chung nguồn với ESP32.</b> Dòng tăng đột ngột của servo có thể làm sụt áp và reset bộ điều khiển<sup><a href="#s9">[9]</a></sup>. Bước 7 kiểm tra điều này. Nếu ESP32 reset khi SG90 kẹp: thêm tụ 470 µF sát SG90<sup><a href="#s6">[6]</a></sup>, hoặc tách SG90 sang một XL4015 riêng.</li>
+    <li><b>GY-33 lấy nguồn từ chân 3V3 của ESP32.</b> Dòng ≈ 15 mA theo datasheet<sup><a href="#s13">[13]</a></sup>; tài liệu ESP32-DevKitC của Espressif không nêu giới hạn dòng của chân 3V3<sup><a href="#s12">[12]</a></sup>, nên đo ở bước 8. Khi ESP32 reset, GY-33 cũng mất điện. Datasheet không nêu thời gian khởi động; mã mẫu hãng chờ 1 ms<sup><a href="#s18">[18]</a></sup>, nên firmware nên chờ lâu hơn (ví dụ 100 ms, ước lượng của riêng mình) trước lần đọc đầu.</li>
+    <li><b>Không có cầu chì.</b> Phía sau buck được bảo vệ bởi CC của module và chức năng giới hạn dòng, chống ngắn mạch ngõ ra của IC XL4015<sup><a href="#s3">[3]</a></sup>. Chập phía 12 V (X1, X2, dây vào buck) chỉ còn bảo vệ của adapter; kiểm tra nhãn adapter.</li>
+    <li><b>Nạp firmware qua USB.</b> Espressif ghi rõ board ESP32-DevKitC có ba cách cấp nguồn loại trừ lẫn nhau (cổng Micro-USB, chân 5V và GND, chân 3V3 và GND) và chỉ được dùng <b>một và chỉ một</b> cách, nếu không board hoặc nguồn có thể hỏng<sup><a href="#s12">[12]</a></sup>. Trong hệ này chân 5V nối thẳng với ngõ ra Buck 2 và dây dương SG90. Do đó <b>bắt buộc tháo dây OUT+ Buck 2 khỏi chân 5V trước khi cắm USB</b>; chỉ tắt S1 là chưa đủ vì ngõ ra Buck 2 vẫn nối vào chân 5V (suy luận). Nên gắn một jack cắm rời trên dây này để tháo nhanh. Tài liệu không nói board có diode chống dòng ngược hay không.</li>
+    <li><b>Tụ C15.</b> Trên một số board ESP32-DevKitC V4 đời đầu, linh kiện C15 cạnh nút Boot có thể làm board khởi động vào chế độ nạp firmware; Espressif khuyên tháo C15 nếu gặp lỗi này<sup><a href="#s12">[12]</a></sup>.</li>
+    <li><b>Công tắc S1.</b> Định mức 6 A / 250 V; trang bán không ghi định mức DC và tiết diện dây (dài 11 cm)<sup><a href="#s17">[17]</a></sup>. Dòng phía 12 V tối đa ≈ 2,6 A, nên kiểm tra dây có đủ to; nếu mảnh thì nối thêm dây to hơn. S1 chỉ đóng/ngắt, không bảo vệ quá dòng.</li>
+  </ul>
+</section>
+
+<!-- ============ 6. LINH KIỆN ============ -->
+<section>
+  <h2>6. Linh kiện</h2>
+  <div class="tw">
+  <table style="min-width:520px">
+    <thead><tr><th>Linh kiện</th><th>SL</th><th>Đơn giá</th><th>Thành tiền</th></tr></thead>
+    <tbody>
+      <tr><td>Mạch giảm áp Buck DC-DC 5A XL4015 có chỉnh dòng<sup><a href="#s4">[4]</a></sup></td><td class="num">2</td><td class="num">37.000₫</td><td class="num">74.000₫</td></tr>
+      <tr><td>Cút nối 4 lỗ PCT-214 (X1, X2)<sup><a href="#s14">[14]</a></sup></td><td class="num">2</td><td class="num">4.500₫</td><td class="num">9.000₫</td></tr>
+      <tr><td>Dây nguồn DC cái 5.5 × 2.1 mm<sup><a href="#s15">[15]</a></sup></td><td class="num">1</td><td class="num">2.200₫</td><td class="num">2.200₫</td></tr>
+      <tr><td>Công tắc bập bênh có dây KCD1-101 (S1)<sup><a href="#s17">[17]</a></sup></td><td class="num">1</td><td class="num">5.500₫</td><td class="num">5.500₫</td></tr>
+      <tr><td>Adapter 12 V 3 A</td><td colspan="3">có sẵn</td></tr>
+      <tr><td>Cảm biến màu GY-33 (TCS34725)</td><td colspan="3">có sẵn</td></tr>
+      <tr><td colspan="3"><b>Tổng</b></td><td class="num"><b>90.700₫</b></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="small">Giá trên icdayroi.com ngày 14/10/2026. X1, X2 mỗi cút dùng 3 trên 4 lỗ. Khi nhận cút: đo thông mạch giữa lỗ đầu và lỗ cuối. Điện trở kéo lên cho CT và DR chỉ cần mua nếu bước 8 cho thấy module không có sẵn; chưa tính vào tổng.</p>
+</section>
+
+<!-- ============ NGUỒN ============ -->
+<section class="src">
+  <h2>Nguồn</h2>
+  <ol>
+    <li id="s1">ProtoSupplies, 5A Adjustable Step Down CC/CV Module: <a href="https://protosupplies.com/product/5a-adjustable-step-down-cc-cv-module/" target="_blank" rel="noopener">protosupplies.com</a></li>
+    <li id="s2">EDN, XL4015 Step-Down DC Module with CV/CC Control: <a href="https://www.edn.com/dc-module/" target="_blank" rel="noopener">edn.com</a></li>
+    <li id="s3">XLSemi, XL4015 datasheet: <a href="https://www.radiolocman.com/datasheet/pdf.html?di=186291" target="_blank" rel="noopener">radiolocman.com</a></li>
+    <li id="s4">icdayroi.com, Mạch giảm áp Buck DC-DC 5A XL4015 có chỉnh dòng: <a href="https://icdayroi.com/mach-nguon-giam-ap-dc-5a-xl4015-co-chinh-dong" target="_blank" rel="noopener">icdayroi.com</a></li>
+    <li id="s5">TowerPro, MG996R datasheet: <a href="https://courses.ece.cornell.edu/ece5990/ECE5725_Spring2020_Projects/May_15_Demo/Smart%20Lock/W_pp445_yl656/datasheet/MG996R_Tower-Pro.pdf" target="_blank" rel="noopener">Cornell ECE</a></li>
+    <li id="s6">Tinkered, MG996R Servo: <a href="https://tinkered.ai/components/servo-mg996r-straight" target="_blank" rel="noopener">tinkered.ai</a></li>
+    <li id="s7">Circuit.Rocks, SG90 9g Servo: <a href="https://docs.circuit.rocks/motors/sg90-servo/" target="_blank" rel="noopener">docs.circuit.rocks</a></li>
+    <li id="s8">ProtoSupplies, Servo Motor Micro SG90: <a href="https://protosupplies.com/product/servo-motor-micro-sg90/" target="_blank" rel="noopener">protosupplies.com</a></li>
+    <li id="s9">Kpower, SG90 Servo Circuit Diagram: <a href="https://www.kpower.com/insight_bldc/7884.html" target="_blank" rel="noopener">kpower.com</a></li>
+    <li id="s10">Espressif, ESP-IDF GPIO &amp; RTC GPIO: <a href="https://docs.espressif.com/projects/esp-idf/en/stable/esp32/api-reference/peripherals/gpio.html" target="_blank" rel="noopener">docs.espressif.com</a></li>
+    <li id="s11">arduino-esp32, <code>variants/esp32/pins_arduino.h</code>: <a href="https://github.com/espressif/arduino-esp32/blob/master/variants/esp32/pins_arduino.h" target="_blank" rel="noopener">github.com</a></li>
+    <li id="s12">Espressif, ESP32-DevKitC V4 user guide (esp-dev-kits Documentation, chương 1: Power Supply Options, Header Block, Pin Layout, Note on C15): <a href="https://docs.espressif.com/projects/esp-dev-kits/en/latest/esp32/esp32-devkitc/user_guide.html" target="_blank" rel="noopener">docs.espressif.com</a></li>
+    <li id="s13">GY-33 Color Sensor Module, Hướng dẫn sử dụng V1.0 (tiếng Trung), gói của hãng bán tại Hshop.vn: file <code>datasheet/GY-33使用说明v1.pdf</code> trong <code>Color sensor TCS34725.zip</code> của project. Dẫn theo số trang của file.</li>
+    <li id="s14">icdayroi.com, Cút đầu nối dây điện 4 lỗ PCT-214: <a href="https://icdayroi.com/cut-dau-noi-day-dien-4-lo-pct-214" target="_blank" rel="noopener">icdayroi.com</a></li>
+    <li id="s15">icdayroi.com, Dây nguồn DC cái 5.5x2.1MM: <a href="https://icdayroi.com/day-nguon-dc-cai-5-5x2-1mm" target="_blank" rel="noopener">icdayroi.com</a></li>
+    <li id="s16">Đề cương CE212 – Tay máy 3-DOF (tài liệu trong project).</li>
+    <li id="s17">icdayroi.com, Công tắc có dây sẵn KCD1-101: <a href="https://icdayroi.com/cong-tac-co-day-san-kcd1-101" target="_blank" rel="noopener">icdayroi.com</a></li>
+    <li id="s18">Mã mẫu của hãng trong cùng gói zip: <code>arduino/arduino_iic/arduino_iic.ino</code>, <code>STM32/STM32_IIC/user/main.c</code>, <code>STM32/STM32_IIC/说明.txt</code>.</li>
+    <li id="s19">IoTy, Color Sensor (GY-33, I2C): <a href="https://tutorials.aposteriori.com.sg/120-IoTy/110-Extensions_Hardware/180-gy33_i2c.html" target="_blank" rel="noopener">tutorials.aposteriori.com.sg</a></li>
+    <li id="s20">Bus Pirate docs, TCS3472x color sensor I2C: <a href="https://docs.buspirate.com/docs/devices/tcs3472x/" target="_blank" rel="noopener">docs.buspirate.com</a></li>
+    <li id="s21">SparkFun, How to Use a Multimeter: <a href="https://learn.sparkfun.com/tutorials/how-to-use-a-multimeter" target="_blank" rel="noopener">learn.sparkfun.com</a></li>
+  </ol>
+</section>
+</div>
+
+</body></html>

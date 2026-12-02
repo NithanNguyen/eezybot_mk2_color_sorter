@@ -1,0 +1,1625 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Bài giảng EEZYbotARM Mk2</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap&subset=vietnamese">
+<style>
+/* Bố cục: giáo trình một cột ~70ch. Mỗi bài = đặt vấn đề → khái niệm → công thức → ví dụ số → thí nghiệm tương tác → điều cần nhớ → câu hỏi → nguồn. */
+:root{
+  --bg:#edf0f3; --paper:#fbfcfd; --ink:#16202b; --muted:#566373; --line:#cdd5de;
+  --accent:#1f4fa3; --accent-soft:#e1e8f6; --warn:#a45a06; --warn-soft:#f8ead6;
+  --ok:#1c6f46; --ok-soft:#dbefe3; --bad:#a8231b; --bad-soft:#f7dcd9;
+  --def:#5b3c94; --def-soft:#ece5f6; --tri:#0d7680;
+  --c-green:#2e9b55; --c-red:#d0382e; --c-white:#8b96a3;
+  --f-display:"Lexend","Be Vietnam Pro",system-ui,sans-serif;
+  --f-body:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#10151b; --paper:#172029; --ink:#e2e8ee; --muted:#9ba8b5; --line:#2c3845;
+  --accent:#8aa8ff; --accent-soft:#22304e; --warn:#f0a85a; --warn-soft:#3a2a17;
+  --ok:#6fd39c; --ok-soft:#173326; --bad:#ff8a80; --bad-soft:#3d1d1b;
+  --def:#c3a8f5; --def-soft:#2c2340; --tri:#5fcfd8;
+  --c-green:#5fcf86; --c-red:#ff6b61; --c-white:#c3ccd6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#10151b; --paper:#172029; --ink:#e2e8ee; --muted:#9ba8b5; --line:#2c3845;
+  --accent:#8aa8ff; --accent-soft:#22304e; --warn:#f0a85a; --warn-soft:#3a2a17;
+  --ok:#6fd39c; --ok-soft:#173326; --bad:#ff8a80; --bad-soft:#3d1d1b;
+  --def:#c3a8f5; --def-soft:#2c2340; --tri:#5fcfd8;
+  --c-green:#5fcf86; --c-red:#ff6b61; --c-white:#c3ccd6; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16.5px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 72px}
+.wrap{max-width:800px;margin:0 auto;display:flex;flex-direction:column;gap:30px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.25;margin:0}
+h1{font-size:clamp(28px,6vw,40px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(22px,4.5vw,27px);font-weight:700}
+h3{font-size:18px;font-weight:500;color:var(--accent)}
+p{margin:0;max-width:70ch}
+b,strong{font-weight:600}
+code{font-family:var(--f-mono);font-size:.86em;background:var(--accent-soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:var(--accent)}
+.lede{color:var(--muted)}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+header{display:flex;flex-direction:column;gap:14px;padding-top:6px}
+
+/* mục lục */
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.toc a{display:flex;gap:10px;align-items:baseline;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);text-decoration:none;font-size:15px;line-height:1.35}
+.toc a:hover,.toc a:focus-visible{border-color:var(--accent);outline:none}
+.toc .n{font-family:var(--f-mono);font-size:12px;color:var(--accent);min-width:22px}
+.toc .chk{margin-left:auto;font-size:12px;color:var(--ok)}
+.prog{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.bar{flex:1;height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+
+/* bài */
+section.blk{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:24px clamp(16px,4vw,32px);display:flex;flex-direction:column;gap:18px;scroll-margin-top:16px}
+.blkhead{display:flex;flex-direction:column;gap:8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+.goal{font-size:15px;color:var(--muted)}
+.goal b{color:var(--ink)}
+.sub{display:flex;flex-direction:column;gap:12px}
+.def{background:var(--def-soft);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.def .t{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--def)}
+.formula{font-family:var(--f-mono);font-size:13.5px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre;line-height:1.75}
+.formula.key{border-color:var(--accent);border-width:1.5px}
+.trap{background:var(--warn-soft);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:15.5px}
+.trap strong{color:var(--warn)}
+.fix{background:var(--bad-soft);border-radius:8px;padding:12px 14px;font-size:15px}
+.fix strong{color:var(--bad)}
+.remember{border-left:3px solid var(--ok);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:6px}
+.remember .t{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}
+.remember ol,ul.plain,ol.plain{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:5px}
+.src{font-size:13.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:10px}
+.src b{color:var(--ink);font-weight:600}
+.done{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);cursor:pointer;width:fit-content}
+.done input{width:18px;height:18px;accent-color:var(--ok)}
+details{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--paper)}
+details>summary{cursor:pointer;font-weight:600;list-style-position:outside}
+details[open]>summary{margin-bottom:10px}
+details .ans{display:flex;flex-direction:column;gap:10px}
+summary:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.adv>summary::after{content:" · đọc thêm";font-weight:400;color:var(--muted);font-size:14px}
+
+/* chuỗi khối */
+.chain{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
+.chain div{flex:1 1 150px;min-width:0;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;font-size:14.5px;line-height:1.45}
+.chain b{display:block;font-family:var(--f-display);font-weight:500}
+.chain span{color:var(--muted)}
+.qp{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;font-size:14.5px}
+.qp .box{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+.qp .box b{display:block;font-family:var(--f-mono);font-size:15px}
+.qp .arr{font-family:var(--f-mono);font-size:13px;color:var(--accent);line-height:1.6}
+
+/* thí nghiệm */
+.lab{display:flex;flex-direction:column;gap:12px;border:1px dashed var(--accent);border-radius:10px;padding:14px;background:var(--bg)}
+.lab .ttl{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.lab .cap{font-size:13.5px;color:var(--muted)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+button{font:inherit;font-size:14px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button.on{background:var(--accent);border-color:var(--accent);color:var(--paper)}
+.ctrl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:14px}
+.ctrl label{font-family:var(--f-mono)}
+.ctrl output{font-family:var(--f-mono);font-variant-numeric:tabular-nums;min-width:72px;text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.svgbox{overflow-x:auto}
+.svgbox svg{display:block;width:100%;height:auto;min-width:300px}
+.svg3{display:block;width:100%;height:420px;touch-action:pan-y;cursor:grab;border:1px solid var(--line);border-radius:8px;background:var(--paper);user-select:none;-webkit-user-select:none}
+.svg3:active{cursor:grabbing}
+.svg3:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.svg3 text.lb{font-family:var(--f-mono);font-size:12.5px;font-weight:600;paint-order:stroke fill;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.svg3 text.sm{font-size:11px;font-weight:500}
+.svg3 text.pt{font-family:var(--f-mono);font-size:12.5px;font-weight:600;fill:var(--ink);paint-order:stroke fill;stroke:var(--paper);stroke-width:4px;stroke-linejoin:round}
+.viewbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.viewbar .lbl{font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);min-width:86px}
+.viewbar label{display:inline-flex;gap:6px;align-items:center;margin-left:4px}
+.viewbar input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.d1{background:var(--accent)}.d2{background:var(--warn)}.d3{background:var(--def)}.d4{background:var(--tri)}
+button.on .dot{box-shadow:0 0 0 1.5px var(--paper)}
+#stepBox,#stepBox4{min-height:3em}
+.ctrl[hidden]{display:none}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:4px 16px;font-family:var(--f-mono);font-size:13px;font-variant-numeric:tabular-nums}
+.readout div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px dotted var(--line);padding-block:2px}
+.readout span:first-child{color:var(--muted)}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:3px 10px;border-radius:999px}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.chip.warn{background:var(--warn-soft);color:var(--warn)}
+
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+.tbl{overflow-x:auto}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);font-weight:600}
+td.num{font-family:var(--f-mono);font-size:13.5px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two>div{min-width:0;padding:12px 14px;border-radius:8px;background:var(--bg);display:flex;flex-direction:column;gap:6px}
+@media (max-width:600px){.two{grid-template-columns:1fr}.qp{grid-template-columns:1fr}.qp .arr{transform:none}}
+svg text{font-family:var(--f-mono);font-size:11px;fill:var(--muted)}
+pre.mermaid{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;margin:0}
+.foot{font-size:13px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Đồ án CE212 · Bài giảng cơ sở lý thuyết</span>
+  <h1>Tay máy EEZYbotARM Mk2 phân loại nắp chai</h1>
+  <p class="lede">Bài giảng này dạy lại toàn bộ cơ sở lý thuyết của đồ án cho người chưa học về tay máy. Nội dung bám sát tài liệu “Cơ sở lý thuyết tay máy EEZYbotARM Mk2” và mọi con số đều truy được về code mô phỏng <code>eezybot_mk2_sim</code> hoặc firmware <code>eezybot_mk2_robot</code>. Mỗi bài đi theo cùng một trình tự: đặt vấn đề rồi định nghĩa khái niệm rồi xây dựng công thức rồi kiểm tra bằng ví dụ số. Do đó bạn nên đọc theo đúng thứ tự vì bài sau luôn dùng khái niệm của bài trước.</p>
+  <p class="lede"><b>Cập nhật 2026-12-01.</b> Công thức không đổi nhưng số liệu đã theo phần cứng thật: hiệu chuẩn xung servo ngày 2026-11-30, cận dưới θ₂ và φ đo trên tay thật nên kệ trạm nâng lên 65 mm và vùng vứt bỏ dời ra r = 310 mm, mô hình màu hiệu chỉnh lại trên mặt kệ bìa carton với sàn mới cho d_max, và firmware chỉ gắp khi 3 phép đo liên tiếp ổn định (Phụ lục A).</p>
+  <nav class="toc" id="toc" aria-label="Mục lục">
+    <a href="#b1"><span class="n">01</span><span>Bài toán và khái niệm nền tảng</span><span class="chk" data-for="b1"></span></a>
+    <a href="#b2"><span class="n">02</span><span>Hình học Mk2 và cơ cấu hình bình hành</span><span class="chk" data-for="b2"></span></a>
+    <a href="#b3"><span class="n">03</span><span>Động học thuận</span><span class="chk" data-for="b3"></span></a>
+    <a href="#b4"><span class="n">04</span><span>Động học ngược</span><span class="chk" data-for="b4"></span></a>
+    <a href="#b5"><span class="n">05</span><span>Giới hạn làm việc và điểm kỳ dị</span><span class="chk" data-for="b5"></span></a>
+    <a href="#b6"><span class="n">06</span><span>Quỹ đạo double-S</span><span class="chk" data-for="b6"></span></a>
+    <a href="#b7"><span class="n">07</span><span>Nhận diện màu</span><span class="chk" data-for="b7"></span></a>
+    <a href="#b8"><span class="n">08</span><span>Gắp, mang và thả nắp</span><span class="chk" data-for="b8"></span></a>
+    <a href="#b9"><span class="n">09</span><span>Chu trình phân loại</span><span class="chk" data-for="b9"></span></a>
+    <a href="#b10"><span class="n">10</span><span>Mô phỏng chứng minh được gì</span><span class="chk" data-for="b10"></span></a>
+  </nav>
+  <div class="prog"><span id="progtxt">0/10 bài</span><div class="bar"><i id="progbar"></i></div><a href="#on">Ôn tập</a><a href="#dinhchinh">Đính chính</a></div>
+</header>
+
+<!-- ============================ BÀI 1 ============================ -->
+<section class="blk" id="b1">
+  <div class="blkhead"><span class="eyebrow">Bài 01</span><h2>Bài toán của đồ án và các khái niệm nền tảng</h2>
+  <p class="goal"><b>Mục tiêu.</b> Sau bài này bạn phân biệt được khâu và khớp và bậc tự do và hiểu vì sao toàn bộ đồ án xoay quanh hai bài toán thuận và ngược.</p></div>
+
+  <div class="sub">
+    <h3>1.1 Robot phải làm gì</h3>
+    <p>Một người đặt nắp chai lên trạm cảm biến. Robot đo màu của nắp rồi gắp nắp lên và thả nắp vào đúng ngăn của hộp đích. Nếu màu không xác định được thì robot thả nắp vào vùng vứt bỏ. Mỗi hành động “đưa kẹp tới một điểm” thật ra chứa hai câu hỏi khác nhau. Câu hỏi thứ nhất là <b>mỗi động cơ phải quay tới góc bao nhiêu</b> để kẹp nằm đúng điểm đó. Câu hỏi thứ hai là <b>động cơ phải quay theo thời gian như thế nào</b> để kẹp tới nơi nhanh mà không rung và không làm rơi nắp. Câu hỏi thứ nhất thuộc về <b>động học</b> và câu hỏi thứ hai thuộc về <b>quỹ đạo</b>. Cuối cùng một <b>chu trình điều khiển</b> ghép hai lời giải này với cảm biến màu thành một quy trình chạy lặp.</p>
+    <div class="chain">
+      <div><b>Động học</b><span>Quan hệ giữa góc khớp và vị trí kẹp (Bài 2 tới Bài 5)</span></div>
+      <div><b>Quỹ đạo</b><span>Đi từ điểm này sang điểm kia theo thời gian (Bài 6)</span></div>
+      <div><b>Cảm biến</b><span>Biết nắp màu gì (Bài 7)</span></div>
+      <div><b>Chu trình</b><span>Ghép tất cả thành quy trình lặp (Bài 8 và Bài 9)</span></div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>1.2 Khâu và khớp</h3>
+    <div class="def"><span class="t">Định nghĩa</span><p><b>Khâu</b> (link) là một chi tiết cứng của tay máy và <b>khớp</b> (joint) là chỗ nối hai khâu sao cho chúng chuyển động tương đối được với nhau. <b>Khớp quay</b> (revolute joint, ký hiệu R) chỉ cho phép hai khâu xoay quanh một trục chung.</p></div>
+    <p>Tay máy được tạo thành từ một chuỗi khâu nối tiếp nhau qua các khớp và chuỗi này gọi là <b>chuỗi động học</b>. Mk2 có ba khớp quay nối tiếp là đế và vai và khuỷu. Do đó người ta gọi Mk2 là tay máy kiểu <b>RRR</b> và cũng gọi là kiểu <b>articulated</b> (tay máy khớp nối) vì nó có dáng giống cánh tay người.</p>
+  </div>
+
+  <div class="sub">
+    <h3>1.3 Bậc tự do</h3>
+    <div class="def"><span class="t">Định nghĩa</span><p><b>Số bậc tự do</b> (DOF) của tay máy là số biến độc lập nhỏ nhất đủ để mô tả hoàn toàn tư thế của nó.</p></div>
+    <p>Mk2 có ba servo dẫn động cánh tay và một servo đóng mở kẹp. Servo kẹp chỉ làm hai ngón khép lại hoặc mở ra và không làm thay đổi vị trí của điểm giữa hai ngón. Suy ra vị trí của kẹp chỉ phụ thuộc vào ba biến và cánh tay Mk2 có <b>3 bậc tự do</b>. Một vật trong không gian ba chiều cần ba tọa độ để xác định vị trí và cần thêm ba góc để xác định hướng. Nhưng Bài 2 sẽ chỉ ra rằng hướng của kẹp Mk2 được cơ cấu giữ cố định. Kết luận: ba bậc tự do là vừa đủ cho ba tọa độ vị trí.</p>
+  </div>
+
+  <div class="sub">
+    <h3>1.4 Không gian khớp và không gian làm việc</h3>
+    <p>Có hai cách mô tả cùng một tư thế của robot. Cách thứ nhất ghi ba góc khớp thành vector <b>q = (θ₁, θ₂, φ)</b> và tập hợp mọi giá trị của q gọi là <b>không gian khớp</b>. Cách thứ hai ghi tọa độ của kẹp thành vector <b>p = (x, y, z)</b> và tập hợp các điểm kẹp với tới được gọi là <b>không gian làm việc</b> (còn gọi là không gian Descartes). Servo hiểu góc và do đó robot được điều khiển trong không gian khớp. Nhưng nhiệm vụ lại được mô tả bằng tọa độ như “tâm nắp nằm ở x = 279 mm”. Vì vậy ta cần hai phép chuyển đổi qua lại.</p>
+    <div class="qp" role="img" aria-label="Sơ đồ quan hệ giữa không gian khớp và không gian làm việc">
+      <div class="box">Không gian khớp<b>q = (θ₁, θ₂, φ)</b></div>
+      <div class="arr">Động học thuận FK →<br>← Động học ngược IK</div>
+      <div class="box">Không gian làm việc<b>p = (x, y, z)</b></div>
+    </div>
+    <p><b>Động học thuận</b> (Forward Kinematics, FK) tính p từ q còn <b>động học ngược</b> (Inverse Kinematics, IK) tính q từ p. Robot dùng IK để biết phải đặt góc bao nhiêu và người thiết kế dùng FK để kiểm tra lại mọi kết quả.</p>
+  </div>
+
+  <div class="sub">
+    <h3>1.5 Điểm công tác và hệ tọa độ</h3>
+    <div class="def"><span class="t">Định nghĩa</span><p><b>Điểm công tác</b> (Tool Center Point, TCP) là một điểm được chọn trên dụng cụ để đại diện cho vị trí của dụng cụ. Trong bài phân loại thì điểm công tác là <b>tâm nắp khi nắp nằm giữa hai ngón kẹp</b> và code gọi đầu công tác này là <code>"cap"</code>.</p></div>
+    <p>Mọi tọa độ trong bài giảng được đo trong <b>hệ tọa độ thế giới</b>. Gốc của hệ đặt tại giao điểm giữa trục quay của đế và mặt bàn. Trục x hướng ra phía trước robot và trục y hướng sang trái robot còn trục z hướng thẳng lên. Độ dài tính bằng mm và góc trong công thức tính bằng rad nhưng khi trình bày số liệu thì góc được đổi sang độ cho dễ đọc.</p>
+  </div>
+
+  <div class="remember"><span class="t">Điều cần nhớ</span><ol>
+    <li>Mk2 là tay máy RRR có 3 bậc tự do và vị trí kẹp chỉ phụ thuộc ba góc (θ₁, θ₂, φ).</li>
+    <li>FK đi từ góc sang tọa độ còn IK đi từ tọa độ sang góc.</li>
+    <li>Điểm công tác của bài phân loại là tâm nắp khi kẹp.</li>
+  </ol></div>
+  <details><summary>Câu hỏi: vì sao servo kẹp không được tính vào số bậc tự do của vị trí?</summary>
+    <div class="ans"><p>Vì servo kẹp chỉ thay đổi khoảng cách giữa hai ngón và không làm dịch chuyển điểm giữa hai ngón. Do đó nó không phải là một biến quyết định vị trí của điểm công tác.</p></div></details>
+  <p class="src"><b>Nguồn.</b> Docstring đầu file <code>mk2_kinematics.py</code> (định nghĩa θ₁ và θ₂ và φ) và chú thích hệ thế giới trong <code>params.py</code> và tài liệu gốc mục 0 và mục 1.2. Khái niệm bậc tự do và không gian cấu hình: Lynch và Park, <i>Modern Robotics</i>, chương 2.</p>
+  <label class="done"><input type="checkbox" id="d-b1" data-sec="b1"> Đã hiểu bài này</label>
+</section>
+
+<!-- ============================ BÀI 2 ============================ -->
+<section class="blk" id="b2">
+  <div class="blkhead"><span class="eyebrow">Bài 02</span><h2>Hình học của Mk2 và cơ cấu hình bình hành</h2>
+  <p class="goal"><b>Mục tiêu.</b> Hiểu vì sao servo khuỷu của Mk2 đặt <b>góc tuyệt đối</b> và vì sao kẹp luôn nằm ngang. Hai tính chất này là chìa khóa để mọi công thức ở các bài sau trở nên đơn giản.</p></div>
+
+  <div class="sub">
+    <h3>2.1 Các điểm và kích thước chính</h3>
+    <p>Ta xét cánh tay trong <b>mặt phẳng cánh tay</b>. Đây là mặt phẳng thẳng đứng chứa trục đế và quay theo góc đế θ₁. Trong mặt phẳng này có ba điểm khớp quan trọng nối với nhau thành hai đoạn thẳng.</p>
+    <div class="tbl"><table>
+      <tr><th>Ký hiệu</th><th>Ý nghĩa</th><th>Giá trị</th><th>Tên trong <code>params.py</code></th></tr>
+      <tr><td class="num">O</td><td>Tâm trục vai và nằm ngay trên trục đế</td><td class="num">—</td><td class="num">—</td></tr>
+      <tr><td class="num">E</td><td>Tâm trục khuỷu</td><td class="num">—</td><td class="num">—</td></tr>
+      <tr><td class="num">W</td><td>Tâm trục cổ tay ở đầu tay ngang</td><td class="num">—</td><td class="num">—</td></tr>
+      <tr><td class="num">L₂ = OE</td><td>Chiều dài cánh tay chính</td><td class="num">135 mm</td><td class="num">L_UPPER</td></tr>
+      <tr><td class="num">L₃ = EW</td><td>Chiều dài tay ngang</td><td class="num">147 mm</td><td class="num">L_FORE</td></tr>
+      <tr><td class="num">H</td><td>Độ cao trục vai so với mặt bàn (suy từ STL và cần đo lại)</td><td class="num">94,25 mm</td><td class="num">H_SHOULDER</td></tr>
+    </table></div>
+  </div>
+
+  <div class="sub">
+    <h3>2.2 Góc tuyệt đối và góc tương đối</h3>
+    <div class="def"><span class="t">Định nghĩa</span><p><b>Góc tuyệt đối</b> của một khâu là góc giữa khâu đó và phương ngang. <b>Góc tương đối</b> giữa hai khâu là góc giữa khâu sau và khâu trước.</p></div>
+    <p>Trong bài giảng này θ₂ là góc tuyệt đối của cánh tay chính OE và φ là góc tuyệt đối của tay ngang EW. Hai góc này liên hệ với góc tương đối tại khuỷu qua hệ thức γ = φ − θ₂. Ở tay máy RRR “sách giáo khoa” thì động cơ khớp thứ ba nằm ngay tại khuỷu và nó quay tay ngang so với cánh tay chính. Do đó động cơ này đặt <b>góc tương đối</b>. Mk2 thì khác vì servo khuỷu không nằm ở khuỷu mà nằm ở đế ngay cạnh servo vai. Câu hỏi đặt ra là chuyển động của servo này được truyền lên tay ngang bằng cách nào và nó đặt loại góc nào.</p>
+  </div>
+
+  <div class="sub">
+    <h3>2.3 Hình bình hành O–V–T–E làm servo khuỷu đặt góc tuyệt đối</h3>
+    <p>Servo khuỷu quay một <b>tay quay</b> OV quanh trục vai O. Đầu V của tay quay nối với <b>đuôi tay ngang</b> T qua một <b>thanh truyền</b> VT. Bốn điểm O và V và T và E tạo thành một tứ giác có các cạnh như sau:</p>
+    <ul class="plain">
+      <li>Tay quay OV dài 57 mm và đuôi tay ngang ET cũng dài 57 mm.</li>
+      <li>Thanh truyền VT dài 135 mm và bằng đúng cánh tay chính OE.</li>
+    </ul>
+    <p>Tứ giác có hai cặp cạnh đối bằng nhau thì luôn là hình bình hành. Do đó cạnh ET luôn <b>song song</b> với tay quay OV ở mọi tư thế. Tay ngang và đuôi ET là cùng một chi tiết nằm trên cùng một đường thẳng. Suy ra tay ngang luôn có cùng hướng với tay quay. Kết luận: <b>góc của servo khuỷu chính là góc tuyệt đối φ của tay ngang</b> và góc này không phụ thuộc vào θ₂.</p>
+    <p>Hệ quả thực tế rất quan trọng. Khi servo vai nâng cánh tay chính lên thì tay ngang được tịnh tiến theo nhưng không bị nghiêng đi. Vì vậy hai servo vai và khuỷu gần như điều khiển hai việc tách biệt và công thức động học sẽ gọn hơn so với tay máy RRR chuẩn.</p>
+    <p>Bạn sẽ quan sát trực tiếp tính chất này trong hình tương tác ở Bài 3: khi kéo φ thì cạnh ET luôn song song với OV và khi kéo θ₂ thì hướng của tay ngang không đổi.</p>
+  </div>
+
+  <div class="sub">
+    <h3>2.4 Hai hình bình hành giữ kẹp luôn nằm ngang</h3>
+    <p>Mk2 còn hai hình bình hành khác và nhiệm vụ của chúng là giữ hướng của cụm kẹp:</p>
+    <ul class="plain">
+      <li>Hình bình hành <b>O–F–A–E</b> có F là một điểm cố định trên đế. Do đó tam giác khuỷu (chi tiết 007) luôn giữ nguyên hướng khi cánh tay di chuyển.</li>
+      <li>Hình bình hành <b>E–C–Q–W</b> chép hướng cố định của tam giác khuỷu sang cụm kẹp tại cổ tay W.</li>
+    </ul>
+    <p>Suy ra cụm kẹp <b>luôn nằm ngang và hướng ra xa trục đế</b> ở mọi tư thế. Đây chính là lý do Bài 1 kết luận rằng robot không cần điều khiển hướng. Gripper trên robot thật là một thiết kế riêng thay cho kẹp gốc. Nhưng khoảng cách giữa hai lỗ gắn W và Q đo bằng thước kẹp trùng với hình học của cánh tay. Do đó gripper thật vẫn nằm ngang và không nghiêng.</p>
+    <p>Theo tác giả thiết kế thì cơ cấu này mô phỏng robot công nghiệp ABB IRB460 thu nhỏ theo tỉ lệ 1:7.</p>
+  </div>
+
+  <div class="trap"><strong>Hay nhầm</strong><ul class="plain">
+    <li>φ là góc của tay ngang so với phương ngang và không phải góc giữa hai khâu. Góc giữa hai khâu là γ = φ − θ₂.</li>
+    <li>Ba hình bình hành có ba nhiệm vụ khác nhau. Chỉ O–V–T–E liên quan tới góc tuyệt đối còn O–F–A–E và E–C–Q–W liên quan tới hướng của kẹp.</li>
+  </ul></div>
+  <div class="remember"><span class="t">Điều cần nhớ</span><ol>
+    <li>Hình bình hành O–V–T–E làm servo khuỷu đặt góc tuyệt đối φ.</li>
+    <li>Hai hình bình hành O–F–A–E và E–C–Q–W giữ kẹp luôn nằm ngang.</li>
+    <li>Do kẹp luôn nằm ngang nên chỉ cần điều khiển vị trí (x, y, z).</li>
+  </ol></div>
+  <details><summary>Câu hỏi: nếu thanh truyền VT dài 140 mm thay vì 135 mm thì tính chất góc tuyệt đối còn đúng không?</summary>
+    <div class="ans"><p>Không còn đúng chính xác. Khi VT khác OE thì tứ giác O–V–T–E không còn là hình bình hành và ET không còn song song với OV. Khi đó góc của tay ngang phụ thuộc cả vào θ₂ và công thức động học phải viết lại.</p></div></details>
+  <p class="src"><b>Nguồn.</b> <code>params.py</code> mục 1 (L_UPPER và L_FORE và L_TAIL và L_CRANK và L_LINK135 đo từ STL và H_SHOULDER) và hàm <code>linkage_points()</code> trong <code>mk2_kinematics.py</code> và <code>README.md</code> mục 5 (dòng kiểm tra Q − W của gripper) và tài liệu gốc mục 1.3. Thiết kế gốc: daGHIZmo, <i>EEZYbotARM Mk2</i>, Thingiverse thing:1454048.</p>
+  <label class="done"><input type="checkbox" id="d-b2" data-sec="b2"> Đã hiểu bài này</label>
+</section>
+
+<!-- ============================ BÀI 3 ============================ -->
+<section class="blk" id="b3">
+  <div class="blkhead"><span class="eyebrow">Bài 03</span><h2>Động học thuận (FK)</h2>
+  <p class="goal"><b>Mục tiêu.</b> Biết ba góc (θ₁, θ₂, φ) thì tính được tọa độ (x, y, z) của tâm nắp và hiểu từng số hạng trong công thức đến từ đâu.</p></div>
+
+  <div class="sub">
+    <h3>3.1 Bài toán và ý tưởng giải</h3>
+    <p>Động học thuận luôn có <b>đúng một đáp án</b> vì một bộ góc chỉ cho một tư thế duy nhất. Ý tưởng giải là đi dọc theo chuỗi khâu từ vai ra tới đầu kẹp và cộng dồn các đoạn thẳng. Góc đế θ₁ chỉ làm cả mặt phẳng cánh tay xoay quanh trục đứng. Do đó ta tính trước trong mặt phẳng cánh tay với hai tọa độ là <b>r</b> (khoảng cách ngang tính từ trục đế) và <b>z</b> (độ cao) rồi mới xoay kết quả quanh trục đế.</p>
+  </div>
+
+  <div class="sub">
+    <h3>3.2 Ba bước tính</h3>
+    <p>Hình 3.1 vẽ cánh tay trong không gian ba chiều theo đúng hệ tọa độ thế giới ở Bài 1. Mỗi nút “Bước” làm hiện các đại lượng của bước đó trên hình và khung bên dưới hình thay số trực tiếp vào công thức. Do đó bạn nên đọc từng bước dưới đây và đồng thời bấm nút tương ứng trên hình. Bạn có thể kéo chuột trên hình để xoay hoặc chọn một góc nhìn có sẵn.</p>
+
+  <div class="lab" id="armlab">
+    <span class="ttl">Hình 3.1 · Thí nghiệm 1 · Cánh tay Mk2 trong không gian ba chiều</span>
+    <div class="tabs" role="tablist" aria-label="Chế độ điều khiển">
+      <button id="mFK" class="on" role="tab" aria-selected="true">FK: kéo góc khớp</button>
+      <button id="mIK" role="tab" aria-selected="false">IK: kéo điểm đích (Bài 4)</button>
+    </div>
+    <div class="ctrl" id="ctlFK">
+      <label for="sT1">θ₁</label><input type="range" id="sT1" min="-50" max="50" step="0.5" value="0"><output id="oT1"></output>
+      <label for="sT2">θ₂</label><input type="range" id="sT2" min="30" max="135" step="0.5" value="90"><output id="oT2"></output>
+      <label for="sPh">φ</label><input type="range" id="sPh" min="-75" max="30" step="0.5" value="0"><output id="oPh"></output>
+    </div>
+    <div class="ctrl" id="ctlIK" hidden>
+      <label for="sX">x</label><input type="range" id="sX" min="100" max="400" step="0.1" value="279"><output id="oX"></output>
+      <label for="sY">y</label><input type="range" id="sY" min="-220" max="220" step="0.1" value="0"><output id="oY"></output>
+      <label for="sZ">z</label><input type="range" id="sZ" min="20" max="320" step="0.5" value="81"><output id="oZ"></output>
+    </div>
+    <div class="tabs">
+      <button data-pre="home">Home</button>
+      <button data-pre="grasp">Điểm kẹp nắp (279 ; 0 ; 81)</button>
+      <button data-pre="above">Trên trạm (279 ; 0 ; 121)</button>
+      <button data-pre="red">Thả ngăn đỏ (280,6 ; −162 ; 116)</button>
+      <button data-pre="rej">Thả vùng vứt bỏ (268,5 ; 155 ; 66)</button>
+    </div>
+    <div class="viewbar" role="tablist" aria-label="Chú thích theo bước">
+      <span class="lbl">Chú thích</span>
+      <button data-step="1" class="on"><span class="dot d1"></span>Bước 1: tâm cổ tay W</button>
+      <button data-step="2"><span class="dot d2"></span>Bước 2: độ lệch kẹp</button>
+      <button data-step="3"><span class="dot d3"></span>Bước 3: quay quanh trục z</button>
+      <button data-step="all">Tất cả</button>
+    </div>
+    <div class="viewbar" aria-label="Góc nhìn">
+      <span class="lbl">Góc nhìn</span>
+      <button data-view="persp" class="on">Phối cảnh 3D</button>
+      <button data-view="side">Vuông góc mặt phẳng cánh tay</button>
+      <button data-view="top">Từ trên xuống</button>
+      <button id="zOut" aria-label="Thu nhỏ">−</button><button id="zIn" aria-label="Phóng to">+</button>
+      <label><input type="checkbox" id="cEx" checked> Phóng đại D_Y và D_Z ×30</label>
+      <label><input type="checkbox" id="cLay" checked> Hiện bố trí trạm</label>
+    </div>
+    <svg id="arm" class="svg3" tabindex="0" role="img" aria-label="Hình ba chiều của cánh tay Mk2 với chú thích các góc và các đoạn của động học thuận"></svg>
+    <div class="formula" id="stepBox" aria-live="polite"></div>
+    <div><span id="lim" class="chip ok">Trong giới hạn</span></div>
+    <div class="readout" id="armRead"></div>
+    <p class="cap">Kéo chuột trên hình (hoặc vuốt ngang trên điện thoại) để xoay. Khi hình đang được chọn thì phím mũi tên cũng xoay được. Mặt phẳng tô xanh nhạt là mặt phẳng cánh tay và vùng nét đứt quanh vai là hình bình hành O–V–T–E ở Bài 2. Màu xanh dương là đại lượng của Bước 1 và màu cam là của Bước 2 và màu tím là của Bước 3. P′ là điểm (r ; z) nằm trong mặt phẳng cánh tay trước khi cộng D_Y và P là tâm nắp. Khi bật phóng đại thì D_Y và D_Z được vẽ to gấp 30 lần (0,48 mm thành 14,4 mm và 0,5 mm thành 15 mm) để mắt nhìn thấy. Nhưng mọi con số trên hình và trong khung tính toán vẫn là giá trị thật. Kệ cảm biến và hộp ba ngăn và vùng vứt bỏ được vẽ gần đúng theo kích thước và vị trí trong <code>params.py</code> mục 8. Chip giới hạn dùng giới hạn hiệu dụng ở Bài 5.</p>
+  </div>
+
+    <p><b>Bước 1: tìm tâm cổ tay W.</b> Xuất phát từ vai O ở độ cao H. Đi dọc cánh tay chính một đoạn L₂ theo góc θ₂ rồi đi tiếp dọc tay ngang một đoạn L₃ theo góc φ. Vì cả hai góc đều là góc tuyệt đối nên mỗi đoạn chỉ cần một phép cos cho phần ngang và một phép sin cho phần đứng.</p>
+    <div class="formula">r_W = L₂·cos θ₂ + L₃·cos φ
+z_W = H + L₂·sin θ₂ + L₃·sin φ</div>
+    <p>Hãy bấm “Bước 1” và chọn góc nhìn “Vuông góc mặt phẳng cánh tay”. Đường gấp khúc O → E → W được chiếu xuống mặt bàn và được chiếu lên đường thẳng đứng đi qua W. Hình chiếu ngang của OE dài L₂·cos θ₂ và hình chiếu ngang của EW dài L₃·cos φ. Cộng hai đoạn này thì được r_W và đó là <b>khoảng cách ngang từ trục đế tới W</b>. Tương tự thì độ cao z_W của W bằng H cộng hai hình chiếu đứng L₂·sin θ₂ và L₃·sin φ. Khi φ âm thì sin φ âm và đoạn L₃·sin φ trên hình đi xuống. Do đó công thức vẫn đúng mà không cần xét riêng trường hợp tay ngang chúc xuống.</p>
+    <p><b>Bước 2: cộng độ lệch của điểm công tác.</b> Tâm nắp nằm cách W một đoạn D_X theo phương ngang và D_Z theo phương đứng. Kẹp luôn nằm ngang (Bài 2) nên độ lệch này <b>không quay theo tay ngang</b> và chỉ cần cộng thẳng vào.</p>
+    <div class="formula">r = r_W + D_X          z = z_W + D_Z</div>
+    <p>Hãy bấm “Bước 2” rồi kéo θ₂ và φ. Đoạn D_X luôn nằm ngang và đoạn D_Z luôn thẳng đứng dù cánh tay ở tư thế nào. Đây là hệ quả trực tiếp của tính chất kẹp luôn nằm ngang. Kết quả của bước này là điểm P′ có tọa độ (r ; z) trong mặt phẳng cánh tay.</p>
+    <p><b>Bước 3: xoay mặt phẳng cánh tay một góc θ₁.</b> Tâm nắp còn lệch ngang khỏi mặt phẳng cánh tay một đoạn nhỏ D_Y vì mặt đối xứng của gripper không trùng mặt phẳng khớp. Gọi <b>u</b> là vector đơn vị nằm ngang chạy dọc mặt phẳng cánh tay và <b>v</b> là vector đơn vị nằm ngang vuông góc với mặt phẳng đó và hướng sang trái. Mặt phẳng cánh tay hợp với trục x một góc θ₁ nên u = (cos θ₁ ; sin θ₁ ; 0) và v = (−sin θ₁ ; cos θ₁ ; 0). Hình chiếu của tâm nắp xuống mặt bàn đi một đoạn r theo u rồi một đoạn D_Y theo v. Suy ra hình chiếu đó bằng r·u + D_Y·v. Khai triển thành phần x và thành phần y của vector này thì được đúng hai dòng đầu của công thức dưới đây. Phép quay quanh trục z không làm đổi độ cao nên z giữ nguyên từ Bước 2.</p>
+    <div class="formula key">x = r·cos θ₁ − D_Y·sin θ₁
+y = r·sin θ₁ + D_Y·cos θ₁
+z = H + L₂·sin θ₂ + L₃·sin φ + D_Z
+với  r = L₂·cos θ₂ + L₃·cos φ + D_X
+
+L₂ = 135   L₃ = 147   H = 94,25   D_X = 110,00   D_Z = 0,50   D_Y = 0,48   (mm)</div>
+    <p>Hãy bấm “Bước 3” và chọn góc nhìn “Từ trên xuống” rồi kéo θ₁. Cung tím ở gốc tọa độ là góc θ₁ giữa trục x và mặt phẳng cánh tay. Đoạn D_Y vuông góc với đường r tại P′. Giá trị D_Y = 0,48 mm hiện là giả định và cần đo trên gripper thật (<code>GRIP_CENTER_Y</code>).</p>
+  </div>
+
+  <div class="sub">
+    <h3>3.3 Ví dụ số tại tư thế Home</h3>
+    <p>Tư thế <b>Home</b> được quy ước là θ₁ = 0 và θ₂ = 90° (cánh tay chính dựng đứng) và φ = 0 (tay ngang nằm ngang). Thay vào công thức thì cos 90° = 0 và sin 90° = 1 và cos 0 = 1 và sin 0 = 0. Suy ra:</p>
+    <div class="formula">r = 135·0 + 147·1 + 110 = 257 mm
+z = 94,25 + 135·1 + 147·0 + 0,5 = 229,75 mm
+p_Home = (257 ; 0,48 ; 229,75) mm</div>
+    <p>Chạy <code>K.fk(0, pi/2, 0)</code> với đầu công tác <code>"cap"</code> cũng cho đúng <code>[257. 0.48 229.75]</code>. Bạn có thể bấm “Home” trên Hình 3.1 rồi lần lượt bấm ba nút Bước để thấy ba dòng tính toán này hiện trên hình và trong khung tính toán.</p>
+  </div>
+
+  <details class="adv"><summary>Liên hệ với bảng Denavit–Hartenberg</summary>
+    <div class="ans">
+      <p>Đề cương yêu cầu lập bảng tham số Denavit–Hartenberg (DH). Phương pháp DH gắn lên mỗi khâu một hệ tọa độ và mô tả quan hệ giữa hai hệ liên tiếp bằng bốn tham số θ và d và a và α. Quy ước DH dùng <b>góc tương đối</b> cho mỗi khớp. Do đó muốn dùng DH cho Mk2 thì phải đổi biến khớp thứ ba thành q₃ = φ − θ₂.</p>
+      <div class="tbl"><table><tr><th>Khâu i</th><th>θᵢ</th><th>dᵢ</th><th>aᵢ</th><th>αᵢ</th></tr>
+      <tr><td>1</td><td class="num">θ₁</td><td class="num">H</td><td class="num">0</td><td class="num">+90°</td></tr>
+      <tr><td>2</td><td class="num">θ₂</td><td class="num">0</td><td class="num">L₂</td><td class="num">0</td></tr>
+      <tr><td>3</td><td class="num">φ − θ₂</td><td class="num">0</td><td class="num">L₃</td><td class="num">0</td></tr></table></div>
+      <p>Ma trận của mỗi khâu là Aᵢ = R_z(θᵢ)·T_z(dᵢ)·T_x(aᵢ)·R_x(αᵢ) và phần tịnh tiến của tích A₁A₂A₃ chính là vị trí W ở Bước 1. Tài liệu gốc ghi rằng phép so sánh trên 1000 bộ góc ngẫu nhiên cho sai lệch lớn nhất 1,1×10⁻¹³ mm và tức là chỉ còn sai số làm tròn của máy tính.</p>
+      <p>Code không dùng ma trận DH vì công thức hình học ngắn hơn và dễ chuyển sang C trên ESP32 hơn. Ngoài ra độ lệch (D_X, D_Z) không quay theo θ₂ và φ mà chỉ quay theo θ₁. Nếu dùng DH thì phải thêm một khâu ảo có góc −φ để triệt tiêu hướng của tay ngang và do đó phức tạp hơn mà không đem lại thông tin mới.</p>
+    </div></details>
+
+  <div class="sub">
+    <h3>3.4 Lớp ánh xạ từ góc động học sang góc servo</h3>
+    <p>Góc động học (θ₁, θ₂, φ) chưa phải là con số gửi cho servo. Mỗi servo có một góc ứng với tư thế Home và có một chiều quay tùy cách lắp càng servo. Đế còn có thêm bộ truyền bánh răng. Hàm <code>to_servo()</code> chuyển đổi theo quan hệ tuyến tính:</p>
+    <div class="formula">s₀ = o₀ + σ₀·g_b·θ₁          g_b = 50 răng / 25 răng = 2
+s₁ = o₁ + σ₁·(θ₂ − 90°)
+s₂ = o₂ + σ₂·φ</div>
+    <p>Trong đó oᵢ là góc servo tại Home và σᵢ = ±1 là chiều quay. Servo quay bánh răng 25 răng còn đế gắn bánh răng 50 răng. Suy ra đế quay 1° thì servo đế phải quay 2° và tầm θ₁ ∈ [−45°; 45°] dùng hết tầm 0…180° của servo. Code đặt oᵢ = 90° và σᵢ = +1 nhưng bộ số này chỉ là <b>góc danh nghĩa</b> dùng trong mô phỏng.</p>
+    <p><b>Lớp độ rộng xung đo thật.</b> Từ ngày 2026-11-30 phần cứng phát xung tính trực tiếp từ góc khớp theo quan hệ tuyến tính đã hiệu chuẩn (hàm <code>to_pulse()</code>). Hệ số đế được fit từ dây cung đo được với sai số dư 0,45° còn vai và khuỷu được fit đồng thời từ vị trí đầu kẹp ở 12 tư thế với sai số dư RMS 2,51 mm. Dấu của k cho biết chiều lắp thật của từng servo.</p>
+    <div class="formula">uᵢ = u_Home,ᵢ + kᵢ·(qᵢ − q_Home,ᵢ)        q = (θ₁, θ₂, φ)   q_Home = (0 ; 90° ; 0)
+u_Home = (1486,7 ; 1368,9 ; 1480,5) µs
+k      = (−24,2054 ; −10,6931 ; +11,3990) µs/độ khớp   (k đế đã gồm tỉ số truyền 2)</div>
+  </div>
+
+  <div class="remember"><span class="t">Điều cần nhớ</span><ol>
+    <li>FK = đi dọc hai khâu tới W rồi cộng độ lệch kẹp rồi xoay quanh trục đế.</li>
+    <li>Độ lệch kẹp không quay theo tay ngang vì kẹp luôn nằm ngang.</li>
+    <li>Bảng DH cho cùng kết quả khi đặt q₃ = φ − θ₂.</li>
+    <li>Phần cứng phát độ rộng xung theo lớp ánh xạ tuyến tính đã hiệu chuẩn uᵢ = u_Home,ᵢ + kᵢ·(qᵢ − q_Home,ᵢ).</li>
+  </ol></div>
+  <details><summary>Câu hỏi: ở Home nếu tăng φ thêm 10° thì đầu kẹp lên hay xuống và z đổi bao nhiêu?</summary>
+    <div class="ans"><p>Đầu kẹp đi lên vì sin φ tăng. Độ tăng là Δz = L₃·(sin 10° − sin 0°) = 147 × 0,174 ≈ 25,5 mm. Đồng thời r giảm L₃·(1 − cos 10°) = 147 × 0,015 ≈ 2,2 mm. Bạn có thể kéo φ về 10° trong Thí nghiệm 1 để tự kiểm.</p></div></details>
+  <p class="src"><b>Nguồn.</b> <code>mk2_kinematics.py</code>: <code>fk()</code> và <code>wrist()</code> và <code>to_servo()</code> và <code>linkage_points()</code>. <code>params.py</code>: <code>TOOL_OFFSETS["cap"]</code> và <code>CAP_GRIP_W = (110,00; 0,480; 0,50)</code> và <code>GRIP_CENTER_Y</code> và <code>SERVO_OFFSET</code> và <code>SERVO_SIGN</code> và <code>BASE_GEAR_RATIO</code> và <code>SERVO_PULSE_HOME_US</code> và <code>SERVO_PULSE_PER_DEG</code> (mục 4). Firmware <code>docs/hieu_chuan_lai.md</code> và <code>tools/servo_cal/measurements_v2.csv</code> (commit <code>4340ebe</code>). Tài liệu gốc mục 1.4 tới 1.7. Sách: Craig, <i>Introduction to Robotics</i>, chương 3 và Lynch và Park, <i>Modern Robotics</i>, chương 4.</p>
+  <label class="done"><input type="checkbox" id="d-b3" data-sec="b3"> Đã hiểu bài này</label>
+</section>
+
+<!-- ============================ BÀI 4 ============================ -->
+<section class="blk" id="b4">
+  <div class="blkhead"><span class="eyebrow">Bài 04</span><h2>Động học ngược (IK)</h2>
+  <p class="goal"><b>Mục tiêu.</b> Biết điểm cần tới (x, y, z) thì tính được ba góc khớp bằng công thức đóng và hiểu vì sao Mk2 chỉ có tối đa một nghiệm hợp lệ.</p></div>
+
+  <div class="sub">
+    <h3>4.1 Vì sao IK khó hơn FK</h3>
+    <p>FK luôn có một đáp án. Nhưng một điểm đích có thể ứng với hai tư thế hoặc vô số tư thế hoặc không tư thế nào khi điểm nằm ngoài tầm với. Có hai cách giải IK. Cách <b>giải tích</b> tìm được công thức đóng và cách <b>số</b> lặp dần tới nghiệm. Mk2 giải được bằng công thức đóng và đây là lợi thế lớn trên ESP32 vì thời gian tính là cố định và rất ngắn.</p>
+    <p>Chiến lược chung là <b>tách bài toán ba chiều thành một phép quay đế và một bài toán phẳng hai khâu</b>. Đây cũng là thứ tự ngược lại của ba bước FK ở Bài 3.</p>
+    <p>Hình 4.1 dưới đây là hình ba chiều dành riêng cho IK. Bạn đặt điểm đích bằng ba thanh x và y và z hoặc bấm một điểm có sẵn và hình sẽ giải IK theo đúng bốn bước của các mục 4.2 tới 4.6. Mỗi nút “Bước” làm hiện các cạnh và các góc của bước đó trên hình và đồng thời chuyển sang góc nhìn phù hợp nhất với bước đó. Khung bên dưới hình thay số trực tiếp vào công thức của bước đang chọn. Do đó bạn nên đọc từng mục dưới đây và bấm nút tương ứng trên hình.</p>
+  <div class="lab" id="iklab">
+    <span class="ttl">Hình 4.1 · Thí nghiệm 2 · Bốn bước của động học ngược trong không gian ba chiều</span>
+    <div class="ctrl">
+      <label for="s4X">x</label><input type="range" id="s4X" min="100" max="400" step="0.1" value="279"><output id="o4X"></output>
+      <label for="s4Y">y</label><input type="range" id="s4Y" min="-220" max="220" step="0.1" value="0"><output id="o4Y"></output>
+      <label for="s4Z">z</label><input type="range" id="s4Z" min="20" max="320" step="0.5" value="81"><output id="o4Z"></output>
+    </div>
+    <div class="tabs">
+      <button data-pre4="home">Home (257 ; 0,48 ; 229,75)</button>
+      <button data-pre4="grasp">Điểm kẹp nắp (279 ; 0 ; 81)</button>
+      <button data-pre4="red">Thả ngăn đỏ (280,6 ; −162 ; 116)</button>
+      <button data-pre4="rej">Thả vùng vứt bỏ (268,5 ; 155 ; 66)</button>
+      <button data-pre4="far">Quá xa (400 ; 0 ; 60)</button>
+    </div>
+    <div class="viewbar" aria-label="Chú thích theo bước">
+      <span class="lbl">Chú thích</span>
+      <button data-step4="1" class="on"><span class="dot d3"></span>Bước 1: góc đế θ₁</button>
+      <button data-step4="2"><span class="dot d2"></span>Bước 2: quy về cổ tay W</button>
+      <button data-step4="3"><span class="dot d4"></span>Bước 3: định lý cosin</button>
+      <button data-step4="4"><span class="dot d1"></span>Bước 4: θ₂ và φ</button>
+      <button data-step4="all">Tất cả</button>
+    </div>
+    <div class="viewbar" aria-label="Góc nhìn">
+      <span class="lbl">Góc nhìn</span>
+      <button data-view4="persp">Phối cảnh 3D</button>
+      <button data-view4="side">Vuông góc mặt phẳng cánh tay</button>
+      <button data-view4="top" class="on">Từ trên xuống</button>
+      <button id="z4Out" aria-label="Thu nhỏ">−</button><button id="z4In" aria-label="Phóng to">+</button>
+      <label><input type="checkbox" id="c4Ex" checked> Phóng đại D_Y và D_Z ×30</label>
+      <label><input type="checkbox" id="c4Lay" checked> Hiện bố trí trạm</label>
+    </div>
+    <svg id="arm4" class="svg3" tabindex="0" role="img" aria-label="Hình ba chiều của cánh tay Mk2 với chú thích các cạnh và các góc trong bốn bước của động học ngược"></svg>
+    <div class="formula" id="stepBox4" aria-live="polite"></div>
+    <div><span id="lim4" class="chip ok">Trong giới hạn</span></div>
+    <div class="readout" id="armRead4"></div>
+    <p class="cap">Kéo chuột trên hình (hoặc vuốt ngang trên điện thoại) để xoay. Khi hình đang được chọn thì phím mũi tên cũng xoay được. Màu tím là đại lượng của Bước 1 và màu cam là của Bước 2 và màu xanh ngọc là của Bước 3 và màu xanh dương là của Bước 4. Mọi chú thích được tính từ điểm đích (x ; y ; z) chứ không đọc từ tư thế đang vẽ. Khi điểm đích nằm ngoài tầm với thì cánh tay được vẽ mờ ở tư thế hợp lệ gần nhất trước đó và dấu X đỏ đánh dấu điểm đích. Đường nét đứt O–E′–W ở Bước 3 là nghiệm khuỷu dưới bị loại (mục 4.5). Khi bật phóng đại thì D_Y và D_Z được vẽ to gấp 30 lần để mắt nhìn thấy và do đó góc nhỏ δ ở Bước 1 cũng được vẽ to hơn thực tế. Nhưng mọi con số trên hình và trong khung tính toán vẫn là giá trị thật.</p>
+  </div>
+  </div>
+
+  <div class="sub">
+    <h3>4.2 Bước 1: tìm góc đế θ₁</h3>
+    <p>Nếu D_Y = 0 thì điểm đích nằm trong mặt phẳng cánh tay và đơn giản θ₁ = atan2(y, x). Nhưng tâm nắp lệch ngang một đoạn D_Y. Trong hệ cánh tay điểm này có tọa độ (r, D_Y) và khoảng cách tới trục đế là ρ = √(x² + y²). Định lý Pythagore cho ρ² = r² + D_Y². Suy ra:</p>
+    <div class="formula">r  = √(x² + y² − D_Y²)
+θ₁ = atan2(y, x) − atan2(D_Y, r)</div>
+    <p>Số hạng thứ hai là một góc nhỏ bù cho độ lệch ngang và ta gọi nó là <b>δ</b> = atan2(D_Y, r). Điều kiện có nghiệm là x² + y² &gt; D_Y² và code báo lỗi “điểm quá gần trục đế” nếu điều kiện này sai.</p>
+    <p>Hãy bấm “Bước 1” trên Hình 4.1 và hình sẽ chuyển sang góc nhìn từ trên xuống. Đoạn ρ nối gốc O₀ với hình chiếu của P trên mặt bàn. Đoạn r nằm trong mặt phẳng cánh tay và đoạn D_Y vuông góc với r. Do đó ba đoạn ρ và r và D_Y tạo thành một tam giác vuông và đây chính là tam giác của định lý Pythagore ở trên. Góc atan2(y, x) là góc của ρ so với trục x và góc δ nằm giữa ρ và mặt phẳng cánh tay. Suy ra θ₁ là góc của ρ trừ đi δ. Hãy bấm “Thả ngăn đỏ” để thấy θ₁ âm khi điểm đích nằm ở phía y âm.</p>
+  </div>
+
+  <div class="sub">
+    <h3>4.3 Bước 2: quy về bài toán phẳng của cổ tay</h3>
+    <p>Lấy r và z trừ đi độ lệch kẹp và độ cao vai để có vị trí của W so với vai O:</p>
+    <div class="formula">r' = r − D_X          z' = z − H − D_Z          d = √(r'² + z'²)</div>
+    <p>Bây giờ bài toán chỉ còn là: <b>tay máy phẳng hai khâu L₂ và L₃ phải với tới điểm (r', z') cách gốc một đoạn d</b>.</p>
+    <p>Hãy bấm “Bước 2” trên Hình 4.1 và hình sẽ chuyển sang góc nhìn vuông góc mặt phẳng cánh tay. Đi ngược từ P về W thì phải trừ D_Z rồi trừ D_X. Sau đó ta đo W so với vai O chứ không so với mặt bàn và do đó phải trừ thêm độ cao vai H. Hai đoạn r' và z' là hai cạnh góc vuông và d là cạnh huyền nối O với W. Khi z' âm (W thấp hơn vai) thì đoạn z' trên hình đi xuống và công thức không cần xét riêng trường hợp này.</p>
+  </div>
+
+  <div class="sub">
+    <h3>4.4 Bước 3: định lý cosin cho góc khuỷu</h3>
+    <p>Ba điểm O và E và W tạo thành một tam giác có ba cạnh L₂ và L₃ và d. Góc trong của tam giác tại E bằng 180° − |γ| với γ = φ − θ₂ là góc tương đối. Áp dụng định lý cosin cho góc trong này rồi dùng cos(180° − |γ|) = −cos γ thì được:</p>
+    <div class="formula">d² = L₂² + L₃² + 2·L₂·L₃·cos γ
+⇒  c = cos γ = (d² − L₂² − L₃²) / (2·L₂·L₃)</div>
+    <ul class="plain">
+      <li>Nếu |c| &gt; 1 thì không có góc nào thỏa. Cụ thể c &gt; 1 nghĩa là d &gt; L₂ + L₃ = 282 mm (điểm quá xa) và c &lt; −1 nghĩa là d &lt; |L₂ − L₃| = 12 mm (điểm quá gần). Code báo lỗi “điểm ngoài tầm với”.</li>
+      <li>Nếu |c| ≤ 1 thì có hai nghiệm γ = +arccos c và γ = −arccos c. Hai nghiệm này ứng với hai cấu hình đối xứng qua đường OW mà người ta gọi là “khuỷu trên” và “khuỷu dưới”.</li>
+    </ul>
+    <p>Hãy bấm “Bước 3” trên Hình 4.1. Tam giác màu xanh ngọc O–E–W có ba cạnh L₂ và L₃ và d. Cung nhỏ tại E là góc trong 180° − |γ| và cung lớn tại E đo γ từ phần kéo dài của OE tới EW. Hai cung này bù nhau và đó là lý do cos(góc trong) = −cos γ. Cung nét đứt bán kính 282 mm quanh vai là biên tầm với L₂ + L₃. Hãy bấm “Quá xa” để thấy W nằm ngoài cung này và do đó không tồn tại tam giác nào có ba cạnh L₂ và L₃ và d.</p>
+  </div>
+
+  <div class="sub">
+    <h3>4.5 Chọn nghiệm: vì sao Mk2 chỉ có tối đa một nghiệm hợp lệ</h3>
+    <p>Giới hạn cơ khí của Mk2 là φ − θ₂ ∈ [−145°; −60°]. Khoảng này chỉ chứa góc âm. Do đó chỉ nghiệm γ = −arccos c có thể hợp lệ và nghiệm này là cấu hình khuỷu trên (E nằm phía trên đường O–W). Kết luận: <b>IK của Mk2 có tối đa một nghiệm hợp lệ</b> và robot không bao giờ phải chọn giữa hai tư thế.</p>
+    <p>Ở Bước 3 trên Hình 4.1 thì nghiệm khuỷu dưới được vẽ bằng nét đứt O–E′–W. Đỉnh E′ đối xứng với E qua đường OW và nghiệm này cho γ dương. Do đó nó nằm ngoài khoảng [−145°; −60°] và bị loại.</p>
+  </div>
+
+  <div class="sub">
+    <h3>4.6 Bước 4: tìm θ₂ và φ</h3>
+    <p>Góc của đường thẳng O → W so với phương ngang là α = atan2(z', r'). Góc giữa cánh tay chính và đường O → W là β = atan2(L₃·sin γ, L₂ + L₃·cos γ). Cánh tay chính lệch khỏi đường OW đúng một góc β. Suy ra:</p>
+    <div class="formula key">θ₂ = atan2(z', r') − atan2(L₃·sin γ , L₂ + L₃·cos γ)
+φ  = θ₂ + γ</div>
+    <p>Code dùng atan2 thay cho arctan vì atan2 xét dấu của cả hai đối số và do đó trả về góc đúng góc phần tư trong toàn bộ khoảng (−π; π]. Còn arctan(z'/r') thì không phân biệt được (r', z') và (−r', −z').</p>
+    <p>Hãy bấm “Bước 4” trên Hình 4.1. Tại vai O có ba cung. Cung α đi từ phương ngang tới OW và cung β đi từ OE tới OW và cung θ₂ đi từ phương ngang tới OE. Khi OW nằm dưới OE thì β mang dấu âm và do đó θ₂ = α − β lớn hơn α. Tại khuỷu E thì cung φ đi từ phương ngang tới EW. Vì γ là góc từ phương của OE tới EW nên φ = θ₂ + γ.</p>
+  </div>
+
+  <div class="sub">
+    <h3>4.7 Ví dụ số: điểm kẹp nắp trên trạm cảm biến</h3>
+    <p>Tâm kệ đặt tại x = 279 mm và độ cao kẹp là <code>CAP_GRASP_Z</code> = mặt kệ 65 mm + 16 mm = 81 mm. Do đó điểm đích là p = (279 ; 0 ; 81) mm.</p>
+    <div class="tbl"><table>
+      <tr><th>Bước</th><th>Phép tính</th><th>Kết quả</th></tr>
+      <tr><td>1</td><td class="num">r = √(279² + 0 − 0,48²)</td><td class="num">279,000 mm</td></tr>
+      <tr><td>1</td><td class="num">θ₁ = 0 − atan2(0,48 ; 279)</td><td class="num">−0,099°</td></tr>
+      <tr><td>2</td><td class="num">r' = 279 − 110 ; z' = 81 − 94,25 − 0,5</td><td class="num">169,00 ; −13,75 mm</td></tr>
+      <tr><td>2</td><td class="num">d = √(r'² + z'²)</td><td class="num">169,56 mm</td></tr>
+      <tr><td>3</td><td class="num">c = (169,56² − 135² − 147²)/(2·135·147)</td><td class="num">−0,2793</td></tr>
+      <tr><td>3</td><td class="num">γ = −arccos(−0,2793)</td><td class="num">−106,22°</td></tr>
+      <tr><td>4</td><td class="num">atan2(z', r') ; β</td><td class="num">−4,65° ; −56,35°</td></tr>
+      <tr><td>4</td><td class="num">θ₂ = −4,65 + 56,35 ; φ = θ₂ + γ</td><td class="num">51,70° ; −54,51°</td></tr>
+      <tr><td>Servo</td><td class="num">to_servo() (danh nghĩa)</td><td class="num">(89,80 ; 51,70 ; 35,49)°</td></tr>
+      <tr><td>Xung</td><td class="num">to_pulse()</td><td class="num">1489 / 1778 / 859 µs</td></tr>
+    </table></div>
+    <p>Kết quả servo khớp với dòng “tram: diem kep” trong <code>results/sort/summary.txt</code>. Bảng dưới đây được tính trực tiếp từ điểm đích đang đặt trên Hình 4.1. Bạn có thể bấm “Điểm kẹp nắp” trên Hình 4.1 để thấy lại đúng các số ở bảng trên. Sau đó hãy kéo các thanh x và y và z để thử điểm khác.</p>
+    <div class="tbl"><table id="ikSteps"><tr><th>Bước</th><th>Phép tính</th><th>Kết quả</th></tr></table></div>
+  </div>
+
+  <div class="sub">
+    <h3>4.8 Kiểm chứng IK bằng phép khứ hồi</h3>
+    <p>Phép kiểm tra chuẩn cho IK là <b>khứ hồi</b>: chọn một bộ góc q rồi tính p = FK(q) rồi tính q' = IK(p) rồi so q' với q. Nếu IK là nghịch đảo đúng của FK thì <b>IK(FK(q)) = q</b>. Tài liệu gốc ghi rằng phép thử trên 3840 bộ góc ngẫu nhiên hợp lệ cho sai lệch lớn nhất 8,9×10⁻¹⁶ rad. Sai lệch được đo bằng rad vì phép so sánh diễn ra trên góc. Kết luận: công thức IK là nghịch đảo đúng của FK trên toàn vùng làm việc.</p>
+    <p>Khi chuyển sang C++ thì phép kiểm tra tương tự dùng <b>bộ vector chuẩn</b>. Python xuất các cặp (p, q) và bản C++ phải cho cùng kết quả trong một sai số cho phép. Repo firmware đã làm đúng cách này cho bộ phân loại màu (<code>tools/colorcal/host_parity.cpp</code>).</p>
+  </div>
+
+  <div class="trap"><strong>Hay nhầm</strong><ul class="plain">
+    <li>Dùng atan2 chứ không dùng arctan vì arctan mất thông tin góc phần tư.</li>
+    <li>Định lý cosin áp dụng cho góc <b>trong</b> của tam giác tại E. Góc trong này bằng 180° − |γ| và đó là lý do công thức có dấu cộng trước 2L₂L₃cos γ.</li>
+  </ul></div>
+  <div class="remember"><span class="t">Điều cần nhớ</span><ol>
+    <li>IK của Mk2 giải bằng công thức đóng theo bốn bước: θ₁ rồi quy về W rồi định lý cosin rồi θ₂ và φ.</li>
+    <li>Giới hạn φ − θ₂ chỉ chứa góc âm nên chỉ có tối đa một nghiệm hợp lệ.</li>
+    <li>IK được kiểm chứng bằng IK(FK(q)) = q.</li>
+  </ol></div>
+  <details><summary>Câu hỏi: nếu c = 1,05 thì điểm đích bị gì?</summary>
+    <div class="ans"><p>c &gt; 1 nghĩa là d² &gt; (L₂ + L₃)² và tức là d &gt; 282 mm. Điểm nằm quá xa nên hai khâu duỗi thẳng cũng không với tới và IK báo lỗi. Hãy bấm “Quá xa” trên Hình 4.1 rồi bấm “Bước 3” để thấy W nằm ngoài cung tầm với 282 mm.</p></div></details>
+  <p class="src"><b>Nguồn.</b> <code>mk2_kinematics.py</code>: <code>ik()</code> (docstring ghi “chọn nghiệm khuỷu trên”). <code>params.py</code>: <code>REL_LIM</code> và <code>CAP_GRASP_Z</code>. <code>results/sort/summary.txt</code> dòng “tram: diem kep”. Tài liệu gốc mục 2.1 tới 2.8. Sách: Craig, chương 4 và Lynch và Park, chương 6.</p>
+  <label class="done"><input type="checkbox" id="d-b4" data-sec="b4"> Đã hiểu bài này</label>
+</section>
+
+<!-- ============================ BÀI 5 ============================ -->
+<section class="blk" id="b5">
+  <div class="blkhead"><span class="eyebrow">Bài 05</span><h2>Giới hạn làm việc và điểm kỳ dị</h2>
+  <p class="goal"><b>Mục tiêu.</b> Hiểu rằng một nghiệm IK đúng về toán chưa chắc thực hiện được và biết robot kiểm tra nghiệm qua những lớp giới hạn nào.</p></div>
+
+  <div class="sub">
+    <h3>5.1 Ba lớp giới hạn</h3>
+    <p>Hàm <code>within_limits()</code> kiểm tra mọi nghiệm IK theo ba lớp và IK báo lỗi nếu vi phạm bất kỳ lớp nào.</p>
+    <div class="tbl"><table>
+      <tr><th>Lớp</th><th>Biến được kiểm tra</th><th>Tầm cho phép</th><th>Lý do</th></tr>
+      <tr><td rowspan="4">1. Góc khớp</td><td class="num">θ₁</td><td class="num">−45° … 45°</td><td rowspan="4">Cận dưới của θ₂ và φ là điểm chặn cơ khí đo trên tay thật (J2 = 2030 µs và J3 = 830 µs, 2026-11-30). Các cận còn lại lấy từ kiểm tra va chạm giữa các chi tiết STL rồi lùi vào ít nhất 2,5°</td></tr>
+      <tr><td class="num">θ₂</td><td class="num">28,2° … 125°</td></tr>
+      <tr><td class="num">φ</td><td class="num">−57,1° … 20°</td></tr>
+      <tr><td class="num">φ − θ₂</td><td class="num">−145° … −60°</td></tr>
+      <tr><td rowspan="3">2. Tầm lệnh actuator trong mô hình</td><td class="num">g_b·θ₁</td><td class="num">−90° … 90°</td><td>Tương đương θ₁ ∈ [−45°; 45°] nên không chặt hơn lớp 1</td></tr>
+      <tr><td class="num">θ₂ − 90°</td><td class="num">−59° … 40°</td><td>Tương đương θ₂ ∈ [31°; 130°] nên cận dưới chặt hơn lớp 1. Cận 31° (J2 = 2000 µs) cách điểm chặn 2030 µs đúng 30 µs</td></tr>
+      <tr><td class="num">φ</td><td class="num">−55,3° … 17,5°</td><td>Chặt hơn lớp 1. Cận trên giữ tay quay không chạm đế. Cận dưới −55,3° (J3 = 850 µs) cách điểm chặn 830 µs đúng 20 µs. Cận cũ −62,5° (cho kệ 43 mm) vượt giới hạn thật nên kệ được nâng lên 65 mm</td></tr>
+      <tr><td>3. Tầm servo</td><td class="num">s₀ và s₁ và s₂</td><td class="num">0° … 180°</td><td>Góc danh nghĩa của mô phỏng. Firmware còn kẹp xung vào 500–2500 µs và đếm số lần bị kẹp (<code>sat</code>)</td></tr>
+    </table></div>
+    <p>Lớp 2 và lớp 1 cùng kiểm tra φ nên <b>giới hạn hiệu dụng của φ là giao của hai khoảng</b> và bằng [−55,3°; 17,5°]. Code tính giao này trong hàm <code>phi_limits()</code>. Tương tự thì giới hạn hiệu dụng của θ₂ là [31°; 125°]. Lưu ý rằng −55,3° … 17,5° là tầm của <b>góc φ</b> và không phải tầm của góc servo hay độ rộng xung. Theo lớp xung ở Bài 3 thì tầm này ứng với J3 từ 850 µs tới 1680 µs.</p>
+  </div>
+
+  <div class="sub">
+    <h3>5.2 Dự trữ tới giới hạn</h3>
+    <div class="def"><span class="t">Định nghĩa</span><p><b>Dự trữ</b> của một tư thế là khoảng cách nhỏ nhất (tính bằng độ) từ các góc của tư thế đó tới biên của mọi giới hạn ở trên.</p></div>
+    <p>Dự trữ càng nhỏ thì tư thế càng dễ bị vi phạm khi thông số thật lệch khỏi mô hình. Điểm kẹp nắp có φ = −54,51° và chỉ cách cận hiệu dụng −55,3° khoảng 0,79° (J3 = 859 µs so với 850 µs) trong khi θ₂ = 51,70° còn cách cận 31° khá xa. Do đó điểm kẹp nắp là <b>tư thế sát giới hạn nhất của cả chu trình</b> và firmware <code>docs/chay_lan_dau.md</code> thử tư thế này sau cùng bằng cách đi xuống từng bước nhỏ.</p>
+  </div>
+
+  <details class="adv"><summary>Jacobian và điểm kỳ dị</summary>
+    <div class="ans">
+      <p><b>Jacobian</b> J là ma trận đạo hàm riêng của vị trí theo góc khớp J = ∂p/∂q. Nó cho biết vận tốc đầu kẹp khi các khớp quay với vận tốc q̇ theo quan hệ ṗ = J(q)·q̇. Lấy đạo hàm công thức FK theo từng biến cho ra hàm <code>jacobian()</code> và định thức của J rút gọn được thành:</p>
+      <div class="formula">det J = −r·L₂·L₃·sin(φ − θ₂)</div>
+      <p>Có thể tự kiểm tra kết quả này bằng cách tách ánh xạ thành hai bước. Bước (θ₂, φ) → (r, z) có định thức L₂L₃·sin(φ − θ₂) còn bước quay (θ₁, r) → (x, y) có định thức −r. Định thức của ánh xạ ghép bằng tích hai định thức.</p>
+      <p>Khi det J = 0 thì robot ở <b>điểm kỳ dị</b>. Tại đó tồn tại hướng mà đầu kẹp không thể di chuyển dù khớp quay nhanh đến mấy và IK trở nên rất nhạy với sai số. Điều này xảy ra khi r = 0 (điểm nằm trên trục đế nên θ₁ không xác định) hoặc khi sin(φ − θ₂) = 0 (cánh tay duỗi thẳng hoặc gập sát). Giới hạn φ − θ₂ ∈ [−145°; −60°] được chọn để tránh va chạm. Nhưng giới hạn này đồng thời giữ |sin(φ − θ₂)| ≥ sin 35° ≈ 0,57. Kết luận: trong tầm làm việc cho phép thì robot luôn cách xa điểm kỳ dị.</p>
+    </div></details>
+
+  <div class="remember"><span class="t">Điều cần nhớ</span><ol>
+    <li>Nghiệm IK phải qua ba lớp giới hạn: góc khớp và tầm lệnh actuator và tầm servo.</li>
+    <li>Giới hạn hiệu dụng của φ là [−55,3°; 17,5°] và của θ₂ là [31°; 125°], cả hai suy từ điểm chặn đo trên tay thật.</li>
+    <li>Điểm kẹp nắp chỉ còn dự trữ 0,79° nên phải thử thận trọng trên robot thật.</li>
+  </ol></div>
+  <p class="src"><b>Nguồn.</b> <code>params.py</code> mục 3 và mục 4 (<code>THETA1_LIM</code> và <code>THETA2_LIM</code> và <code>PHI_LIM</code> và <code>REL_LIM</code> và <code>CTRL_BASE_DEG = (−90; 90)</code> và <code>CTRL_SHOULDER_DEG = (−59; 40)</code> và <code>CTRL_ELBOW_DEG = (−55,3; 17,5)</code>). <code>mk2_kinematics.py</code>: <code>within_limits()</code> và <code>phi_limits()</code> và <code>jacobian()</code>. <code>results/sort/summary.txt</code> (dự trữ 0,79°). Sách: Craig, chương 5 và Lynch và Park, chương 5.</p>
+  <label class="done"><input type="checkbox" id="d-b5" data-sec="b5"> Đã hiểu bài này</label>
+</section>
+
+<!-- ============================ BÀI 6 ============================ -->
+<section class="blk" id="b6">
+  <div class="blkhead"><span class="eyebrow">Bài 06</span><h2>Quỹ đạo double-S</h2>
+  <p class="goal"><b>Mục tiêu.</b> Hiểu vì sao phải sinh quỹ đạo thay vì gửi thẳng góc đích và tính được thời gian chuyển động của biên dạng double-S.</p></div>
+
+  <div class="sub">
+    <h3>6.1 Đặt vấn đề: ESP32 chỉ quyết định chuỗi góc đặt</h3>
+    <p>IK chỉ cho biết <b>điểm đến</b> và chưa nói gì về cách đi tới đó. Servo RC như MG996R là một hệ <b>vòng kín</b> thu nhỏ. Bên trong servo có cảm biến góc và bộ điều khiển tự kéo trục về góc đặt (xem khái niệm vòng kín ở Chương 1 của môn học). Vi điều khiển chỉ gửi một <b>góc đặt</b> mới mỗi 20 ms và đồ án không đọc ngược góc thực của servo. Do đó phần mà ESP32 can thiệp được chính là chuỗi góc đặt theo thời gian. Nếu gửi ngay góc đích thì servo quay hết tốc độ rồi dừng đột ngột và nắp có thể văng khỏi kẹp và khung in 3D bị rung. Vì vậy cần một <b>bộ sinh quỹ đạo</b> biến một bước nhảy thành một chuỗi góc đặt thay đổi êm.</p>
+  </div>
+
+  <div class="sub">
+    <h3>6.2 Bốn đại lượng của chuyển động</h3>
+    <div class="def"><span class="t">Định nghĩa</span><p><b>Vận tốc</b> là đạo hàm của vị trí theo thời gian và <b>gia tốc</b> là đạo hàm của vận tốc. <b>Jerk</b> (độ giật) là đạo hàm của gia tốc và có đơn vị mm/s³.</p></div>
+    <p>Theo định luật II Newton thì lực quán tính tác dụng lên khung và lên nắp tỉ lệ với gia tốc (F = m·a). Jerk lớn nghĩa là gia tốc và do đó lực thay đổi đột ngột. Chính sự thay đổi đột ngột của lực kích thích rung động của cơ cấu. Suy ra muốn chuyển động êm thì phải <b>chặn jerk</b>.</p>
+  </div>
+
+  <div class="sub">
+    <h3>6.3 Hai phương pháp được so sánh trong đề cương</h3>
+    <div class="two">
+      <div><b>M0 · Nội suy tuyến tính (đối chứng)</b><p>Vận tốc không đổi suốt quãng đường. Vận tốc nhảy bậc tại điểm đầu và điểm cuối. Do đó gia tốc là một xung rất lớn và jerk không bị chặn.</p></div>
+      <div><b>M2 · Double-S (đề xuất)</b><p>Vận tốc và gia tốc đều liên tục và jerk bị chặn bởi j_max. Đây là tiêu chí “quỹ đạo trơn hơn” của đề cương.</p></div>
+    </div>
+  </div>
+
+  <div class="sub">
+    <h3>6.4 Biên dạng 7 đoạn</h3>
+    <p>Xét chuyển động một chiều đi quãng đường L từ đứng yên tới đứng yên với ba giới hạn v_max và a_max và j_max. Ý tưởng của double-S là <b>điều khiển jerk theo dạng bậc thang</b> gồm tối đa 7 đoạn:</p>
+    <div class="tbl"><table>
+      <tr><th>Đoạn</th><th>Jerk</th><th>Gia tốc</th><th>Vận tốc</th><th>Pha</th></tr>
+      <tr><td>1</td><td class="num">+j_max</td><td>tăng tuyến tính từ 0</td><td>tăng dạng bậc 2</td><td rowspan="3">Tăng tốc</td></tr>
+      <tr><td>2</td><td class="num">0</td><td>giữ a_max</td><td>tăng tuyến tính</td></tr>
+      <tr><td>3</td><td class="num">−j_max</td><td>giảm về 0</td><td>tăng chậm dần tới v_max</td></tr>
+      <tr><td>4</td><td class="num">0</td><td>0</td><td>giữ v_max</td><td>Chạy đều</td></tr>
+      <tr><td>5</td><td class="num">−j_max</td><td>giảm từ 0 xuống âm</td><td>giảm</td><td rowspan="3">Giảm tốc</td></tr>
+      <tr><td>6</td><td class="num">0</td><td>giữ −a_max</td><td>giảm tuyến tính</td></tr>
+      <tr><td>7</td><td class="num">+j_max</td><td>tăng về 0</td><td>giảm tới 0</td></tr>
+    </table></div>
+    <p>Tích phân jerk một lần cho gia tốc dạng hình thang và tích phân thêm một lần cho vận tốc có <b>dạng chữ S</b> ở hai sườn. Pha tăng tốc có một chữ S và pha giảm tốc có một chữ S. Do đó biên dạng mang tên <b>double-S</b> và cái tên này mô tả hình dạng của <b>vận tốc</b>. Vị trí là đa thức bậc 3 theo từng đoạn nên liên tục tới đạo hàm bậc hai.</p>
+  </div>
+
+  <div class="sub">
+    <h3>6.5 Tính thời gian các pha</h3>
+    <p>Ký hiệu T_j là thời gian một đoạn jerk và T_a là thời gian cả pha tăng tốc (đoạn 1 tới 3) và T_v là thời gian chạy đều. Với chuyển động nghỉ tới nghỉ và giới hạn đối xứng thì pha giảm tốc là ảnh gương của pha tăng tốc. Do đó chỉ cần tính T_a và T_v rồi suy ra T = 2·T_a + T_v. Có ba trường hợp tùy quãng đường dài hay ngắn.</p>
+    <div class="formula">TH1  Đạt cả v_max và a_max   (cần v_max·j_max ≥ a_max²)
+     T_j = a_max / j_max     T_a = T_j + v_max / a_max     T_v = L / v_max − T_a
+     Hợp lệ khi T_v ≥ 0.
+
+TH2  T_v &lt; 0 : quãng đường ngắn nên không đạt v_max
+     T_v = 0     T_a = T_j/2 + √((T_j/2)² + L/a_max)
+     Hợp lệ khi T_a ≥ 2·T_j.
+
+TH3  T_a &lt; 2·T_j : còn ngắn hơn nên không đạt cả a_max
+     T_j = ∛(L / (2·j_max))     T_a = 2·T_j     T_v = 0</div>
+    <p>Mỗi công thức đến từ một phép tính diện tích dưới đồ thị vận tốc. Ở TH1 diện tích bằng v_max·(T_a + T_v) và cho ngay T_v. Ở TH2 vận tốc đỉnh là a_max·(T_a − T_j) nên L = a_max·(T_a − T_j)·T_a và đây là phương trình bậc hai theo T_a. Ở TH3 vận tốc đỉnh là j_max·T_j² nên L = 2·j_max·T_j³.</p>
+    <p><b>Ví dụ hạ kẹp 40 mm</b> với v_max = 150 mm/s và a_max = 1500 mm/s² và j_max = 30 000 mm/s³. Trước hết v_max·j_max = 4,5×10⁶ lớn hơn a_max² = 2,25×10⁶ nên đạt được a_max. Tiếp theo T_j = 0,05 s và T_a = 0,15 s và T_v = 40/150 − 0,15 = 0,1167 s ≥ 0. Suy ra đây là TH1 và T = 2·0,15 + 0,1167 = <b>0,4167 s</b>. Hàm <code>ruckig_1d(40, 150, 1500, 30000, 0.001)</code> cho T = 0,417 s và vận tốc lớn nhất 150,0 mm/s.</p>
+  </div>
+
+  <div class="lab">
+    <span class="ttl">Thí nghiệm 3 · Biên dạng double-S</span>
+    <div class="ctrl"><label for="sL">L</label><input type="range" id="sL" min="1" max="150" step="1" value="40"><output id="oL"></output></div>
+    <div class="tabs"><button data-L="40">40 mm (hạ kẹp)</button><button data-L="15">15 mm</button><button data-L="1">1 mm</button><button data-L="120">120 mm</button></div>
+    <div><span id="dsCase" class="chip ok"></span></div>
+    <div class="readout" id="dsRead"></div>
+    <div class="svgbox"><svg id="dsPlot" viewBox="0 0 520 470" role="img" aria-label="Đồ thị vị trí và vận tốc và gia tốc và jerk theo thời gian"></svg></div>
+    <p class="cap">Giới hạn lấy theo <code>params.py</code> (<code>TRAJ_V</code> và <code>TRAJ_A</code> và <code>TRAJ_J</code>) và firmware nhận đúng các giá trị này qua <code>arm_config.h</code> được sinh tự động. Đường liền là double-S. Đường đứt trong ô vận tốc là M0 đi cùng quãng đường trong cùng thời gian với vận tốc không đổi và do đó nhảy bậc ở hai đầu.</p>
+  </div>
+
+  <div class="sub">
+    <h3>6.6 Áp dụng double-S trong hai không gian</h3>
+    <div class="two">
+      <div><b>(a) Đoạn thẳng trong không gian làm việc</b><p>Hàm <code>line_move()</code> dùng cho đoạn hạ xuống và nhấc lên. Biến chạy là độ dài cung s(t) dọc đoạn thẳng p₀ → p₁ theo công thức p(t) = p₀ + (s(t)/L)·(p₁ − p₀). Mỗi 20 ms code tính p(t) rồi gọi IK. Lợi ích là kẹp đi đúng đường thẳng đứng nên không quẹt vào nắp hay kệ. Nhưng mỗi mẫu đều phải gọi IK.</p></div>
+      <div><b>(b) Không gian khớp có đồng bộ pha</b><p>Hàm <code>joint_move()</code> dùng cho các đoạn đi xa. Ba khớp dùng chung một biên dạng double-S một chiều σ(t) chạy từ 0 tới 1 theo công thức q(t) = q₀ + σ(t)·(q₁ − q₀). Chỉ cần IK ở hai đầu mút nên không phải gọi IK ở từng mẫu. Nhưng đường đi của kẹp là một đường cong. Do đó code kiểm tra riêng khe hở giữa đường cong này và các vật cản.</p></div>
+    </div>
+    <p><b>Một bộ sinh cho cả hai cách.</b> Hai cách (a) và (b) dùng cùng một bộ sinh double-S một chiều và chỉ khác nhau ở phép ánh xạ. Cách (a) đặt s(t) lên đoạn thẳng rồi gọi IK còn cách (b) đặt σ(t) thẳng lên góc khớp. Đây cũng là cấu trúc mà firmware sẽ dùng trên ESP32.</p>
+    <p><b>Đồng bộ pha.</b> Nếu mỗi khớp chạy với thời gian ngắn nhất của riêng nó thì khớp có quãng đường ngắn dừng trước và đường đi của kẹp bị gãy. Thư viện Ruckig có hai cách khắc phục. <b>Đồng bộ thời gian</b> (<code>Synchronization.Time</code>) tính thời gian ngắn nhất Tᵢ của từng khớp rồi lấy T = max Tᵢ và tính lại biên dạng của các khớp còn lại để cả ba cùng dừng tại T. <b>Đồng bộ pha</b> (<code>Synchronization.Phase</code>) cho ba khớp dùng chung một biên dạng σ(t). Khi đó vận tốc khớp i là dqᵢ/dt = Δqᵢ·dσ/dt nên <b>cả ba cùng xuất phát và cùng đạt đỉnh và cùng dừng</b> và đường đi trong không gian khớp là một đoạn thẳng. Code dùng đồng bộ pha vì firmware chỉ cần một bộ sinh một chiều. Ba khớp đang dùng chung một bộ giới hạn nên khớp có |Δqᵢ| lớn nhất quyết định cả ba đại lượng. Do đó đồng bộ pha không làm chậm chuyển động và mô phỏng cho thời gian trùng với đồng bộ thời gian trên cả bốn đoạn đã thử (0,64 s và 1,74 s và 1,14 s và 1,52 s, đo với bố trí kệ 43 mm trước 2026-11-30).</p>
+    <p><b>Quy đổi giới hạn.</b> Giới hạn của đầu kẹp tính bằng mm/s nhưng khớp quay tính bằng rad/s. Một điểm cách trục quay R chạy với vận tốc v = ω·R. Code chọn bán kính đặc trưng R_ref = 280 mm và quy đổi ω_max = 150/280 = 0,536 rad/s và α_max = 5,36 rad/s² và j_max = 107,1 rad/s³. Phép quy đổi này là <b>gần đúng</b> vì nó chỉ chính xác cho một khớp quay một mình với cánh tay dài đúng 280 mm. Khi nhiều khớp quay cùng lúc thì vận tốc kẹp là tổng hợp và trước khi sửa đã đo được tới 178 mm/s ở đoạn trạm → ngăn 1.</p>
+    <p><b>Giãn thời gian.</b> Vì vậy sau khi giải với giới hạn khớp thì hàm <code>tool_peaks()</code> đo vận tốc v và gia tốc a và jerk j lớn nhất của đầu kẹp dọc quỹ đạo. Code tính hệ số k rồi giải lại với giới hạn khớp chia cho k và k² và k³:</p>
+    <div class="formula">k = max( 1 , v / v_max , √(a / a_max) , ∛(j / j_max) )
+q_mới(t) = q_cũ(t / k)   ⇒   v giảm k lần , a giảm k² lần , j giảm k³ lần</div>
+    <p>Đường đi giữ nguyên và chỉ chạy chậm lại. Ví dụ với bố trí kệ 43 mm thì đoạn trạm → ngăn 1 có k = 1,186 và thời gian tăng từ 1,127 s lên 1,336 s còn đoạn Home → trạm có k = 1 vì kẹp chỉ đạt 92 mm/s. Sau khi sửa thì vận tốc kẹp lớn nhất trên toàn chu trình đúng bằng 150,0 mm/s.</p>
+  </div>
+
+  <div class="sub">
+    <h3>6.7 Rời rạc hóa 20 ms và khả năng của servo</h3>
+    <p>Quỹ đạo được lấy mẫu mỗi T_s = 20 ms và servo giữ góc đặt đó cho tới mẫu tiếp theo. Do đó đường lệnh thực tế có dạng bậc thang nhỏ. Một điều kiện cần là vận tốc lệnh không vượt khả năng của servo. Datasheet MG996R ghi 0,19 s/60° ở 4,8 V. Suy ra vận tốc không tải lớn nhất là (π/3)/0,19 = 5,51 rad/s. Mô phỏng ghi vận tốc lệnh lớn nhất của ba servo là (1,07 ; 0,90 ; 0,93) rad/s và đã tính cả tỉ số truyền 2 của servo đế. Kết luận: quỹ đạo chỉ dùng khoảng 19% tốc độ không tải và còn dư địa cho tải thật.</p>
+  </div>
+
+  <div class="remember"><span class="t">Điều cần nhớ</span><ol>
+    <li>ESP32 chỉ quyết định chuỗi góc đặt nên chất lượng chuyển động phải được thiết kế ở bộ sinh quỹ đạo.</li>
+    <li>Double-S chặn jerk bằng 7 đoạn jerk bậc thang và tên gọi mô tả hình dạng vận tốc.</li>
+    <li>Quãng ngắn thì bỏ đoạn chạy đều và ngắn hơn nữa thì không đạt a_max.</li>
+    <li>Đoạn thẳng cho hạ và nhấc còn chuyển động khớp đồng bộ pha cho đoạn đi xa.</li>
+    <li>Cả hai dùng chung một double-S một chiều và chuyển động khớp được giãn thời gian để kẹp không vượt 150 mm/s.</li>
+  </ol></div>
+  <details><summary>Câu hỏi: tính T cho L = 15 mm. Có đạt v_max không?</summary>
+    <div class="ans"><p>T_v = 15/150 − 0,15 = −0,05 &lt; 0 nên không đạt v_max và đây là TH2. Tiếp theo T_a = 0,025 + √(0,025² + 15/1500) = 0,1281 s. Giá trị này lớn hơn 2·T_j = 0,1 s nên vẫn đạt a_max. Suy ra T = 2·T_a = <b>0,2562 s</b> và vận tốc đỉnh là a_max·(T_a − T_j) ≈ 117 mm/s.</p></div></details>
+  <p class="src"><b>Nguồn.</b> <code>trajectories.py</code>: <code>ruckig_1d()</code>. <code>run_sort.py</code>: <code>joint_move()</code> và <code>tool_peaks()</code> và <code>line_move()</code>. <code>params.py</code>: <code>TRAJ_V</code> và <code>TRAJ_A</code> và <code>TRAJ_J</code> và <code>TRAJ_R_REF = 280</code> [CHỌN]. Firmware <code>include/arm_config.h</code> (sinh từ <code>params.py</code>): <code>V_MAX</code> và <code>A_MAX</code> và <code>J_MAX</code> và <code>CONTROL_PERIOD_S</code>. <code>results/sort/summary.txt</code> (vận tốc servo lớn nhất và vận tốc đầu kẹp lớn nhất). Tài liệu Ruckig về chế độ <code>Synchronization</code> tại docs.ruckig.com. Chương 1 của môn học, slide 20 và 21 (vòng kín). Sách: Biagiotti và Melchiorri, <i>Trajectory Planning for Automatic Machines and Robots</i>, chương 3. Bài báo: Berscheid và Kröger (2021), DOI 10.15607/RSS.2021.XVII.015. Datasheet TowerPro MG996R.</p>
+  <label class="done"><input type="checkbox" id="d-b6" data-sec="b6"> Đã hiểu bài này</label>
+</section>
+
+<!-- ============================ BÀI 7 ============================ -->
+<section class="blk" id="b7">
+  <div class="blkhead"><span class="eyebrow">Bài 07</span><h2>Nhận diện màu</h2>
+  <p class="goal"><b>Mục tiêu.</b> Hiểu chuỗi xử lý biến bốn số đọc từ cảm biến thành quyết định “đỏ” hoặc “xanh lá” hoặc “trắng” hoặc “không xác định”.</p></div>
+
+  <div class="sub">
+    <h3>7.1 Dữ liệu vào</h3>
+    <p>Module GY-33 dùng chip TCS34725 và trả về bốn kênh cường độ ánh sáng phản xạ. Ba kênh <b>R</b> và <b>G</b> và <b>B</b> đo qua ba bộ lọc màu còn kênh <b>C</b> (clear) đo tổng ánh sáng không qua bộ lọc. Bộ phân loại trong mô phỏng là bản Python của <code>colormath::classify()</code> trong firmware và tham số lấy từ dữ liệu đo trên trạm thật.</p>
+  </div>
+
+  <div class="sub">
+    <h3>7.2 Bước 1: phát hiện có vật bằng kênh C</h3>
+    <p>Khi trạm trống thì C dao động quanh một giá trị nền C_empty = 243,0 (hiệu chỉnh 2026-11-30 trên mặt kệ bìa carton, thấp hơn giá trị 258,0 trên mặt mica ngày 23/10). Khi có nắp thì ánh sáng phản xạ thay đổi rõ rệt. Do đó hệ kết luận trạm trống khi |C − C_empty| &lt; C_margin. Ngưỡng C_margin được đặt ở <b>chính giữa</b> hai đại lượng là độ dao động lớn nhất khi trạm trống và độ lệch nhỏ nhất khi có nắp:</p>
+    <div class="formula">C_margin = ( max|C_trống − C_empty| + min|C_nắp − C_empty| ) / 2 = (0,58 + 144,78) / 2 = 72,7</div>
+  </div>
+
+  <div class="sub">
+    <h3>7.3 Bước 2: lấy trung bình để giảm nhiễu</h3>
+    <p>Sau khi phát hiện vật thì hệ chờ 300 ms cho nắp đứng yên rồi đọc 5 lần cách nhau 120 ms và lấy trung bình. Nếu nhiễu của các lần đọc là ngẫu nhiên và độc lập thì độ lệch chuẩn của giá trị trung bình giảm √5 ≈ 2,24 lần. Nhưng phép lấy trung bình không loại được sai số hệ thống như ánh sáng nền lệch. Tổng thời gian một phép đo là 300 + 4 × 120 = 780 ms. Firmware cần 3 phép đo cho cổng ổn định ở mục 7.7 nên mô phỏng ghi trung bình 2,34 s từ lúc đặt nắp tới lúc ra quyết định.</p>
+  </div>
+
+  <div class="sub">
+    <h3>7.4 Bước 3: chuẩn hóa sắc độ</h3>
+    <p>Giá trị R và G và B phụ thuộc vào độ sáng của đèn và khoảng cách tới nắp. Nhưng <b>tỉ lệ</b> giữa chúng chủ yếu phụ thuộc vào màu. Do đó ta chia mỗi kênh cho tổng ba kênh:</p>
+    <div class="formula">r = R / (R + G + B)          g = G / (R + G + B)</div>
+    <p>Thành phần thứ ba b = 1 − r − g phụ thuộc vào hai thành phần đầu nên không cần dùng. Kết luận: mỗi phép đo trở thành một điểm trong mặt phẳng (r, g) và điểm này gần như không đổi khi độ sáng thay đổi.</p>
+  </div>
+
+  <div class="sub">
+    <h3>7.5 Bước 4: phân loại theo tâm lớp gần nhất</h3>
+    <p>Mỗi màu có một <b>tâm lớp</b> bằng trung bình của 30 mẫu huấn luyện (hiệu chỉnh 2026-11-30, LED mức 3). Phép đo được gán cho lớp có tâm gần nhất theo khoảng cách Euclid d_k = √((r − r_k)² + (g − g_k)²).</p>
+    <div class="tbl"><table><tr><th>Lớp</th><th>Tâm (r ; g)</th><th>d̄_k</th><th>σ_k</th></tr>
+      <tr><td>Xanh lá</td><td class="num">(0,2068 ; 0,4558)</td><td class="num">0,0019</td><td class="num">0,0014</td></tr>
+      <tr><td>Đỏ</td><td class="num">(0,3813 ; 0,3178)</td><td class="num">0,0024</td><td class="num">0,0013</td></tr>
+      <tr><td>Trắng</td><td class="num">(0,2674 ; 0,3808)</td><td class="num">0,0002</td><td class="num">0,0001</td></tr></table></div>
+  </div>
+
+  <div class="sub">
+    <h3>7.6 Bước 5: loại vật lạ bằng ngưỡng d_max</h3>
+    <p>Bộ phân loại tâm gần nhất <b>luôn trả về một lớp</b> kể cả khi vật không thuộc lớp nào. Do đó cần thêm ngưỡng. Nếu khoảng cách nhỏ nhất vẫn lớn hơn d_max thì kết quả là UNKNOWN và nắp được đưa vào vùng vứt bỏ kèm dòng <code># ERR UNKNOWN_COLOR</code> qua Serial. Ngưỡng lấy giá trị lớn hơn giữa quy tắc 3σ và một sàn tính từ khoảng cách giữa các tâm lớp:</p>
+    <div class="formula">d_max = max( max_k ( d̄_k + 3·σ_k ) , f·D_min/2 )      f = 0,5
+      = max( 0,0063 , 0,5 × 0,0964 / 2 ) = 0,0241</div>
+    <p>Trong đó d̄_k và σ_k là trung bình và độ lệch chuẩn của khoảng cách từ các mẫu lớp k tới tâm lớp k và D_min = 0,0964 là khoảng cách nhỏ nhất giữa hai tâm lớp (xanh lá và trắng). Quy tắc 3σ cho riêng 0,0063 vì 30 lần đặt nắp lúc hiệu chỉnh gần như giống hệt nhau nên σ_k rất nhỏ, do đó ngưỡng này quá hẹp so với biến động của chu trình thật và nắp thật bị UNKNOWN. Sàn f·D_min/2 khắc phục điều đó nhưng vẫn giữ các vòng chấp nhận tách rời, vì bán kính d_max chỉ bằng một nửa của nửa khoảng cách giữa hai tâm gần nhất nên không điểm nào thuộc vòng của hai lớp cùng lúc.</p>
+    <p><b>Ví dụ.</b> Nắp 1 đọc được R = 150,4 và G = 128,0 và B = 121,0. Suy ra r = 150,4/399,4 = 0,3766 và g = 0,3205. Khoảng cách tới tâm đỏ là 0,0054 &lt; d_max nên kết quả là <b>RED</b>.</p>
+    <p><b>Đánh giá độc lập.</b> Trên 100 mẫu đo thật không dùng để huấn luyện thì bộ phân loại đúng 100/100 (khoảng tin cậy 95% Wilson 96,3–100%) và cả 20 mẫu vật lạ đều bị xếp UNKNOWN. Chạy cùng tập này trên ESP32 cho cùng nhãn với Python ở 100/100 mẫu.</p>
+  </div>
+
+  <div class="sub">
+    <h3>7.7 Bước 6: chờ 3 phép đo ổn định rồi mới gắp</h3>
+    <p>Một phép đo lẻ có thể rơi vào lúc nắp đang được đặt xuống hoặc nhấc ra. Khi đó kênh C nằm giữa giá trị trạm trống và giá trị có nắp (ví dụ C = 356 trong khi trạm trống khoảng 246 và nắp đỏ khoảng 424) và sắc độ bị pha trộn nên kết quả thường là UNKNOWN. Do đó firmware chỉ gắp khi <b>3 phép đo liên tiếp</b> cùng nhãn và kênh C lệch nhau không quá 3 %, trong lúc chờ in <code># CHO ON DINH k/3</code>, còn một phép đo NO_CAP sẽ xóa chuỗi. Cái giá là thêm khoảng 2 × 0,78 = 1,56 s mỗi chu trình.</p>
+    <div class="formula">k ← k + 1   nếu nhãn trùng lần trước và |C − C_trước| ≤ 0,03·C_trước
+k ← 1       nếu ngược lại          k ← 0  nếu NO_CAP          gắp khi k = 3</div>
+  </div>
+
+  <div class="lab">
+    <span class="ttl">Thí nghiệm 4 · Mặt phẳng sắc độ</span>
+    <div class="ctrl">
+      <label for="cR">R</label><input type="range" id="cR" min="20" max="600" step="1" value="150"><output id="oCR"></output>
+      <label for="cG">G</label><input type="range" id="cG" min="20" max="600" step="1" value="128"><output id="oCG"></output>
+      <label for="cB">B</label><input type="range" id="cB" min="20" max="600" step="1" value="121"><output id="oCB"></output>
+    </div>
+    <div class="tabs">
+      <button data-rgb="150,128,121">Nắp 1 (đỏ, số đo)</button>
+      <button data-rgb="300,256,242">Nắp 1 khi đèn sáng gấp đôi</button>
+      <button data-rgb="78,170,126">Nắp xanh lá (số đo)</button>
+      <button data-rgb="76,142,155">Vật lạ (số đo)</button>
+    </div>
+    <div><span id="cRes" class="chip ok"></span></div>
+    <div class="svgbox"><svg id="cPlot" viewBox="0 0 520 360" role="img" aria-label="Mặt phẳng sắc độ r g với ba tâm lớp"></svg></div>
+    <div class="readout" id="cRead"></div>
+    <p class="cap">Vòng tròn quanh mỗi tâm có bán kính d_max. Hãy bấm “đèn sáng gấp đôi” để thấy R và G và B đổi hẳn nhưng điểm (r, g) đứng yên. Ba mẫu “số đo” lấy từ <code>data/color/test.csv</code> (dòng 31, 10 và 88, làm tròn tới đơn vị). Mẫu nhân đôi độ sáng là số minh họa.</p>
+  </div>
+
+  <div class="remember"><span class="t">Điều cần nhớ</span><ol>
+    <li>Chuỗi xử lý gồm sáu bước: phát hiện bằng kênh C rồi lấy trung bình rồi chuẩn hóa sắc độ rồi tìm tâm gần nhất rồi so với d_max rồi chờ 3 phép đo ổn định.</li>
+    <li>Chuẩn hóa giữ lại thông tin màu và loại bỏ thông tin độ sáng.</li>
+    <li>Ngưỡng d_max mới là thứ chặn vật lạ vì tâm gần nhất luôn trả về một lớp.</li>
+  </ol></div>
+  <p class="src"><b>Nguồn.</b> Firmware: <code>lib/ColorClassifier/ColorMath.h</code> và <code>tools/colorcal/colorcal.py</code> (hàm <code>fit_model()</code>, tham số <code>--dmax-frac</code>) và <code>src/robot/sorter.cpp</code> (cổng ổn định, commit <code>a184696</code>) và <code>data/color/model.json</code> và <code>data/color/test.csv</code> và <code>reports/color/report.md</code> (hiệu chỉnh 2026-11-30, commit <code>07889a8</code>). Sim: <code>color_sim.py</code> và <code>results/sort/caps.csv</code> và <code>params.py</code> (<code>POLL_MS</code> và <code>READ_INTERVAL_MS</code>). Tài liệu gốc mục 4.3. Tài liệu module GY-33 trong <code>Color sensor TCS34725.zip</code>.</p>
+  <label class="done"><input type="checkbox" id="d-b7" data-sec="b7"> Đã hiểu bài này</label>
+</section>
+
+<!-- ============================ BÀI 8 ============================ -->
+<section class="blk" id="b8">
+  <div class="blkhead"><span class="eyebrow">Bài 08</span><h2>Gắp, mang và thả nắp</h2>
+  <p class="goal"><b>Mục tiêu.</b> Biết robot phải tới những tư thế nào và hiểu vì sao nắp không tuột khỏi kẹp dù không có cảm biến lực.</p></div>
+
+  <div class="sub">
+    <h3>8.1 Bố trí và các tư thế then chốt</h3>
+    <p>Kệ cảm biến đặt thẳng trước robot và mặt kệ cao 65 mm (chân 62 mm và tấm mặt 3 mm, tấm mặt là bìa carton từ 2026-11-30). Hộp ba ngăn nằm ở góc −30° (bên phải) và ngăn 1 (đỏ) xa robot nhất. Vùng vứt bỏ nằm ở góc +30° (bên trái) với tâm cách trục đế r = 310 mm. Góc servo trong bảng là góc danh nghĩa và độ rộng xung tương ứng nằm trong firmware <code>docs/chay_lan_dau.md</code> mục 2. Bảng dưới đây lấy trực tiếp từ <code>results/sort/summary.txt</code> và điểm công tác là tâm nắp.</p>
+    <div class="tbl"><table>
+      <tr><th>Tư thế</th><th>p (mm)</th><th>Góc servo (°)</th><th>Dự trữ</th></tr>
+      <tr><td>Trạm: điểm kẹp</td><td class="num">(279 ; 0 ; 81)</td><td class="num">(89,80 ; 51,70 ; 35,49)</td><td class="num">0,79°</td></tr>
+      <tr><td>Trạm: phía trên</td><td class="num">(279 ; 0 ; 121)</td><td class="num">(89,80 ; 64,76 ; 49,30)</td><td class="num">14,60°</td></tr>
+      <tr><td>Ngăn 3 (trắng): thả</td><td class="num">(180,1 ; −104,0 ; 116)</td><td class="num">(29,74 ; 87,97 ; 39,35)</td><td class="num">4,65°</td></tr>
+      <tr><td>Ngăn 2 (xanh lá): thả</td><td class="num">(230,4 ; −133,0 ; 116)</td><td class="num">(29,79 ; 67,52 ; 45,25)</td><td class="num">10,55°</td></tr>
+      <tr><td>Ngăn 1 (đỏ): thả</td><td class="num">(280,6 ; −162,0 ; 116)</td><td class="num">(29,83 ; 48,09 ; 57,39)</td><td class="num">14,92°</td></tr>
+      <tr><td>Vứt bỏ: phía trên</td><td class="num">(268,5 ; 155,0 ; 121)</td><td class="num">(149,82 ; 54,25 ; 55,48)</td><td class="num">15,09°</td></tr>
+      <tr><td>Vứt bỏ: thả</td><td class="num">(268,5 ; 155,0 ; 66)</td><td class="num">(149,82 ; 38,48 ; 39,91)</td><td class="num">5,21°</td></tr>
+    </table></div>
+  </div>
+
+  <div class="sub">
+    <h3>8.2 Cách tính độ cao thả</h3>
+    <p>Yêu cầu là đáy nắp cách mặt trên của hộp (hoặc mặt bàn ở vùng vứt bỏ) 50 mm khi thả. Khi kẹp thì đáy nắp nằm trên mặt kệ ở z = 65 mm còn điểm công tác ở z = 81 mm. Suy ra đáy nắp thấp hơn điểm công tác 81 − 65 = 16 mm. Hộp có chiều cao ngoài 50 mm. Do đó:</p>
+    <div class="formula">z_thả,hộp    = 50 (mặt hộp) + 50 (khoảng rơi) + 16 = 116 mm
+z_thả,vứt bỏ =  0 (mặt bàn) + 50 (khoảng rơi) + 16 =  66 mm</div>
+  </div>
+
+  <div class="sub">
+    <h3>8.3 Giữ nắp bằng ma sát</h3>
+    <p>Gripper kẹp nắp từ hai bên và nắp được giữ lại nhờ <b>lực ma sát</b> giữa mặt ngón và thành nắp. Nắp không trượt khi tổng lực ma sát lớn hơn trọng lượng:</p>
+    <div class="formula">μ · F_N ≥ m · g</div>
+    <p>Trong đó F_N là tổng lực pháp tuyến từ hai ngón. Mô phỏng ghi F_N = 5,40 N và hệ số ma sát giả định μ = 0,4. Suy ra lực ma sát tối đa khoảng 2,16 N. Trong khi đó nắp nặng 2,5 g và trọng lượng chỉ là 0,0025 × 9,81 ≈ 0,025 N. Hệ số an toàn vào khoảng 88 lần nên kết quả gắp <b>ít nhạy</b> với sai số của μ.</p>
+  </div>
+
+  <div class="sub">
+    <h3>8.4 Vì sao lệnh kẹp là 15° trong khi ngón chạm nắp ở 21,27°</h3>
+    <p>Góc kẹp được tính từ vị trí đóng hoàn toàn (0°) và hai ngón vừa chạm nắp Ø30 ở 21,27°. Servo kẹp SG90 được mô hình hóa như một bộ điều khiển tỉ lệ (P) có bão hòa mô-men. Bộ điều khiển P sinh mô-men tỉ lệ với <b>sai lệch</b> giữa góc đặt và góc thực và mô-men đạt giá trị lớn nhất khi sai lệch vượt một ngưỡng bão hòa. Ngưỡng này được giả định là 5° (<code>SERVO_ERR_SAT_DEG</code>).</p>
+    <p>Nếu đặt lệnh đúng 21,27° thì khi ngón chạm nắp sai lệch xấp xỉ 0 và servo gần như không ép. Do đó code cố ý đặt lệnh thấp hơn là 15°. Khi ngón bị nắp chặn lại thì sai lệch tại thời điểm chạm là 21,27° − 15° = 6,27°. Ở trạng thái giữ ổn định thì mô phỏng ghi góc ngón 20,29° vì tiếp xúc trong mô hình hơi lún. Do đó sai lệch thực tế khi giữ là 20,29° − 15° = <b>5,29°</b>. Giá trị này vẫn lớn hơn ngưỡng 5° nên servo ép với mô-men lớn nhất và lực kẹp ổn định mà không cần cảm biến lực. Nhưng dự trữ chỉ còn 0,29° và ngưỡng 5° lại là giả định vì nhà sản xuất không công bố bộ điều khiển bên trong servo. Kết luận: cần kiểm tra lực kẹp trên SG90 thật và có thể phải hạ lệnh kẹp thấp hơn 15°.</p>
+  </div>
+
+  <div class="trap"><strong>Hay nhầm</strong><ul class="plain">
+    <li>Lực kẹp không đến từ “góc kẹp” mà đến từ sai lệch giữa góc đặt và góc thực của servo.</li>
+    <li>0,025 N là trọng lượng của nắp (2,5 g) chứ không phải khối lượng.</li>
+  </ul></div>
+  <div class="remember"><span class="t">Điều cần nhớ</span><ol>
+    <li>Độ cao thả = mặt đỡ + 50 mm + 16 mm và cho 116 mm ở hộp và 66 mm ở vùng vứt bỏ.</li>
+    <li>Ma sát giữ nắp với hệ số an toàn khoảng 88.</li>
+    <li>Lệnh kẹp đặt thấp hơn góc chạm để servo luôn ép tối đa nhưng dự trữ bão hòa chỉ 0,29° trong mô hình.</li>
+  </ol></div>
+  <details><summary>Câu hỏi: đặt lệnh kẹp đúng bằng góc chạm 21,27° thì lực kẹp ra sao?</summary>
+    <div class="ans"><p>Theo mô hình P thì sai lệch giữa góc đặt và góc thực gần bằng 0 nên servo gần như không sinh mô-men. Lực kẹp xấp xỉ 0 và nắp dễ tuột khi tay di chuyển.</p></div></details>
+  <p class="src"><b>Nguồn.</b> <code>params.py</code> mục 8 (<code>BIN_HEIGHT = 50</code> [CHỌN] và <code>DROP_ABOVE = 50</code> và <code>CAP_GRASP_Z = SHELF_HEIGHT + 16 = 81</code> và <code>GRIP_HOLD_DEG = 15</code> và <code>CAP_GRIP_DEG = 21,27</code> và <code>CONTACT_FRICTION = 0,4</code> [GIẢ ĐỊNH]). <code>sort_scene.py</code>: <code>task_points()</code> (<code>cap_below_tool</code> và các điểm thả). Firmware nhận cùng các điểm này trong <code>arm_config.h</code> (<code>P_DROP_RED</code> và <code>P_DROP_REJECT</code> và các điểm khác). <code>results/sort/summary.txt</code> dòng “gap: … kep 20.29 do, luc kep 5.40 N”. Tài liệu gốc mục 4.1 và 4.4.</p>
+  <label class="done"><input type="checkbox" id="d-b8" data-sec="b8"> Đã hiểu bài này</label>
+</section>
+
+<!-- ============================ BÀI 9 ============================ -->
+<section class="blk" id="b9">
+  <div class="blkhead"><span class="eyebrow">Bài 09</span><h2>Chu trình phân loại</h2>
+  <p class="goal"><b>Mục tiêu.</b> Ghép động học và quỹ đạo và nhận diện màu thành một quy trình chạy lặp và đọc được sơ đồ máy trạng thái của nó.</p></div>
+
+  <div class="sub">
+    <h3>9.1 Máy trạng thái hữu hạn</h3>
+    <div class="def"><span class="t">Định nghĩa</span><p><b>Máy trạng thái hữu hạn</b> (FSM) là mô hình trong đó hệ luôn ở đúng một trạng thái và mỗi trạng thái làm một việc. Hệ chỉ chuyển sang trạng thái kế tiếp khi một <b>điều kiện chuyển</b> được thỏa.</p></div>
+    <p>Cách tổ chức này giúp kiểm tra từng bước riêng rẽ và cũng chính là cấu trúc của firmware trong <code>src/robot/sorter.cpp</code>. Trạng thái XacNhan là cổng ổn định ở mục 7.7 với bộ đếm k.</p>
+<pre class="mermaid">stateDiagram-v2
+    [*] --> Home: khởi động, mở kẹp 40°
+    Home --> ChoNap: tay đã ở Home
+    ChoNap --> DoMau: mỗi 500 ms khi trạm trống
+    DoMau --> PhanLoai: chờ 300 ms và trung bình 5 lần đọc
+    PhanLoai --> ChoNap: NO_CAP, đặt k = 0
+    PhanLoai --> XacNhan: RED / GREEN / WHITE / UNKNOWN
+    XacNhan --> DoMau: k &lt; 3, đo lại ngay
+    XacNhan --> Gap: k = 3
+    Gap --> ThaHop: RED / GREEN / WHITE
+    Gap --> ThaVutBo: UNKNOWN
+    ThaHop --> VeHome: mở kẹp, chờ 0,6 s
+    ThaVutBo --> VeHome: mở kẹp, chờ 0,6 s
+    VeHome --> ChoNap</pre>
+  </div>
+
+  <div class="sub">
+    <h3>9.2 Các bước và loại quỹ đạo của từng bước</h3>
+    <div class="tbl"><table>
+      <tr><th>Bước</th><th>Hành động</th><th>Loại quỹ đạo</th><th>Hàm trong <code>run_sort.py</code></th></tr>
+      <tr><td>1</td><td>Ở Home và mở kẹp 40°</td><td>—</td><td class="num">set_grip(GRIP_OPEN)</td></tr>
+      <tr><td>2</td><td>Kiểm tra trạm mỗi 500 ms cho tới khi phát hiện có vật</td><td>—</td><td class="num">wait_for_cap()</td></tr>
+      <tr><td>3</td><td>Đo màu, phân loại và chờ 3 phép đo liên tiếp ổn định (khoảng 2,3 s)</td><td>—</td><td class="num">wait_for_cap() + classify()</td></tr>
+      <tr><td>4a</td><td>Home tới phía trên trạm</td><td>Khớp đồng bộ pha</td><td class="num">joint_move()</td></tr>
+      <tr><td>4b</td><td>Hạ thẳng 40 mm</td><td>Đoạn thẳng</td><td class="num">line_move()</td></tr>
+      <tr><td>4c</td><td>Đóng kẹp (lệnh 15°) và chờ 0,5 s</td><td>—</td><td class="num">set_grip(GRIP_HOLD)</td></tr>
+      <tr><td>4d</td><td>Nhấc thẳng 40 mm</td><td>Đoạn thẳng</td><td class="num">line_move()</td></tr>
+      <tr><td>5 (hộp)</td><td>Tới điểm thả của ngăn đích rồi mở kẹp và chờ 0,6 s</td><td>Khớp đồng bộ pha</td><td class="num">joint_move()</td></tr>
+      <tr><td>5 (vứt bỏ)</td><td>Tới phía trên vùng vứt bỏ ở z = 121 mm rồi hạ thẳng xuống z = 66 mm rồi mở kẹp và chờ 0,6 s</td><td>Khớp đồng bộ pha rồi đoạn thẳng</td><td class="num">joint_move() + line_move()</td></tr>
+      <tr><td>6</td><td>Về Home</td><td>Khớp đồng bộ pha</td><td class="num">joint_move()</td></tr>
+    </table></div>
+    <p>Riêng đường thả vào vùng vứt bỏ có thêm đoạn hạ thẳng vì điểm thả ở đó thấp hơn điểm phía trên trạm. Robot đi tới phía trên ở độ cao an toàn trước rồi mới hạ xuống.</p>
+  </div>
+
+  <div class="sub">
+    <h3>9.3 Kết quả mô phỏng của chu trình</h3>
+    <div class="tbl"><table>
+      <tr><th>Chỉ số</th><th>Kết quả</th></tr>
+      <tr><td>Nắp vào đúng ngăn</td><td>9/9 với seed 0 và seed 1 tới 3 cũng cho 9/9</td></tr>
+      <tr><td>Có 2 vật lạ (<code>--foreign 2</code>)</td><td>11/11 và 2 vật lạ nằm trong vùng vứt bỏ</td></tr>
+      <tr><td>Nắp trượt trong kẹp khi di chuyển</td><td>tối đa 0,17 mm</td></tr>
+      <tr><td>Khe hở nhỏ nhất tới thành hộp khi mang nắp</td><td>50,0 mm</td></tr>
+      <tr><td>Vận tốc đầu kẹp lớn nhất trên quỹ đạo lệnh</td><td>150,0 mm/s (giới hạn 150 mm/s)</td></tr>
+      <tr><td>Số chu kỳ lệnh có ngón chạm kệ hoặc hộp hoặc bàn</td><td>0</td></tr>
+      <tr><td>Từ lúc đặt nắp tới lúc ra quyết định</td><td>trung bình 2,34 s (3 phép đo xác nhận)</td></tr>
+      <tr><td>Thời gian một chu trình (đặt nắp tới về Home)</td><td>trung bình 8,77 s (8,62 tới 8,88 s) và đường vứt bỏ 9,70 s</td></tr>
+    </table></div>
+    <p>Số liệu chạy ngày 2026-12-01 với MuJoCo 4.0.1 và mặt kệ 65 mm. Bản cố định trong <code>requirements.txt</code> là MuJoCo 3.2.3 nên chữ số cuối có thể khác. Nếu chiều cao mặt bìa carton đo được khác 65 mm thì phải chạy lại.</p>
+  </div>
+
+  <div class="remember"><span class="t">Điều cần nhớ</span><ol>
+    <li>Chu trình là một máy trạng thái: chờ rồi đo rồi phân loại rồi gắp rồi thả rồi về Home.</li>
+    <li>UNKNOWN vẫn được gắp nhưng đưa vào vùng vứt bỏ còn NO_CAP thì quay lại chờ, và mọi quyết định gắp đều cần 3 phép đo liên tiếp ổn định.</li>
+    <li>Đoạn gần vật dùng đường thẳng còn đoạn đi xa dùng chuyển động khớp đồng bộ pha.</li>
+  </ol></div>
+  <p class="src"><b>Nguồn.</b> <code>run_sort.py</code> (docstring đầu file và vòng lặp chính và các nhánh <code>dest == "reject"</code>). <code>results/sort/summary.txt</code> và <code>README.md</code> mục 9b. Tài liệu gốc mục 4.2 và 4.5 và 4.6.</p>
+  <label class="done"><input type="checkbox" id="d-b9" data-sec="b9"> Đã hiểu bài này</label>
+</section>
+
+<!-- ============================ BÀI 10 ============================ -->
+<section class="blk" id="b10">
+  <div class="blkhead"><span class="eyebrow">Bài 10</span><h2>Mô phỏng chứng minh được gì</h2>
+  <p class="goal"><b>Mục tiêu.</b> Phân biệt kết luận nào đã chắc chắn và kết luận nào chỉ đúng trong mô hình để viết báo cáo cho trung thực.</p></div>
+  <div class="two">
+    <div><b style="color:var(--ok)">Không phụ thuộc phần cứng và đã kiểm chứng</b><ul class="plain">
+      <li>FK và DH cho cùng kết quả (sai lệch cỡ 10⁻¹³ mm)</li>
+      <li>IK là nghịch đảo đúng của FK (sai lệch cỡ 10⁻¹⁶ rad)</li>
+      <li>Biên dạng double-S tôn trọng v_max và a_max và j_max</li>
+      <li>Bộ phân loại Python cho cùng kết quả với firmware (100/100)</li></ul></div>
+    <div><b style="color:var(--warn)">Chỉ đúng trong mô hình và phải đo lại</b><ul class="plain">
+      <li>Tỉ lệ gắp đúng 9/9</li>
+      <li>Lực kẹp 5,40 N và độ trượt 0,17 mm</li>
+      <li>Độ võng khi kẹp khoảng 2,1 mm</li>
+      <li>Thời gian chu trình 8,77 s</li></ul></div>
+  </div>
+
+  <div class="sub">
+    <h3>10.1 Vì sao đầu kẹp bị võng</h3>
+    <p>Lệnh đặt điểm kẹp ở z = 81 mm nhưng mô phỏng ghi z thực là 78,9 mm (với kệ 43 mm cũ thì độ võng là 5,5 mm vì cánh tay phải chúc thấp hơn). Nguyên nhân nằm ở mô hình servo. Servo trong mô hình là bộ điều khiển P có bão hòa mô-men. Bộ điều khiển P chỉ sinh mô-men khi có sai lệch. Do đó khi trọng lực kéo cánh tay xuống thì phải tồn tại một sai lệch thường trực để sinh mô-men cân bằng trọng lực. Đây chính là <b>sai số xác lập</b> của khâu P mà môn học trình bày ở Chương 3 (slide 48) và Chương 5 (slide 9 và 10). Trên robot thật thì độ võng phụ thuộc vào servo thật và khối lượng thật của các chi tiết in nên có thể khác.</p>
+  </div>
+
+  <div class="sub">
+    <h3>10.2 Việc phải làm trước khi nạp firmware</h3>
+    <ul class="plain">
+      <li>Đã làm ngày 2026-11-30: hiệu chuẩn độ rộng xung của bốn servo và đo điểm chặn cơ khí J2 = 2030 µs và J3 = 830 µs.</li>
+      <li>Đo chiều cao mặt kệ bìa carton và độ lệch D_Y, còn độ cao vai H vẫn suy từ STL. Thử từ từ tới tư thế điểm kẹp.</li>
+      <li>Kiểm tra lực kẹp của SG90 thật với lệnh 15°.</li>
+      <li>Sau khi đo lại thì sửa <code>params.py</code> và chạy <code>python tools/export_arm_config.py</code> để firmware nhận giá trị mới.</li>
+    </ul>
+    <div class="tbl"><table>
+      <tr><th>Thông số</th><th><code>arm_config.h</code> cũ (<code>a172b69</code>)</th><th><code>params.py</code> = <code>arm_config.h</code> hiện tại</th></tr>
+      <tr><td>Độ cao vai</td><td class="num">SHOULDER_HEIGHT = 93,3 mm (ghi “TẠM”)</td><td class="num">H_SHOULDER = 94,25 mm</td></tr>
+      <tr><td>Cận dưới θ₂</td><td class="num">THETA2_MIN = 35°</td><td class="num">THETA2_LIM = 42,5°</td></tr>
+      <tr><td>Tầm φ − θ₂</td><td class="num">(−160° ; −70°)</td><td class="num">(−145° ; −60°)</td></tr>
+    </table></div>
+    <p>Bảng trên ghi ba chỗ firmware và mô phỏng <b>từng</b> lệch nhau. Ngày 12/11/2026 chỗ lệch này đã được xử lý bằng cách cho <code>params.py</code> làm nguồn duy nhất. Script <code>tools/export_arm_config.py</code> trong repo mô phỏng (commit <code>dd1d03c</code>) sinh lại toàn bộ <code>arm_config.h</code> (firmware commit <code>c27fc69</code>) và lệnh <code>--check</code> báo khi header đã cũ. Do đó firmware dùng đúng giá trị của <code>params.py</code>. Từ 2026-11-30 cận dưới θ₂ và φ được thay bằng số đo trên tay thật (28,2° và −57,1°) nên giá trị 42,5° ở cột bên phải chỉ còn là giá trị lịch sử của ngày 12/11.</p>
+  </div>
+  <p class="src"><b>Nguồn.</b> <code>results/sort/summary.txt</code> (dòng “z diem kep (thuc) = 78.9 mm”). Firmware <code>docs/hieu_chuan_lai.md</code>. Firmware <code>include/arm_config.h</code> (commit <code>a172b69</code> và <code>c27fc69</code>). Repo mô phỏng <code>tools/export_arm_config.py</code>. <code>README.md</code> mục 10 và 11. Tài liệu gốc mục 5 và 6. Chương 3 và Chương 5 của môn học.</p>
+  <label class="done"><input type="checkbox" id="d-b10" data-sec="b10"> Đã hiểu bài này</label>
+</section>
+
+<!-- ============================ ÔN TẬP ============================ -->
+<section class="blk" id="on">
+  <div class="blkhead"><span class="eyebrow">Ôn tập</span><h2>Mười câu tự kiểm tra</h2>
+  <p class="goal">Hãy trả lời thành lời hoặc ra giấy trước rồi mới mở đáp án. Việc tự nhớ lại giúp ghi nhớ lâu hơn đọc lại nhiều lần.</p></div>
+  <details><summary>1. Vì sao servo khuỷu đặt góc tuyệt đối φ? Hình bình hành nào tạo ra tính chất này?</summary><div class="ans"><p>Servo khuỷu nằm ở đế và quay tay quay OV. Hình bình hành O–V–T–E có OV = ET = 57 mm và VT = OE = 135 mm nên ET luôn song song với OV. Tay ngang chứa ET nên luôn cùng hướng với tay quay. Do đó góc servo chính là góc tuyệt đối của tay ngang.</p></div></details>
+  <details><summary>2. Vì sao chỉ cần ba biến khớp mà vẫn gắp được ở mọi chỗ trong vùng làm việc?</summary><div class="ans"><p>Hai hình bình hành O–F–A–E và E–C–Q–W giữ kẹp luôn nằm ngang. Hướng đã cố định nên chỉ còn ba tọa độ vị trí cần điều khiển và ba khớp là vừa đủ.</p></div></details>
+  <details><summary>3. Trong IK nếu c = cos γ = 1,05 thì chuyện gì xảy ra?</summary><div class="ans"><p>Không có góc nào có cos bằng 1,05. Cụ thể c &gt; 1 nghĩa là d &gt; L₂ + L₃ = 282 mm và điểm nằm ngoài tầm với nên IK báo lỗi.</p></div></details>
+  <details><summary>4. Vì sao IK của Mk2 có tối đa một nghiệm hợp lệ?</summary><div class="ans"><p>Định lý cosin cho hai nghiệm γ = ±arccos c. Nhưng giới hạn cơ khí φ − θ₂ ∈ [−145°; −60°] chỉ chứa góc âm nên chỉ nghiệm γ = −arccos c dùng được.</p></div></details>
+  <details><summary>5. Tính T của double-S cho L = 15 mm. Có đạt v_max không?</summary><div class="ans"><p>Không đạt v_max vì T_v = −0,05 &lt; 0. Tiếp theo T_a = 0,1281 s ≥ 2·T_j nên vẫn đạt a_max. Suy ra T = 0,2562 s và vận tốc đỉnh khoảng 117 mm/s.</p></div></details>
+  <details><summary>6. Khi nào dùng đoạn thẳng và khi nào dùng chuyển động khớp đồng bộ?</summary><div class="ans"><p>Đoạn thẳng dùng cho hạ và nhấc vì cần đi thẳng đứng để không quẹt nắp nhưng phải gọi IK mỗi 20 ms. Chuyển động khớp đồng bộ dùng cho đoạn đi xa vì nhẹ tính toán nhưng đường đi là đường cong nên phải kiểm tra khe hở riêng.</p></div></details>
+  <details><summary>7. Vì sao chuẩn hóa r = R/(R+G+B) thay vì dùng thẳng R và G?</summary><div class="ans"><p>Độ sáng đèn và khoảng cách làm R và G và B cùng tăng hoặc cùng giảm. Nhưng tỉ lệ giữa chúng chủ yếu phụ thuộc màu. Do đó chuẩn hóa giữ lại phần màu và bỏ phần độ sáng.</p></div></details>
+  <details><summary>8. Bỏ ngưỡng d_max thì vật lạ bị xếp vào đâu?</summary><div class="ans"><p>Vật lạ sẽ bị xếp vào lớp có tâm gần nhất và tức là bị bỏ nhầm vào một ngăn. Với mẫu vật lạ (76 ; 142 ; 155) trong Thí nghiệm 4 thì tâm gần nhất là lớp trắng ở khoảng cách khoảng 0,064. Khi có d_max thì khoảng cách này vượt ngưỡng 0,0241 và vật được xếp UNKNOWN.</p></div></details>
+  <details><summary>9. Đặt lệnh kẹp đúng bằng góc chạm 21,27° thì lực kẹp ra sao?</summary><div class="ans"><p>Theo mô hình P thì sai lệch gần bằng 0 nên servo gần như không sinh mô-men. Lực kẹp xấp xỉ 0 và nắp dễ tuột.</p></div></details>
+  <details><summary>10. Kết quả nào của mô phỏng có thể thay đổi trên robot thật và vì sao?</summary><div class="ans"><p>Tỉ lệ gắp và lực kẹp và độ trượt và độ võng và khe hở và thời gian chu trình có thể thay đổi. Lý do là chúng phụ thuộc servo thật và ma sát thật và độ rơ và khối lượng chi tiết in mà mô hình chỉ giả định. Phần toán gồm FK và IK và double-S và công thức phân loại thì không đổi.</p></div></details>
+</section>
+
+<!-- ============================ ĐÍNH CHÍNH ============================ -->
+<section class="blk" id="dinhchinh">
+  <div class="blkhead"><span class="eyebrow">Phụ lục A</span><h2>Đính chính so với bản “Học nhanh” trước</h2></div>
+  <div class="tbl"><table>
+    <tr><th>Bản trước ghi</th><th>Đã sửa thành</th><th>Căn cứ</th></tr>
+    <tr><td>Kiểm khứ hồi FK(IK(p)) = p với sai số 8,9×10⁻¹⁶ rad</td><td>IK(FK(q)) = q (sai số tính trên góc nên đơn vị là rad)</td><td>Tài liệu gốc mục 2.8</td></tr>
+    <tr><td>φ: −65° … 20° kèm “lệnh servo khuỷu thực tế −62,5° … 17,5°” và hình tương tác dùng −65° … 20°</td><td>Giới hạn hiệu dụng của φ là [−62,5°; 17,5°]. Đây là tầm của góc φ chứ không phải góc servo s₂. Hình tương tác đã dùng giới hạn hiệu dụng</td><td><code>phi_limits()</code> và <code>within_limits()</code> và <code>CTRL_ELBOW_DEG</code></td></tr>
+    <tr><td>Máy trạng thái: trạng thái Phân loại chỉ có nhánh NO_CAP và trạng thái Thả không có đoạn hạ thẳng</td><td>Thêm nhánh RED/GREEN/WHITE/UNKNOWN sang Gắp và tách đường thả vứt bỏ có đoạn hạ thẳng từ z = 99 xuống 66 mm</td><td><code>run_sort.py</code> nhánh <code>dest == "reject"</code></td></tr>
+    <tr><td>“Nhiễu giảm khoảng √5 lần”</td><td>Độ lệch chuẩn của nhiễu ngẫu nhiên độc lập giảm √5 ≈ 2,24 lần và sai số hệ thống không giảm</td><td>Tính chất của trung bình mẫu</td></tr>
+    <tr><td>“Servo luôn còn sai lệch 6,27°”</td><td>6,27° là sai lệch lúc chạm. Ở trạng thái giữ mô phỏng ghi góc ngón 20,30° nên sai lệch là 5,30° và chỉ dư 0,30° so với ngưỡng 5°</td><td><code>summary.txt</code> “kep 20.30 do” và <code>caps.csv</code> cột <code>grip_deg</code></td></tr>
+    <tr><td>Quy đổi qua 280 mm “chỉ đúng cho một khớp quay một mình”</td><td>Bổ sung điều kiện cánh tay dài đúng 280 mm</td><td>Tài liệu gốc mục 3.7</td></tr>
+    <tr><td>Thí nghiệm 1 chỉ là hình chiếu cạnh hai chiều và không có hình minh họa cho phần 3.2</td><td>Hình 3.1 ba chiều đặt ngay trong mục 3.2 với chú thích r_W và z_W và r và z và D_X và D_Z và D_Y và θ₁ và θ₂ và φ và x và y theo từng bước cùng khung thay số trực tiếp</td><td>Công thức <code>fk()</code> và <code>ik()</code> trong <code>mk2_kinematics.py</code></td></tr>
+    <tr><td>Bài 4 không có hình minh họa cho phần hình học của IK</td><td>Hình 4.1 ba chiều đặt ở mục 4.1 với chú thích ρ và r và D_Y và δ và θ₁ (Bước 1) và H và D_X và D_Z và r' và z' và d (Bước 2) và tam giác O–E–W và góc trong 180° − |γ| và γ và nghiệm khuỷu dưới E′ và biên tầm với (Bước 3) và α và β và θ₂ và φ (Bước 4) cùng khung thay số trực tiếp</td><td>Hàm <code>ik()</code> trong <code>mk2_kinematics.py</code></td></tr>
+    <tr><td>6.6 mô tả đồng bộ thời gian và chỉ ghi rằng vận tốc kẹp “có thể khác 150 mm/s”</td><td>Code đổi sang đồng bộ pha (một biên dạng σ(t) cho cả ba khớp) và giãn thời gian để kẹp không vượt 150 mm/s. Mục 9.3 và Bài 10 cập nhật số liệu chạy lại (chu trình 7,48 s và khe hở 44,8 mm và vận tốc kẹp lớn nhất 150,0 mm/s)</td><td>Repo mô phỏng commit <code>dd1d03c</code>: <code>run_sort.py</code> và <code>results/sort/summary.txt</code></td></tr>
+    <tr><td>10.2 ghi ba chỗ firmware và mô phỏng đang lệch nhau</td><td><code>arm_config.h</code> giờ được sinh tự động từ <code>params.py</code> nên ba chỗ lệch đã hết</td><td>Repo firmware commit <code>c27fc69</code> và <code>tools/export_arm_config.py</code></td></tr>
+    <tr><td>Bản 12/11: kệ 43 mm và điểm kẹp z = 59 mm, θ₂ ≥ 42,5° và φ ≥ −62,5° theo STL, góc servo giả định 90° và +1, mô hình màu 23/10 (C_empty 258, d_max 0,01248 theo 3σ, 99/100), quyết định gắp sau một phép đo</td><td>Kệ 65 mm và điểm kẹp z = 81 mm, vùng vứt bỏ r = 310 mm, θ₂ ≥ 28,2° và φ ≥ −57,1° đo trên tay thật (lệnh dừng ở 31° và −55,3°), lớp xung đo thật, mô hình màu 30/11 trên mặt bìa carton (C_empty 243, d_max = max(3σ, 0,5·D_min/2) = 0,0241, 100/100), cổng ổn định 3 phép đo. Bài 3, 4, 5, 7, 8, 9 và 10 và các hình tương tác đã dùng số mới</td><td>Repo mô phỏng commit <code>5d0e95a</code>, <code>32770e1</code> và <code>047691f</code>. Firmware commit <code>4340ebe</code>, <code>a184696</code> và <code>07889a8</code></td></tr>
+    <tr><td>Mẫu “Xanh lá” (120; 286; 186) và “Vật xanh dương” (90; 140; 300) là số minh họa</td><td>Thay bằng số đo thật trong <code>caps.csv</code>: nắp xanh lá (124; 295; 193) và vật lạ (96; 182; 217)</td><td><code>results/sort/caps.csv</code></td></tr>
+  </table></div>
+  <p>Tài liệu gốc “co_so_ly_thuyet_tay_may_mk2” từng có hai chỗ tương tự và nay đã được sửa. Mục 2.6 nay ghi ba tầm <code>CTRL_BASE_DEG</code> = (−90; 90) và <code>CTRL_SHOULDER_DEG</code> = (−59; 40) và <code>CTRL_ELBOW_DEG</code> = (−55,3; 17,5). Mục 4.4 ghi sai lệch 5,29° ở trạng thái giữ.</p>
+</section>
+
+<!-- ============================ KÝ HIỆU & NGUỒN ============================ -->
+<details id="kyhieu"><summary>Phụ lục B: Ký hiệu và bản đồ code</summary>
+  <div class="ans">
+  <div class="tbl"><table>
+    <tr><th>Ký hiệu</th><th>Ý nghĩa</th><th>Giá trị</th></tr>
+    <tr><td class="num">θ₁</td><td>Góc đế quanh trục đứng (0 khi tay hướng theo +x)</td><td class="num">biến</td></tr>
+    <tr><td class="num">θ₂</td><td>Góc tuyệt đối của cánh tay chính</td><td class="num">biến</td></tr>
+    <tr><td class="num">φ</td><td>Góc tuyệt đối của tay ngang</td><td class="num">biến</td></tr>
+    <tr><td class="num">γ = φ − θ₂</td><td>Góc tương đối tại khuỷu</td><td class="num">biến</td></tr>
+    <tr><td class="num">L₂ ; L₃</td><td>Chiều dài cánh tay chính ; tay ngang</td><td class="num">135 ; 147 mm</td></tr>
+    <tr><td class="num">H</td><td>Độ cao vai (suy từ STL)</td><td class="num">94,25 mm</td></tr>
+    <tr><td class="num">D_X ; D_Z ; D_Y</td><td>Độ lệch tâm nắp so với cổ tay W</td><td class="num">110 ; 0,5 ; 0,48 mm</td></tr>
+    <tr><td class="num">g_b</td><td>Tỉ số truyền bánh răng đế</td><td class="num">2,0</td></tr>
+    <tr><td class="num">T_s</td><td>Chu kỳ lệnh servo</td><td class="num">20 ms</td></tr>
+  </table></div>
+  <div class="tbl"><table>
+    <tr><th>Khối</th><th>File và hàm</th></tr>
+    <tr><td>FK và IK và Jacobian</td><td><code>mk2_kinematics.py</code>: fk và ik và within_limits và phi_limits và to_servo và jacobian</td></tr>
+    <tr><td>Double-S</td><td><code>trajectories.py</code>: ruckig_1d và <code>run_sort.py</code>: joint_move và tool_peaks và line_move</td></tr>
+    <tr><td>Các điểm của chu trình</td><td><code>sort_scene.py</code>: task_points</td></tr>
+    <tr><td>Phân loại màu</td><td><code>color_sim.py</code>: classify (bản Python của firmware)</td></tr>
+    <tr><td>Chu trình</td><td><code>run_sort.py</code>: wait_for_cap và vòng lặp chính</td></tr>
+    <tr><td>Tham số</td><td><code>params.py</code> (nguồn duy nhất)</td></tr>
+    <tr><td>Tham số cho firmware</td><td><code>tools/export_arm_config.py</code> sinh <code>include/arm_config.h</code></td></tr>
+  </table></div>
+  </div></details>
+
+<section class="blk" id="nguon">
+  <div class="blkhead"><span class="eyebrow">Phụ lục C</span><h2>Nguồn tham khảo</h2></div>
+  <ol class="plain">
+    <li>Repo mô phỏng <a href="https://github.com/NithanNguyen/eezybot_mk2_sim" target="_blank" rel="noopener">NithanNguyen/eezybot_mk2_sim</a> (commit <code>047691f</code>): <code>mk2_kinematics.py</code> và <code>params.py</code> và <code>trajectories.py</code> và <code>run_sort.py</code> và <code>sort_scene.py</code> và <code>tools/export_arm_config.py</code> và <code>color_sim.py</code> và <code>results/sort/summary.txt</code> và <code>results/sort/caps.csv</code> và <code>README.md</code>.</li>
+    <li>Repo firmware <a href="https://github.com/NithanNguyen/eezybot_mk2_robot" target="_blank" rel="noopener">NithanNguyen/eezybot_mk2_robot</a> (commit <code>72c6216</code>): <code>include/arm_config.h</code> (sinh từ <code>params.py</code>) và <code>lib/ColorClassifier/ColorMath.h</code> và <code>src/robot/sorter.cpp</code> và <code>tools/colorcal/colorcal.py</code> và <code>data/color/</code> và <code>reports/color/report.md</code> và <code>docs/hieu_chuan_lai.md</code> và <code>docs/chay_lan_dau.md</code>.</li>
+    <li>Tài liệu “Cơ sở lý thuyết tay máy EEZYbotARM Mk2” (<code>co_so_ly_thuyet_tay_may_mk2.md</code> trong Project). Các phép kiểm chứng số DH và khứ hồi IK được trích từ tài liệu này.</li>
+    <li>Bài giảng môn Điều khiển tự động: Chương 1 slide 20 và 21 (vòng kín) và Chương 3 slide 48 và Chương 5 slide 9 và 10 (sai số xác lập của khâu P).</li>
+    <li>J. J. Craig (2005). <i>Introduction to Robotics: Mechanics and Control</i>, 3rd ed. Pearson Prentice Hall.</li>
+    <li>K. M. Lynch và F. C. Park (2017). <i>Modern Robotics: Mechanics, Planning, and Control</i>. Cambridge University Press. Bản PDF miễn phí tại <a href="http://modernrobotics.org" target="_blank" rel="noopener">modernrobotics.org</a>.</li>
+    <li>L. Biagiotti và C. Melchiorri (2008). <i>Trajectory Planning for Automatic Machines and Robots</i>. Springer.</li>
+    <li>L. Berscheid và T. Kröger (2021). <i>Jerk-limited Real-time Trajectory Generation with Arbitrary Target States</i>. Robotics: Science and Systems XVII. DOI <a href="https://doi.org/10.15607/RSS.2021.XVII.015" target="_blank" rel="noopener">10.15607/RSS.2021.XVII.015</a>.</li>
+    <li>daGHIZmo. <i>EEZYbotARM Mk2</i>. <a href="https://www.thingiverse.com/thing:1454048" target="_blank" rel="noopener">Thingiverse thing:1454048</a>.</li>
+    <li>TowerPro. <i>MG996R</i>. <a href="https://towerpro.com.tw/product/mg996r/" target="_blank" rel="noopener">towerpro.com.tw/product/mg996r</a>.</li>
+  </ol>
+  <p class="foot">Số chương của các sách được ghi theo cấu trúc quen thuộc của các ấn bản trên và chưa được mở lại để đối chiếu khi soạn bài giảng. Bạn nên kiểm tra lại số chương trước khi trích dẫn vào báo cáo.</p>
+</section>
+
+</div>
+
+<script id="mathlib">
+var M = (function(){
+  var L2=135,L3=147,H=94.25,DX=110,DZ=0.5,DY=0.48,D=180/Math.PI;
+  // Giới hạn hiệu dụng (params.py 2026-11-30): θ₂ = giao(THETA2_LIM [28.2,125], 90 + CTRL_SHOULDER_DEG [31,130]) = [31, 125];
+  // φ = giao(PHI_LIM [-57.1,20], CTRL_ELBOW_DEG [-55.3,17.5]) = [-55.3, 17.5] (mk2_kinematics.phi_limits)
+  var LIM={t2:[31,125],ph:[-55.3,17.5],rel:[-145,-60]};
+  // Lớp xung đo thật (params.py mục 4): u = u_home + k·(q − q_home), q_home = (0, 90, 0)
+  var PH=[1486.7,1368.9,1480.5],PK=[-24.2054,-10.6931,11.3990];
+  function pulse(t1,t2,ph){return [PH[0]+PK[0]*t1,PH[1]+PK[1]*(t2-90),PH[2]+PK[2]*ph];}
+  function fkPlane(t2d,phd){var t2=t2d/D,p=phd/D;
+    var O=[0,H],E=[L2*Math.cos(t2),H+L2*Math.sin(t2)],W=[E[0]+L3*Math.cos(p),E[1]+L3*Math.sin(p)];
+    var u=[Math.cos(p),Math.sin(p)];
+    return {O:O,E:E,W:W,V:[-57*u[0],H-57*u[1]],T:[E[0]-57*u[0],E[1]-57*u[1]],P:[W[0]+DX,W[1]+DZ]};}
+  function limits(t2,ph){var bad=[];
+    if(t2<LIM.t2[0]||t2>LIM.t2[1])bad.push("θ₂");
+    if(ph<LIM.ph[0]||ph>LIM.ph[1])bad.push("φ");
+    var r=ph-t2; if(r<LIM.rel[0]||r>LIM.rel[1])bad.push("φ−θ₂");
+    var m=Math.min(t2-LIM.t2[0],LIM.t2[1]-t2,ph-LIM.ph[0],LIM.ph[1]-ph,r-LIM.rel[0],LIM.rel[1]-r);
+    return {bad:bad,margin:m};}
+  function ikPlane(r,z){
+    var rp=r-DX,zp=z-H-DZ,d=Math.hypot(rp,zp),c=(d*d-L2*L2-L3*L3)/(2*L2*L3);
+    var o={rp:rp,zp:zp,d:d,c:c};
+    if(Math.abs(c)>1){o.err=c>1?"quá xa, d > L₂ + L₃":"quá gần, d < |L₂ − L₃|";return o;}
+    var g=-Math.acos(c),a=Math.atan2(zp,rp),b=Math.atan2(L3*Math.sin(g),L2+L3*Math.cos(g));
+    o.g=g*D;o.a=a*D;o.b=b*D;o.t2=(a-b)*D;o.ph=o.t2+o.g;return o;}
+  function rFromXY(x,y){return Math.sqrt(x*x+y*y-DY*DY);}
+  // FK 3D (độ, mm). ex = hệ số phóng đại D_Y và D_Z chỉ dùng để VẼ; x, y, z, r, rW, zW luôn là giá trị thật.
+  function fk3(t1d,t2d,phd,ex){ex=ex||1;var t1=t1d/D,t2=t2d/D,p=phd/D;
+    var u=[Math.cos(t1),Math.sin(t1),0],v=[-Math.sin(t1),Math.cos(t1),0];
+    var rW=L2*Math.cos(t2)+L3*Math.cos(p),zW=H+L2*Math.sin(t2)+L3*Math.sin(p),r=rW+DX,z=zW+DZ;
+    var x=r*Math.cos(t1)-DY*Math.sin(t1),y=r*Math.sin(t1)+DY*Math.cos(t1);
+    function at(rr,zz,yy){yy=yy||0;return [rr*u[0]+yy*v[0],rr*u[1]+yy*v[1],zz];}
+    var Er=L2*Math.cos(t2),Ez=H+L2*Math.sin(t2),cu=Math.cos(p),su=Math.sin(p);
+    return {u:u,v:v,rW:rW,zW:zW,r:r,z:z,x:x,y:y,dyDraw:DY*ex,
+      O:at(0,H),E:at(Er,Ez),W:at(rW,zW),V:at(-57*cu,H-57*su),T:at(Er-57*cu,Ez-57*su),
+      A:at(rW+DX,zW),Pp:at(rW+DX,zW+DZ*ex),P:at(rW+DX,zW+DZ*ex,DY*ex)};}
+  // IK 3D theo đúng 4 bước của mk2_kinematics.ik()
+  function ik3(x,y,z){var rho2=x*x+y*y;if(rho2<=DY*DY)return {err:"điểm quá gần trục đế"};
+    var r=Math.sqrt(rho2-DY*DY),o=ikPlane(r,z);o.r=r;o.t1=(Math.atan2(y,x)-Math.atan2(DY,r))*D;return o;}
+  function limits3(t1,t2,ph){var l=limits(t2,ph);if(t1<-45||t1>45)l.bad.unshift("θ₁");l.margin=Math.min(l.margin,t1+45,45-t1);return l;}
+  function dsTimes(L,v,a,j){v=v||150;a=a||1500;j=j||30000;
+    var Tj=a/j,Ta=Tj+v/a,Tv=L/v-Ta,cs=1;
+    if(Tv<0){cs=2;Tv=0;Ta=Tj/2+Math.sqrt(Tj*Tj/4+L/a);
+      if(Ta<2*Tj){cs=3;Tj=Math.cbrt(L/(2*j));Ta=2*Tj;}}
+    return {Tj:Tj,Ta:Ta,Tv:Tv,T:2*Ta+Tv,cs:cs,j:j};}
+  function dsSample(L,n){var p=dsTimes(L),Tj=p.Tj,Ta=p.Ta,Tv=p.Tv,T=p.T,j=p.j;
+    function jerk(t){ if(t<Tj)return j; if(t<Ta-Tj)return 0; if(t<Ta)return -j;
+      if(t<Ta+Tv)return 0; var u=t-Ta-Tv; if(u<Tj)return -j; if(u<Ta-Tj)return 0; if(u<Ta)return j; return 0;}
+    var dt=T/20000,s=0,v=0,a=0,out=[],every=Math.max(1,Math.round(20000/n)),vmax=0,amax=0;
+    for(var i=0;i<=20000;i++){var t=i*dt,jj=jerk(t+dt/2);
+      if(i%every===0)out.push({t:t,s:s,v:v,a:a,j:jerk(t)});
+      s+=v*dt+a*dt*dt/2+jj*dt*dt*dt/6; v+=a*dt+jj*dt*dt/2; a+=jj*dt;
+      vmax=Math.max(vmax,v);amax=Math.max(amax,a);}
+    p.samples=out;p.sEnd=s;p.vEnd=v;p.vmax=vmax;p.amax=amax;return p;}
+  var CENT={GREEN:[0.2068,0.4558],RED:[0.3813,0.3178],WHITE:[0.2674,0.3808]},DMAX=0.0241;
+  function classify(R,G,B){var S=R+G+B,r=R/S,g=G/S,best=null,bd=1e9,ds={};
+    for(var k in CENT){var d=Math.hypot(r-CENT[k][0],g-CENT[k][1]);ds[k]=d;if(d<bd){bd=d;best=k;}}
+    return {r:r,g:g,ds:ds,nearest:best,dmin:bd,label:bd>DMAX?"UNKNOWN":best};}
+  return {L2:L2,L3:L3,H:H,DX:DX,DZ:DZ,DY:DY,LIM:LIM,pulse:pulse,fkPlane:fkPlane,limits:limits,limits3:limits3,ikPlane:ikPlane,ik3:ik3,fk3:fk3,rFromXY:rFromXY,
+    dsTimes:dsTimes,dsSample:dsSample,classify:classify,CENT:CENT,DMAX:DMAX};
+})();
+if(typeof module!=="undefined")module.exports=M;
+</script>
+
+<script>
+(function(){
+if(typeof document==="undefined")return;
+var NS="http://www.w3.org/2000/svg";
+function el(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function $(id){return document.getElementById(id);}
+function f(x,d){return x.toFixed(d===undefined?2:d).replace(".",",");}
+function cssv(n){return "var(--"+n+")";}
+
+/* ---------- cánh tay 3D (Hình 3.1) ---------- */
+var D2R=Math.PI/180,EXF=30,svg3=$("arm");
+var S3={mode:"FK",q:{t1:0,t2:90,ph:0},step:"1",view:"persp",az:-55,el:24,s:0.82,c:[150,-10,120],zoom:1,ex:true,lay:true,ik:null,VW:640,VH:460};
+var PV={persp:{az:-55,el:24,s:0.82,c:[150,-10,120]},top:{az:180,el:90,s:0.85,c:[170,0,0]},side:{s:1.05}};
+var VW=640,VH=460,cam=null,G={};
+function add(a,b){return [a[0]+b[0],a[1]+b[1],a[2]+b[2]];}
+function sub(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+function mul(a,k){return [a[0]*k,a[1]*k,a[2]*k];}
+function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function nrm(a){var l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];}
+function gnd(p){return [p[0],p[1],0];}
+function par(x,d){return x<0?"("+f(x,d)+")":f(x,d);}
+function setCam(S){S=S||S3;VW=S.VW;VH=S.VH;var a=S.az*D2R,e=S.el*D2R;
+  cam={R:[-Math.sin(a),Math.cos(a),0],U:[-Math.sin(e)*Math.cos(a),-Math.sin(e)*Math.sin(a),Math.cos(e)],
+       k:S.s*S.zoom*Math.min(VW/640,VH/460),c:S.c};}
+function layers(svg){svg.innerHTML="";G={};["grid","plane","link","ann","pts","txt"].forEach(function(n){G[n]=el("g",{},svg);});}
+function P2(p){var q=sub(p,cam.c);return [VW/2+cam.k*dot(q,cam.R),VH/2-cam.k*dot(q,cam.U)];}
+function fx(n){return n.toFixed(1);}
+/* nhãn có chỉ số dưới: "r_W" → r + W nhỏ thấp hơn */
+function setLabel(t,s){t.textContent="";var re=/_([A-Za-z0-9′]+)/g,last=0,m;
+  while((m=re.exec(s))){if(m.index>last)t.appendChild(document.createTextNode(s.slice(last,m.index)));
+    var a=document.createElementNS(NS,"tspan");a.setAttribute("dy","3.5");a.setAttribute("font-size","0.78em");a.textContent=m[1];t.appendChild(a);
+    var b=document.createElementNS(NS,"tspan");b.setAttribute("dy","-3.5");b.textContent="​";t.appendChild(b);last=re.lastIndex;}
+  if(last<s.length)t.appendChild(document.createTextNode(s.slice(last)));}
+function seg(a,b,col,w,dash,layer){var A=P2(a),B=P2(b),o={x1:fx(A[0]),y1:fx(A[1]),x2:fx(B[0]),y2:fx(B[1]),stroke:col,"stroke-width":w||1,"stroke-linecap":"round"};
+  if(dash)o["stroke-dasharray"]=dash;return el("line",o,G[layer||"ann"]);}
+function poly(pts,attrs,layer){attrs.points=pts.map(function(p){var q=P2(p);return fx(q[0])+","+fx(q[1]);}).join(" ");
+  return el(attrs.fill&&attrs.fill!=="none"?"polygon":"polyline",attrs,G[layer||"ann"]);}
+function lab(p,s,col,dx,dy,anchor,cls){var q=P2(p),t=el("text",{x:fx(q[0]+(dx||0)),y:fx(q[1]+(dy||0)),"text-anchor":anchor||"middle","class":cls||"lb"},G.txt);
+  t.style.fill=col;setLabel(t,s);return t;}
+function head(p,q,col){var dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy);if(L<0.4)return;dx/=L;dy/=L;var s=7;
+  el("polygon",{points:[[q[0],q[1]],[q[0]-dx*s-dy*s*0.5,q[1]-dy*s+dx*s*0.5],[q[0]-dx*s+dy*s*0.5,q[1]-dy*s-dx*s*0.5]].map(function(r){return fx(r[0])+","+fx(r[1]);}).join(" "),fill:col},G.ann);}
+/* đường kích thước: vạch hai đầu và nhãn lệch về một phía (side +1 = dưới/phải, −1 = trên/trái trên màn hình) */
+function dim(a,b,s,col,side,off3,force){var a2=off3?add(a,off3):a,b2=off3?add(b,off3):b;
+  if(off3){seg(a,a2,col,0.8,"2 3");seg(b,b2,col,0.8,"2 3");}
+  var A=P2(a2),B=P2(b2),dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy),nx=0,ny=1;
+  if(L>=1.5){seg(a2,b2,col,1.8);var ux=dx/L,uy=dy/L;
+    if(Math.abs(uy)>Math.abs(ux)){if(uy>0){ux=-ux;uy=-uy;}}else if(ux<0){ux=-ux;uy=-uy;}
+    nx=-uy;ny=ux;
+    [A,B].forEach(function(P){el("line",{x1:fx(P[0]+nx*5),y1:fx(P[1]+ny*5),x2:fx(P[0]-nx*5),y2:fx(P[1]-ny*5),stroke:col,"stroke-width":1.5},G.ann);});}
+  if(!s||(L<1.5&&!force))return;var sd=side||1,mx=(A[0]+B[0])/2+nx*sd*13,my=(A[1]+B[1])/2+ny*sd*13+4;
+  var anc=Math.abs(nx)>0.6?(nx*sd>0?"start":"end"):"middle";
+  var t=el("text",{x:fx(mx),y:fx(my),"text-anchor":anc,"class":"lb"},G.txt);t.style.fill=col;setLabel(t,s);}
+/* cung góc từ vector a sang vector b quanh tâm c */
+function arc(c,a,b,rad,col,s,lr){a=nrm(a);b=nrm(b);var cs=Math.max(-1,Math.min(1,dot(a,b))),ang=Math.acos(cs),lp,R2=lr||rad*1.5;
+  if(ang>0.012){var n=nrm(sub(b,mul(a,cs))),pts=[];
+    for(var i=0;i<=28;i++){var t=ang*i/28;pts.push(add(c,add(mul(a,rad*Math.cos(t)),mul(n,rad*Math.sin(t)))));}
+    poly(pts,{fill:"none",stroke:col,"stroke-width":2});head(P2(pts[26]),P2(pts[28]),col);
+    lp=add(c,add(mul(a,R2*Math.cos(ang/2)),mul(n,R2*Math.sin(ang/2))));}
+  else lp=add(c,mul(a,R2));
+  lab(lp,s,col,0,4);}
+function arrow3(o,vec,s,col){var b=add(o,vec);seg(o,b,col,1.8);head(P2(add(o,mul(vec,0.85))),P2(b),col);lab(add(o,mul(vec,1.25)),s,col,0,4);}
+function boxRT(er,et,r0,r1,t0,t1,h,col,dash){col=cssv("line");function C(r,t,z){return add(add(mul(er,r),mul(et,t)),[0,0,z]);}
+  var zs=h>0?[0,h]:[0];zs.forEach(function(z){poly([C(r0,t0,z),C(r1,t0,z),C(r1,t1,z),C(r0,t1,z),C(r0,t0,z)],{fill:"none",stroke:col,"stroke-width":0.9,"stroke-dasharray":dash||""},"grid");});
+  if(h>0)[[r0,t0],[r1,t0],[r1,t1],[r0,t1]].forEach(function(p){seg(C(p[0],p[1],0),C(p[0],p[1],h),col,0.9,dash,"grid");});
+  return C;}
+function jpt(p,name,dx,dy,fill,r){var q=P2(p);el("circle",{cx:fx(q[0]),cy:fx(q[1]),r:r||4,fill:fill||cssv("paper"),stroke:cssv("ink"),"stroke-width":1.5},G.pts);
+  if(name){var t=el("text",{x:fx(q[0]+(dx==null?8:dx)),y:fx(q[1]+(dy==null?-8:dy)),"class":"pt"},G.txt);setLabel(t,name);}}
+
+function ground(S,u){var O0=[0,0,0],C1=cssv("accent"),INK=cssv("ink"),MU=cssv("muted"),LN=cssv("line");
+  /* mặt bàn và trục */
+  for(var gx=-50;gx<=400;gx+=50)seg([gx,-200,0],[gx,200,0],LN,0.6,null,"grid");
+  for(var gy=-200;gy<=200;gy+=50)seg([-50,gy,0],[400,gy,0],LN,0.6,null,"grid");
+  if(S.lay){var sideV=S.view==="side";G.grid.setAttribute("opacity","1");
+    boxRT([1,0,0],[0,1,0],249,309,-30,30,65,MU);if(!sideV)lab([279,-30,65],"kệ cảm biến",MU,0,-8,"middle","lb sm");
+    var b=-30*D2R,er=[Math.cos(b),Math.sin(b),0],et=[-Math.sin(b),Math.cos(b),0];
+    var Cb=boxRT(er,et,177.5,354.5,-33,33,50,MU);[237,295].forEach(function(r){seg(Cb(r,-33,50),Cb(r,33,50),MU,0.9,null,"grid");});
+    if(!sideV)lab(Cb(354.5,-33,50),"hộp 3 ngăn",MU,0,-8,"middle","lb sm");
+    var a=30*D2R,er2=[Math.cos(a),Math.sin(a),0],et2=[-Math.sin(a),Math.cos(a),0];
+    var Cr=boxRT(er2,et2,270,350,-40,40,0,MU,"4 3");if(!sideV)lab(Cr(350,0,0),"vùng vứt bỏ",MU,0,14,"middle","lb sm");}
+  var disk=[];for(var i=0;i<=36;i++){var t=i/36*2*Math.PI;disk.push([45*Math.cos(t),45*Math.sin(t),0]);}
+  poly(disk,{fill:cssv("bg"),stroke:MU,"stroke-width":0.9},"grid");
+  seg(O0,[400,0,0],INK,1.3,null,"grid");lab([418,0,0],"x",INK,0,4);
+  seg([0,-210,0],O0,LN,1,"3 3","grid");seg(O0,[0,210,0],INK,1.3,null,"grid");lab([0,226,0],"y",INK,0,4);
+  seg(O0,[0,0,330],INK,1.3,null,"grid");if(S.el<80)lab([0,0,345],"z (trục đế)",INK,0,0);else lab(O0,"z (trục đế) hướng ra phía bạn",INK,-14,-14,"end","lb sm");
+  /* mặt phẳng cánh tay */
+  poly([O0,mul(u,400),add(mul(u,400),[0,0,330]),[0,0,330]],{fill:cssv("accent-soft"),"fill-opacity":0.45,stroke:C1,"stroke-width":0.7,"stroke-dasharray":"4 4"},"plane");
+  lab(add(mul(u,392),[0,0,316]),"mặt phẳng cánh tay",C1,0,0,"end","lb sm");
+}
+function drawArm(g){var u=g.u,v=g.v,C1=cssv("accent"),INK=cssv("ink"),MU=cssv("muted"),OK=cssv("ok");
+  /* khâu */
+  poly([g.O,g.V,g.T,g.E],{fill:cssv("accent-soft"),"fill-opacity":0.9,stroke:C1,"stroke-width":1,"stroke-dasharray":"3 3"},"link");
+  seg(g.V,g.T,MU,3,null,"link");seg(g.O,g.V,C1,4.5,null,"link");
+  seg(g.O,g.E,INK,6.5,null,"link");seg(g.T,g.W,INK,6.5,null,"link");
+  seg(g.W,g.A,OK,5,null,"link");seg(g.A,g.Pp,OK,2,null,"link");seg(g.Pp,g.P,OK,2,null,"link");
+  [-15,15].forEach(function(s){var a0=add(g.P,mul(v,s));seg(add(a0,mul(u,-26)),add(a0,mul(u,6)),OK,2.5,null,"link");});
+}
+function draw3(){
+  var q=S3.q,ex=S3.ex?EXF:1,g=M.fk3(q.t1,q.t2,q.ph,ex),u=g.u,v=g.v,O0=[0,0,0];
+  if(S3.view==="side"){S3.az=q.t1-90;S3.el=0;S3.s=PV.side.s;S3.c=add(mul(u,150),[0,0,135]);}
+  setCam(S3);layers(svg3);
+  var C1=cssv("accent"),C2=cssv("warn"),C3=cssv("def"),INK=cssv("ink"),MU=cssv("muted"),LN=cssv("line"),OK=cssv("ok");
+  var on=function(k){return S3.step==="all"||S3.step===k;};
+  ground(S3,u);
+  drawArm(g);
+  /* Bước 1 */
+  var L2c=M.L2*Math.cos(q.t2*D2R),L2s=M.L2*Math.sin(q.t2*D2R),L3c=M.L3*Math.cos(q.ph*D2R),L3s=M.L3*Math.sin(q.ph*D2R);
+  var Eg=gnd(g.E),Wg=gnd(g.W);
+  if(on("1")){
+    seg(g.O,add(g.O,mul(u,80)),C1,1,"4 3");arc(g.O,u,sub(g.E,g.O),34,C1,"θ₂ = "+f(q.t2,1)+"°");
+    seg(g.E,add(g.E,mul(u,80)),C1,1,"4 3");arc(g.E,u,sub(g.W,g.E),46,C1,"φ = "+f(q.ph,1)+"°");
+    var mOE=mul(add(g.O,g.E),0.5),mEW=mul(add(g.E,g.W),0.5);
+    lab(mOE,"L₂ = 135",C1,-12,0,"end");lab(mEW,"L₃ = 147",C1,10,-8,"start");
+    var K1=add(g.O,mul(u,L2c)),K2=add(g.E,mul(u,L3c));
+    seg(K1,g.E,C1,0.8,"2 3");seg(K2,g.W,C1,0.8,"2 3");
+    dim(g.O,K1,"L₂·cosθ₂ = "+f(L2c,1),C1,1);
+    dim(K1,g.E,"L₂·sinθ₂ = "+f(L2s,1),C1,-1);
+    dim(g.E,K2,"L₃·cosφ = "+f(L3c,1),C1,-1);
+    dim(K2,g.W,"L₃·sinφ = "+f(L3s,1),C1,1);
+    dim(O0,g.O,"H = 94,25",C1,-1);
+    seg(g.W,Wg,C1,0.8,"2 3");
+    dim(O0,Wg,"r_W = "+f(g.rW,1)+" mm",C1,1,[0,0,-34]);
+    dim(Wg,g.W,"z_W = "+f(g.zW,1)+" mm",C1,1,mul(u,32));}
+  /* Bước 2 */
+  var Ppg=gnd(g.Pp),Pg=gnd(g.P);
+  if(on("2")){
+    dim(g.W,g.A,"D_X = 110",C2,-1);
+    dim(g.A,g.Pp,"D_Z = 0,5"+(S3.ex?" (vẽ ×30)":""),C2,1,null,true);
+    seg(g.Pp,Ppg,C2,0.8,"2 3");
+    dim(O0,Ppg,"r = r_W + D_X = "+f(g.r,1)+" mm",C2,1,[0,0,S3.step==="all"?-70:-34]);
+    dim(Ppg,g.Pp,"z = z_W + D_Z = "+f(g.z,1)+" mm",C2,1,mul(u,26));}
+  /* Bước 3 */
+  if(on("3")){
+    arc(O0,[1,0,0],u,85,C3,"θ₁ = "+f(q.t1,1)+"°",122);
+    arrow3(O0,mul(u,55),"u",C3);arrow3(O0,mul(v,55),"v",C3);
+    seg(O0,Ppg,C3,1.2,"5 3");
+    dim(O0,Ppg,"r = "+f(g.r,1),C3,-1,null,true);
+    dim(Ppg,Pg,"D_Y = 0,48"+(S3.ex?" (vẽ ×30)":""),C3,1,null,true);
+    var sg=g.dyDraw>=0?1:-1,k1=add(Ppg,mul(u,-9));
+    poly([k1,add(k1,mul(v,9*sg)),add(Ppg,mul(v,9*sg))],{fill:"none",stroke:C3,"stroke-width":1.2});
+    seg(g.P,Pg,C3,0.8,"2 3");
+    seg(Pg,[Pg[0],0,0],C3,0.8,"2 3");seg(Pg,[0,Pg[1],0],C3,0.8,"2 3");
+    dim(O0,[Pg[0],0,0],"x = "+f(g.x,2),C3,1,[0,Pg[1]>=0?-24:24,0]);
+    dim(O0,[0,Pg[1],0],"y = "+f(g.y,2),C3,-1,[-24,0,0]);
+    dim(Pg,g.P,"z = "+f(g.z,2),C3,1);}
+  /* điểm */
+  jpt(O0,"O₀",-12,18);jpt(g.O,"O",-16,-6);jpt(g.E,"E",8,-10);jpt(g.W,"W",-6,-12);
+  jpt(g.V,"V",-16,4,null,3);jpt(g.T,"T",-16,4,null,3);
+  if(on("2")||on("3"))jpt(g.Pp,"P′",8,16,null,3);
+  jpt(g.P,"P (tâm nắp)",10,-10,OK,4.5);
+  if(S3.mode==="IK"&&S3.ik&&S3.ik.err){var tg=[+$("sX").value,+$("sY").value,+$("sZ").value],T=P2(tg),BAD=cssv("bad");
+    el("line",{x1:T[0]-8,y1:T[1]-8,x2:T[0]+8,y2:T[1]+8,stroke:BAD,"stroke-width":2.5},G.pts);
+    el("line",{x1:T[0]-8,y1:T[1]+8,x2:T[0]+8,y2:T[1]-8,stroke:BAD,"stroke-width":2.5},G.pts);
+    lab(tg,"điểm đích",BAD,12,4,"start");}
+  /* khung tính toán, chip, bảng số */
+  stepBox(g,q,L2c,L2s,L3c,L3s);
+  var lim=M.limits3(q.t1,q.t2,q.ph),chip=$("lim");
+  if(S3.ik&&S3.ik.err){chip.className="chip bad";chip.textContent="Không có nghiệm IK: "+S3.ik.err+". Hình giữ tư thế trước đó";}
+  else if(lim.bad.length){chip.className="chip bad";chip.textContent="Vượt giới hạn: "+lim.bad.join(", ");}
+  else if(lim.margin<3){chip.className="chip warn";chip.textContent="Trong giới hạn nhưng chỉ còn dự trữ "+f(lim.margin,1)+"°";}
+  else{chip.className="chip ok";chip.textContent="Trong giới hạn với dự trữ "+f(lim.margin,1)+"°";}
+  var rows=[["θ₁",f(q.t1,2)+"°"],["θ₂",f(q.t2,2)+"°"],["φ",f(q.ph,2)+"°"],["γ = φ − θ₂",f(q.ph-q.t2,2)+"°"],
+    ["x",f(g.x,2)+" mm"],["y",f(g.y,2)+" mm"],["z",f(g.z,2)+" mm"],
+    ["servo đế s₀",f(90+2*q.t1,2)+"°"],["servo vai s₁",f(q.t2,2)+"°"],["servo khuỷu s₂",f(90+q.ph,2)+"°"],
+    ["xung J1 / J2 / J3",M.pulse(q.t1,q.t2,q.ph).map(function(u){return f(u,1);}).join(" / ")+" µs"]];
+  $("armRead").innerHTML=rows.map(function(r){return "<div><span>"+r[0]+"</span><span>"+r[1]+"</span></div>";}).join("");
+  $("oT1").textContent=f(q.t1,1)+"°";$("oT2").textContent=f(q.t2,1)+"°";$("oPh").textContent=f(q.ph,1)+"°";
+  if(S3.mode==="FK"){$("sX").value=g.x;$("sY").value=g.y;$("sZ").value=g.z;}
+  var xs=S3.mode==="FK"?[g.x,g.y,g.z]:[+$("sX").value,+$("sY").value,+$("sZ").value];
+  $("oX").textContent=f(xs[0],1)+" mm";$("oY").textContent=f(xs[1],2)+" mm";$("oZ").textContent=f(xs[2],1)+" mm";
+}
+function stepBox(g,q,L2c,L2s,L3c,L3s){var A=[],c1=Math.cos(q.t1*D2R),s1=Math.sin(q.t1*D2R),one=S3.step!=="all";
+  if(S3.step==="1"||!one){if(one)A.push("Góc nhìn nên dùng: Vuông góc mặt phẳng cánh tay","");
+    A.push("Bước 1 · Tâm cổ tay W trong mặt phẳng cánh tay",
+    "r_W = L₂·cos θ₂ + L₃·cos φ",
+    "    = 135·cos("+f(q.t2,2)+"°) + 147·cos("+f(q.ph,2)+"°)",
+    "    = "+par(L2c)+" + "+par(L3c)+" = "+f(g.rW)+" mm",
+    "z_W = H + L₂·sin θ₂ + L₃·sin φ",
+    "    = 94,25 + 135·sin("+f(q.t2,2)+"°) + 147·sin("+f(q.ph,2)+"°)",
+    "    = 94,25 + "+par(L2s)+" + "+par(L3s)+" = "+f(g.zW)+" mm");}
+  if(S3.step==="2"||!one){if(one)A.push("Góc nhìn nên dùng: Vuông góc mặt phẳng cánh tay","");else A.push("");
+    A.push("Bước 2 · Cộng độ lệch kẹp (kẹp luôn nằm ngang)",
+    "r = r_W + D_X = "+f(g.rW)+" + 110,00 = "+f(g.r)+" mm",
+    "z = z_W + D_Z = "+f(g.zW)+" + 0,50 = "+f(g.z)+" mm",
+    "→ P′ = (r ; z) = ("+f(g.r)+" ; "+f(g.z)+") trong mặt phẳng cánh tay");}
+  if(S3.step==="3"||!one){if(one)A.push("Góc nhìn nên dùng: Từ trên xuống hoặc Phối cảnh 3D","");else A.push("");
+    A.push("Bước 3 · Quay mặt phẳng cánh tay quanh trục z một góc θ₁ = "+f(q.t1,2)+"°",
+    "u = (cos θ₁ ; sin θ₁ ; 0) = ("+f(c1,4)+" ; "+f(s1,4)+" ; 0)",
+    "v = (−sin θ₁ ; cos θ₁ ; 0) = ("+f(-s1,4)+" ; "+f(c1,4)+" ; 0)",
+    "Hình chiếu của P xuống mặt bàn = r·u + D_Y·v",
+    "x = r·cos θ₁ − D_Y·sin θ₁ = "+f(g.r)+"·"+par(c1,4)+" − 0,48·"+par(s1,4),
+    "  = "+par(g.r*c1)+" − "+par(0.48*s1,3)+" = "+f(g.x)+" mm",
+    "y = r·sin θ₁ + D_Y·cos θ₁ = "+f(g.r)+"·"+par(s1,4)+" + 0,48·"+par(c1,4),
+    "  = "+par(g.r*s1)+" + "+par(0.48*c1,3)+" = "+f(g.y)+" mm",
+    "z = "+f(g.z)+" mm (quay quanh trục z không làm đổi độ cao)");}
+  $("stepBox").textContent=A.join("\n");}
+function drawSteps(x,y,z){var t=$("ikSteps"),o=M.ik3(x,y,z),rows=[];
+  if(o.r==null)rows.push(["1","x² + y² ≤ D_Y²",o.err]);
+  else{rows.push(["1","r = √(x² + y² − D_Y²)",f(o.r)+" mm"],["1","θ₁ = atan2(y, x) − atan2(D_Y, r)",f(o.t1,3)+"°"],
+    ["2","r' = r − D_X ; z' = z − H − D_Z",f(o.rp)+" ; "+f(o.zp)+" mm"],["2","d = √(r'² + z'²)",f(o.d)+" mm"],["3","c = (d² − L₂² − L₃²)/(2L₂L₃)",f(o.c,4)]);
+    if(o.err)rows.push(["3","|c| > 1",o.err]);
+    else rows.push(["3","γ = −arccos c",f(o.g)+"°"],["4","atan2(z', r') ; β",f(o.a)+"° ; "+f(o.b)+"°"],["4","θ₂ = atan2 − β ; φ = θ₂ + γ",f(o.t2)+"° ; "+f(o.ph)+"°"]);}
+  t.innerHTML="<tr><th>Bước</th><th>Phép tính (x = "+f(x,1)+" ; y = "+f(y,1)+" ; z = "+f(z,1)+")</th><th>Kết quả</th></tr>"+rows.map(function(r){return "<tr><td>"+r[0]+"</td><td class=\"num\">"+r[1]+"</td><td class=\"num\">"+r[2]+"</td></tr>";}).join("");}
+function setMode(m){S3.mode=m;$("mFK").className=m==="FK"?"on":"";$("mIK").className=m==="IK"?"on":"";
+  $("mFK").setAttribute("aria-selected",m==="FK");$("mIK").setAttribute("aria-selected",m==="IK");
+  $("ctlFK").hidden=m!=="FK";$("ctlIK").hidden=m!=="IK";if(m==="IK")fromIK();else{S3.ik=null;draw3();}}
+function fromIK(){var o=M.ik3(+$("sX").value,+$("sY").value,+$("sZ").value);S3.ik=o;
+  if(!o.err){S3.q={t1:o.t1,t2:o.t2,ph:o.ph};$("sT1").value=o.t1;$("sT2").value=o.t2;$("sPh").value=o.ph;}draw3();}
+function setView(n){S3.view=n;if(PV[n]&&n!=="side"){S3.az=PV[n].az;S3.el=PV[n].el;S3.s=PV[n].s;S3.c=PV[n].c.slice();}
+  document.querySelectorAll("[data-view]").forEach(function(b){b.className=b.getAttribute("data-view")===n?"on":"";});draw3();}
+function freeView(){if(S3.view!=="free"){S3.view="free";document.querySelectorAll("[data-view]").forEach(function(b){b.className="";});}}
+$("mFK").onclick=function(){setMode("FK");};$("mIK").onclick=function(){setMode("IK");};
+$("sT1").oninput=$("sT2").oninput=$("sPh").oninput=function(){S3.q={t1:+$("sT1").value,t2:+$("sT2").value,ph:+$("sPh").value};S3.ik=null;draw3();};
+$("sX").oninput=$("sY").oninput=$("sZ").oninput=fromIK;
+var PRE={grasp:[279,0,81],above:[279,0,121],red:[280.6,-162,116],rej:[268.5,155,66]};
+document.querySelectorAll("[data-pre]").forEach(function(b){b.onclick=function(){var k=b.getAttribute("data-pre");
+  if(k==="home"){$("sT1").value=0;$("sT2").value=90;$("sPh").value=0;S3.q={t1:0,t2:90,ph:0};setMode("FK");return;}
+  $("sX").value=PRE[k][0];$("sY").value=PRE[k][1];$("sZ").value=PRE[k][2];setMode("IK");};});
+document.querySelectorAll("[data-step]").forEach(function(b){b.onclick=function(){S3.step=b.getAttribute("data-step");
+  document.querySelectorAll("[data-step]").forEach(function(c){c.className=c===b?"on":"";});draw3();};});
+document.querySelectorAll("[data-view]").forEach(function(b){b.onclick=function(){setView(b.getAttribute("data-view"));};});
+$("zIn").onclick=function(){S3.zoom=Math.min(2.6,S3.zoom*1.2);draw3();};
+$("zOut").onclick=function(){S3.zoom=Math.max(0.55,S3.zoom/1.2);draw3();};
+$("cEx").onchange=function(){S3.ex=this.checked;draw3();};
+$("cLay").onchange=function(){S3.lay=this.checked;draw3();};
+var drag=null;
+svg3.addEventListener("pointerdown",function(e){drag={x:e.clientX,y:e.clientY,touch:e.pointerType==="touch"};try{svg3.setPointerCapture(e.pointerId);}catch(_){}});
+svg3.addEventListener("pointermove",function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+  if(!dx&&!dy)return;freeView();S3.az-=dx*0.5;if(!drag.touch)S3.el=Math.max(-10,Math.min(90,S3.el+dy*0.4));draw3();});
+["pointerup","pointercancel","pointerleave"].forEach(function(n){svg3.addEventListener(n,function(){drag=null;});});
+svg3.addEventListener("keydown",function(e){var k=e.key,d={ArrowLeft:[5,0],ArrowRight:[-5,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[k];
+  if(!d)return;e.preventDefault();freeView();S3.az+=d[0];S3.el=Math.max(-10,Math.min(90,S3.el+d[1]));draw3();});
+function resize3(){var w=Math.round(svg3.getBoundingClientRect().width)||640;S3.VW=w;S3.VH=Math.round(Math.max(380,Math.min(560,w*0.74)));
+  svg3.setAttribute("viewBox","0 0 "+S3.VW+" "+S3.VH);svg3.style.height=S3.VH+"px";draw3();}
+if(window.ResizeObserver){var lastW=0;new ResizeObserver(function(){var w=Math.round(svg3.getBoundingClientRect().width);if(w&&w!==lastW){lastW=w;resize3();}}).observe(svg3);}
+resize3();
+
+/* ---------- Hình 4.1: bốn bước IK trong không gian ba chiều ---------- */
+var svg4=$("arm4");
+var S4={step:"1",view:"top",az:180,el:90,s:0.95,c:[175,0,0],zoom:1,ex:true,lay:true,VW:640,VH:460,q:{t1:-0.099,t2:51.70,ph:-54.51},o:null};
+function nm(a,b){return S4.step==="all"?a:a+" = "+b;}
+/* nhãn đặt lệch khỏi điểm p theo hướng màn hình của vector 3D d */
+function labAlong(p,d,px,s,col,cls){var A=P2(p),B=P2(add(p,d)),dx=B[0]-A[0],dy=B[1]-A[1],L=Math.hypot(dx,dy)||1;dx/=L;dy/=L;
+  var anc=dx>0.35?"start":dx<-0.35?"end":"middle",t=el("text",{x:fx(A[0]+dx*px),y:fx(A[1]+dy*px+4),"text-anchor":anc,"class":cls||"lb"},G.txt);
+  if(col)t.style.fill=col;else t.setAttribute("class","pt");setLabel(t,s);return t;}
+function rmark(c,a,b,k,col){var p1=add(c,mul(a,k)),p2=add(p1,mul(b,k)),p3=add(c,mul(b,k));poly([p1,p2,p3],{fill:"none",stroke:col,"stroke-width":1.2});}
+function xmark(p,col,txt){var T=P2(p);el("line",{x1:T[0]-8,y1:T[1]-8,x2:T[0]+8,y2:T[1]+8,stroke:col,"stroke-width":2.5},G.pts);
+  el("line",{x1:T[0]-8,y1:T[1]+8,x2:T[0]+8,y2:T[1]-8,stroke:col,"stroke-width":2.5},G.pts);if(txt)lab(p,txt,col,12,4,"start");}
+function draw4(){
+  var x=+$("s4X").value,y=+$("s4Y").value,z=+$("s4Z").value,o=M.ik3(x,y,z),ex=S4.ex?EXF:1,O0=[0,0,0];
+  S4.o=o;var ok=!o.err;if(ok)S4.q={t1:o.t1,t2:o.t2,ph:o.ph};var q=S4.q;
+  var t1=o.r!=null?o.t1:q.t1,u=[Math.cos(t1*D2R),Math.sin(t1*D2R),0],v=[-Math.sin(t1*D2R),Math.cos(t1*D2R),0],K=[0,0,1];
+  if(S4.view==="side"){S4.az=t1-90;S4.el=0;S4.s=1.3;S4.c=add(mul(u,175),[0,0,140]);}
+  setCam(S4);layers(svg4);ground(S4,u);
+  var C1=cssv("def"),C2=cssv("warn"),C3=cssv("tri"),C4=cssv("accent"),INK=cssv("ink"),MU=cssv("muted"),BAD=cssv("bad");
+  var on=function(k){return S4.step==="all"||S4.step===k;};
+  /* cánh tay ở tư thế nghiệm (hoặc tư thế hợp lệ trước đó, vẽ mờ) */
+  var g=M.fk3(q.t1,q.t2,q.ph,ex);drawArm(g);if(!ok)G.link.setAttribute("opacity","0.28");else if(S4.step==="1")G.link.setAttribute("opacity","0.4");
+  if(o.r==null){xmark([x,y,z],BAD,"điểm đích quá gần trục đế");stepBox4(o,x,y,z);read4(o,q,ok);return;}
+  /* các điểm suy từ điểm đích */
+  function at(rr,zz,yy){yy=yy||0;return [rr*u[0]+yy*v[0],rr*u[1]+yy*v[1],zz];}
+  var r=o.r,rW=r-M.DX,zW=z-M.DZ,O=at(0,M.H),W=at(rW,zW),A=at(r,zW),Pp=at(r,zW+M.DZ*ex),P=at(r,zW+M.DZ*ex,M.DY*ex);
+  var Pg=gnd(P),Ppg=gnd(Pp),Kp=at(rW,M.H),rho=Math.hypot(x,y),a1=Math.atan2(y,x)/D2R,dl=Math.atan2(M.DY,r)/D2R;
+  /* Bước 1 · θ₁ */
+  if(on("1")){var sd=o.t1<0.5?1:-1;
+    seg(O0,Pg,C1,1.6,"6 3");labAlong(mul(Pg,0.42),v,22,nm("ρ",f(rho,1)),C1);
+    dim(O0,Ppg,"",C1,1,mul(v,-26),true);labAlong(add(mul(Ppg,0.6),mul(v,-26)),mul(v,-1),10,nm("r",f(r,1)),C1);
+    dim(Ppg,Pg,"",C1,1,null,true);labAlong(mul(add(Ppg,Pg),0.5),mul(u,-1),16,nm("D_Y","0,48")+(S4.ex&&S4.step!=="all"?" (vẽ ×30)":""),C1);
+    rmark(Ppg,mul(u,-1),v,9,C1);
+    function al(R,ang,ofs){var a=ang*D2R,d=[Math.cos(a),Math.sin(a),0];return add(mul(d,R),mul([-d[1],d[0],0],ofs));}
+    var big=Math.abs(o.t1)>14;
+    arc(O0,[1,0,0],Pg,62,C1,"",1);arc(O0,[1,0,0],u,120,C1,"",1);arc(O0,Pg,u,240,C1,"",1);
+    labAlong(big?al(95,a1/2,0):al(62,0,0),big?[Math.cos(a1/2*D2R),Math.sin(a1/2*D2R),0]:[0,-sd*1,0],big?16:14,nm("atan2(y, x)",f(a1,2)+"°"),C1);
+    labAlong(big?al(175,o.t1/2,0):al(120,0,0),big?[Math.cos(o.t1/2*D2R),Math.sin(o.t1/2*D2R),0]:[0,-sd*1,0],big?16:14,nm("θ₁",f(o.t1,3)+"°"),C1);
+    labAlong(al(240,o.t1,0),v,22,nm("δ",f(dl,3)+"°"),C1);
+    seg(P,Pg,C1,0.8,"2 3");
+    seg(Pg,[Pg[0],0,0],C1,0.8,"2 3");seg(Pg,[0,Pg[1],0],C1,0.8,"2 3");
+    dim(O0,[Pg[0],0,0],nm("x",f(x,1)),C1,1,[0,Pg[1]>=0?-60:60,0]);
+    dim(O0,[0,Pg[1],0],nm("y",f(y,1)),C1,-1,[-30,0,0]);}
+  /* Bước 2 · quy về W */
+  if(on("2")){
+    dim(O0,O,nm("H","94,25"),C2,-1);
+    seg(O,add(O,mul(u,Math.max(rW,30)+20)),C2,0.8,"4 3");
+    dim(O,Kp,nm("r'",f(o.rp,1)),C2,-1,[0,0,o.zp<0?24:-24],true);
+    dim(Kp,W,nm("z'",f(o.zp,1)),C2,1,null,true);
+    if(Math.abs(o.zp)>12)rmark(Kp,mul(u,-1),[0,0,o.zp>0?1:-1],8,C2);
+    seg(O,W,C2,2.2);if(!on("3"))labAlong(mul(add(O,W),0.5),[0,0,o.zp<0?-1:1],16,nm("d",f(o.d,1)),C2);
+    dim(W,A,nm("D_X","110"),C2,1);
+    dim(A,Pp,"",C2,1,null,true);labAlong(mul(add(A,Pp),0.5),u,14,nm("D_Z","0,5")+(S4.ex&&S4.step!=="all"?" (vẽ ×30)":""),C2);
+    seg(Pp,Ppg,C2,0.8,"2 3");
+    dim(Ppg,Pp,nm("z",f(z,1)),C2,1,mul(u,30),true);}
+  /* Bước 3 · tam giác O–E–W */
+  if(on("3")){
+    var arcp=[];for(var i=-90;i<=90;i+=3){var aa=i*D2R;arcp.push(add(O,add(mul(u,282*Math.cos(aa)),mul(K,282*Math.sin(aa)))));}
+    poly(arcp,{fill:"none",stroke:C3,"stroke-width":1,"stroke-dasharray":"2 5","stroke-opacity":0.8});
+    lab(add(O,add(mul(u,282*Math.cos(0.6)),mul(K,282*Math.sin(0.6)))),"biên tầm với L₂ + L₃ = 282",C3,8,-4,"start","lb sm");
+    if(ok){var E=g.E,w=nrm(sub(W,O)),eo=sub(E,O),Eq=sub(add(O,mul(w,2*dot(eo,w))),eo);
+      seg(O,Eq,MU,1.6,"6 4");seg(Eq,W,MU,1.6,"6 4");jpt(Eq,"E′ khuỷu dưới (loại)",10,14,null,3);
+      seg(O,E,C3,3);seg(E,W,C3,3);seg(O,W,C3,3);
+      var e2=nrm(sub(E,O)),n2=sub(mul(K,dot(e2,u)),mul(u,dot(e2,K))),e3=nrm(sub(W,E)),n3=sub(mul(u,dot(e3,K)),mul(K,dot(e3,u)));
+      labAlong(mul(add(O,E),0.5),n2,14,nm("L₂","135"),C3);labAlong(mul(add(E,W),0.5),n3,14,nm("L₃","147"),C3);
+      labAlong(mul(add(O,W),0.5),[0,0,o.zp<0?-1:1],16,nm("d",f(o.d,1)),C3);
+      var ext=nrm(sub(E,O));seg(E,add(E,mul(ext,70)),C3,1,"4 3");
+      arc(E,sub(O,E),sub(W,E),22,C3,nm("180° − |γ|",f(180+o.g,2)+"°"),58);
+      arc(E,ext,sub(W,E),52,C3,nm("γ",f(o.g,2)+"°"),76);}
+    else{seg(O,W,BAD,2.2,"6 3");lab(mul(add(O,W),0.5),"d = "+f(o.d,1)+" > 282",BAD,0,-12);}}
+  /* Bước 4 · θ₂ và φ */
+  if(on("4")&&ok){var E4=g.E;
+    seg(O,add(O,mul(u,110)),C4,1,"4 3");
+    arc(O,u,sub(W,O),40,C4,nm("α",f(o.a,2)+"°"),72);
+    arc(O,sub(E4,O),sub(W,O),78,C4,nm("β",f(o.b,2)+"°"),112);
+    arc(O,u,sub(E4,O),30,C4,nm("θ₂",f(o.t2,2)+"°"),54);
+    seg(E4,add(E4,mul(u,80)),C4,1,"4 3");
+    arc(E4,u,sub(W,E4),40,C4,nm("φ",f(o.ph,2)+"°"),66);
+    if(!on("3")){seg(O,W,C4,1.2,"5 3");}}
+  /* điểm */
+  jpt(O0,"O₀",-12,18);jpt(O,"O",-16,-6);if(ok){jpt(g.E,"E",8,-10);}jpt(W,"W",-6,-14);
+  if(on("1")||on("2")){jpt(Pp,"",0,0,null,3);labAlong(Pp,S4.view==="top"?mul(v,-1):mul(u,-1),12,"P′",null);}
+  jpt(P,"",0,0,cssv("ok"),4.5);labAlong(P,S4.view==="top"?u:[0,0,1],16,"P (điểm đích)",null);
+  if(!ok)xmark([x,y,z],BAD,null);
+  stepBox4(o,x,y,z);read4(o,q,ok);
+}
+function stepBox4(o,x,y,z){var A=[],one=S4.step!=="all",st=S4.step;
+  function hd(k,t,vw){if(one)A.push("Góc nhìn đã chọn: "+vw,"");else if(A.length)A.push("");A.push(t);}
+  if(o.r==null){A.push("x² + y² = "+f(x*x+y*y,4)+" ≤ D_Y² = 0,2304 → "+o.err);$("stepBox4").textContent=A.join("\n");return;}
+  var rho2=x*x+y*y;
+  if(st==="1"||!one){hd("1","Bước 1 · Góc đế θ₁ (tam giác vuông ρ – r – D_Y trên mặt bàn)","Từ trên xuống");
+    A.push("ρ = √(x² + y²) = √("+par(x,2)+"² + "+par(y,2)+"²) = "+f(Math.sqrt(rho2))+" mm",
+      "r = √(ρ² − D_Y²) = √("+f(rho2,2)+" − 0,2304) = "+f(o.r,3)+" mm",
+      "atan2(y, x) = atan2("+f(y,2)+" ; "+f(x,2)+") = "+f(o.t1+Math.atan2(M.DY,o.r)/D2R,3)+"°",
+      "δ = atan2(D_Y, r) = atan2(0,48 ; "+f(o.r,2)+") = "+f(Math.atan2(M.DY,o.r)/D2R,3)+"°",
+      "θ₁ = atan2(y, x) − δ = "+f(o.t1,3)+"°");}
+  if(st==="2"||!one){hd("2","Bước 2 · Quy về tâm cổ tay W so với vai O","Vuông góc mặt phẳng cánh tay");
+    A.push("r' = r − D_X = "+f(o.r)+" − 110 = "+f(o.rp)+" mm",
+      "z' = z − H − D_Z = "+f(z)+" − 94,25 − 0,5 = "+f(o.zp)+" mm",
+      "d = √(r'² + z'²) = √("+par(o.rp)+"² + "+par(o.zp)+"²) = "+f(o.d)+" mm");}
+  if(st==="3"||!one){hd("3","Bước 3 · Định lý cosin trong tam giác O–E–W","Vuông góc mặt phẳng cánh tay");
+    A.push("c = (d² − L₂² − L₃²) / (2·L₂·L₃)",
+      "  = ("+f(o.d*o.d,1)+" − 18 225 − 21 609) / 39 690 = "+f(o.c,4));
+    if(o.err)A.push("|c| > 1 → "+o.err+" → không có nghiệm");
+    else A.push("|c| ≤ 1 → có hai nghiệm γ = ±arccos c = ±"+f(-o.g,2)+"°",
+      "Chọn γ = −arccos c = "+f(o.g,2)+"° vì φ − θ₂ ∈ [−145° ; −60°] chỉ chứa góc âm",
+      "Góc trong tại E = 180° − |γ| = "+f(180+o.g,2)+"°",
+      "Kiểm tra: L₂² + L₃² − 2·L₂·L₃·cos("+f(180+o.g,2)+"°) = "+f(135*135+147*147-2*135*147*Math.cos((180+o.g)*D2R),1)+" = d²");}
+  if(st==="4"||!one){hd("4","Bước 4 · Góc vai θ₂ và góc tuyệt đối φ","Vuông góc mặt phẳng cánh tay");
+    if(o.err)A.push("Không tính được vì Bước 3 không có nghiệm");
+    else{var gr=o.g*D2R;A.push("α = atan2(z', r') = atan2("+f(o.zp)+" ; "+f(o.rp)+") = "+f(o.a)+"°",
+      "β = atan2(L₃·sin γ , L₂ + L₃·cos γ) = atan2("+f(147*Math.sin(gr))+" ; "+f(135+147*Math.cos(gr))+") = "+f(o.b)+"°",
+      "θ₂ = α − β = "+par(o.a)+" − "+par(o.b)+" = "+f(o.t2)+"°",
+      "φ = θ₂ + γ = "+f(o.t2)+" + "+par(o.g)+" = "+f(o.ph)+"°",
+      "Servo danh nghĩa (offset 90°, chiều +1): s₀ = "+f(90+2*o.t1)+"° ; s₁ = "+f(o.t2)+"° ; s₂ = "+f(90+o.ph)+"°",
+      "Xung đo thật (hiệu chuẩn 2026-11-30): "+M.pulse(o.t1,o.t2,o.ph).map(function(u){return f(u,1);}).join(" / ")+" µs");}}
+  $("stepBox4").textContent=A.join("\n");}
+function read4(o,q,ok){var chip=$("lim4");
+  if(!ok){chip.className="chip bad";chip.textContent="Không có nghiệm IK: "+o.err+". Hình giữ tư thế hợp lệ trước đó (vẽ mờ)";}
+  else{var lim=M.limits3(q.t1,q.t2,q.ph);
+    if(lim.bad.length){chip.className="chip bad";chip.textContent="Có nghiệm hình học nhưng vượt giới hạn: "+lim.bad.join(", ");}
+    else if(lim.margin<3){chip.className="chip warn";chip.textContent="Trong giới hạn nhưng chỉ còn dự trữ "+f(lim.margin,1)+"°";}
+    else{chip.className="chip ok";chip.textContent="Trong giới hạn với dự trữ "+f(lim.margin,1)+"°";}}
+  var rows=ok?[["θ₁",f(o.t1,3)+"°"],["θ₂",f(o.t2,2)+"°"],["φ",f(o.ph,2)+"°"],["γ = φ − θ₂",f(o.g,2)+"°"],
+    ["d",f(o.d,2)+" mm"],["servo đế s₀",f(90+2*o.t1,2)+"°"],["servo vai s₁",f(o.t2,2)+"°"],["servo khuỷu s₂",f(90+o.ph,2)+"°"],
+    ["xung J1 / J2 / J3",M.pulse(o.t1,o.t2,o.ph).map(function(u){return f(u,1);}).join(" / ")+" µs"]]:[["kết quả","không có nghiệm"]];
+  $("armRead4").innerHTML=rows.map(function(r){return "<div><span>"+r[0]+"</span><span>"+r[1]+"</span></div>";}).join("");
+  var x=+$("s4X").value,y=+$("s4Y").value,z=+$("s4Z").value;
+  $("o4X").textContent=f(x,1)+" mm";$("o4Y").textContent=f(y,2)+" mm";$("o4Z").textContent=f(z,1)+" mm";
+  drawSteps(x,y,z);}
+function setView4(n){S4.view=n;if(PV[n]&&n!=="side"){S4.az=PV[n].az;S4.el=PV[n].el;S4.s=PV[n].s;S4.c=PV[n].c.slice();if(n==="top"){S4.s=0.95;S4.c=[175,0,0];}}
+  document.querySelectorAll("[data-view4]").forEach(function(b){b.className=b.getAttribute("data-view4")===n?"on":"";});draw4();}
+function freeView4(){if(S4.view!=="free"){S4.view="free";document.querySelectorAll("[data-view4]").forEach(function(b){b.className="";});}}
+$("s4X").oninput=$("s4Y").oninput=$("s4Z").oninput=draw4;
+var PRE4={home:[257,0.48,229.75],grasp:[279,0,81],red:[280.6,-162,116],rej:[268.5,155,66],far:[400,0,60]};
+document.querySelectorAll("[data-pre4]").forEach(function(b){b.onclick=function(){var p=PRE4[b.getAttribute("data-pre4")];
+  $("s4X").value=p[0];$("s4Y").value=p[1];$("s4Z").value=p[2];draw4();};});
+var VIEW4={"1":"top","2":"side","3":"side","4":"side","all":"persp"};
+document.querySelectorAll("[data-step4]").forEach(function(b){b.onclick=function(){S4.step=b.getAttribute("data-step4");
+  document.querySelectorAll("[data-step4]").forEach(function(c){c.className=c===b?"on":"";});setView4(VIEW4[S4.step]);};});
+document.querySelectorAll("[data-view4]").forEach(function(b){b.onclick=function(){setView4(b.getAttribute("data-view4"));};});
+$("z4In").onclick=function(){S4.zoom=Math.min(2.6,S4.zoom*1.2);draw4();};
+$("z4Out").onclick=function(){S4.zoom=Math.max(0.55,S4.zoom/1.2);draw4();};
+$("c4Ex").onchange=function(){S4.ex=this.checked;draw4();};
+$("c4Lay").onchange=function(){S4.lay=this.checked;draw4();};
+var drag4=null;
+svg4.addEventListener("pointerdown",function(e){drag4={x:e.clientX,y:e.clientY,touch:e.pointerType==="touch"};try{svg4.setPointerCapture(e.pointerId);}catch(_){}});
+svg4.addEventListener("pointermove",function(e){if(!drag4)return;var dx=e.clientX-drag4.x,dy=e.clientY-drag4.y;drag4.x=e.clientX;drag4.y=e.clientY;
+  if(!dx&&!dy)return;freeView4();S4.az-=dx*0.5;if(!drag4.touch)S4.el=Math.max(-10,Math.min(90,S4.el+dy*0.4));draw4();});
+["pointerup","pointercancel","pointerleave"].forEach(function(n){svg4.addEventListener(n,function(){drag4=null;});});
+svg4.addEventListener("keydown",function(e){var d={ArrowLeft:[5,0],ArrowRight:[-5,0],ArrowUp:[0,5],ArrowDown:[0,-5]}[e.key];
+  if(!d)return;e.preventDefault();freeView4();S4.az+=d[0];S4.el=Math.max(-10,Math.min(90,S4.el+d[1]));draw4();});
+function resize4(){var w=Math.round(svg4.getBoundingClientRect().width)||640;S4.VW=w;S4.VH=Math.round(Math.max(380,Math.min(560,w*0.74)));
+  svg4.setAttribute("viewBox","0 0 "+S4.VW+" "+S4.VH);svg4.style.height=S4.VH+"px";draw4();}
+if(window.ResizeObserver){var lastW4=0;new ResizeObserver(function(){var w=Math.round(svg4.getBoundingClientRect().width);if(w&&w!==lastW4){lastW4=w;resize4();}}).observe(svg4);}
+resize4();
+
+/* ---------- double-S ---------- */
+var ds=$("dsPlot");
+function grp(n){return String(n).replace(/\B(?=(\d{3})+$)/g," ");}
+function dsDraw(L){
+  var p=M.dsSample(L,400),S=p.samples,T=p.T;ds.innerHTML="";
+  var panels=[{k:"s",lab:"vị trí s (mm)",max:L,min:0},{k:"v",lab:"vận tốc v (mm/s)",max:160,min:0},{k:"a",lab:"gia tốc a (mm/s²)",max:1600,min:-1600},{k:"j",lab:"jerk j (mm/s³)",max:32000,min:-32000}];
+  var x0=62,x1=505,h=88,gap=24;
+  panels.forEach(function(pn,i){var top=10+i*(h+gap),yv=function(v){return top+h-(v-pn.min)/(pn.max-pn.min)*h;},xv=function(t){return x0+t/T*(x1-x0);};
+    el("rect",{x:x0,y:top,width:x1-x0,height:h,fill:"none",stroke:cssv("line")},ds);
+    if(pn.min<0)el("line",{x1:x0,x2:x1,y1:yv(0),y2:yv(0),stroke:cssv("line")},ds);
+    el("text",{x:x0+4,y:top+12,fill:cssv("ink")},ds).textContent=pn.lab;
+    el("text",{x:x0-6,y:top+8,"text-anchor":"end"},ds).textContent=grp(pn.max);
+    el("text",{x:x0-6,y:top+h,"text-anchor":"end"},ds).textContent=grp(pn.min);
+    if(pn.k==="v"){el("line",{x1:x0,x2:x1,y1:yv(150),y2:yv(150),stroke:cssv("warn"),"stroke-dasharray":"2 3"},ds);
+      el("text",{x:x1-4,y:yv(150)-3,"text-anchor":"end",fill:cssv("warn")},ds).textContent="v_max 150";
+      var vm=L/T;el("polyline",{points:[x0,yv(0),x0,yv(vm),x1,yv(vm),x1,yv(0)].join(" "),fill:"none",stroke:cssv("bad"),"stroke-width":1.5,"stroke-dasharray":"5 4"},ds);}
+    el("polyline",{points:S.map(function(q){return xv(q.t).toFixed(1)+","+yv(Math.max(pn.min,Math.min(pn.max,q[pn.k]))).toFixed(1);}).join(" "),fill:"none",stroke:cssv("accent"),"stroke-width":2,"stroke-linejoin":"round"},ds);
+  });
+  var bottom=10+4*(h+gap)-gap;
+  el("text",{x:x0,y:bottom+16},ds).textContent="0 s";el("text",{x:x1,y:bottom+16,"text-anchor":"end"},ds).textContent=f(T,3)+" s";
+  var names={1:"TH1: đạt cả v_max và a_max",2:"TH2: không đạt v_max",3:"TH3: không đạt cả a_max"};
+  $("dsCase").textContent=names[p.cs];$("dsCase").className="chip "+(p.cs===1?"ok":"warn");
+  var rows=[["T_j",f(p.Tj,4)+" s"],["T_a",f(p.Ta,4)+" s"],["T_v",f(p.Tv,4)+" s"],["T",f(p.T,4)+" s"],["v đỉnh",f(p.vmax,1)+" mm/s"],["a đỉnh",f(p.amax,0)+" mm/s²"]];
+  $("dsRead").innerHTML=rows.map(function(r){return "<div><span>"+r[0]+"</span><span>"+r[1]+"</span></div>";}).join("");
+  $("oL").textContent=L+" mm";
+}
+$("sL").oninput=function(){dsDraw(+$("sL").value);};
+document.querySelectorAll("[data-L]").forEach(function(b){b.onclick=function(){$("sL").value=b.getAttribute("data-L");dsDraw(+$("sL").value);};});
+dsDraw(40);
+
+/* ---------- màu ---------- */
+var cp=$("cPlot"),rx=[0.12,0.52],gy=[0.2,0.52],cx0=56,cx1=505,cy0=10,cy1=320;
+function CX(r){return cx0+(r-rx[0])/(rx[1]-rx[0])*(cx1-cx0);}function CY(g){return cy1-(g-gy[0])/(gy[1]-gy[0])*(cy1-cy0);}
+el("rect",{x:cx0,y:cy0,width:cx1-cx0,height:cy1-cy0,fill:"none",stroke:cssv("line")},cp);
+[0.2,0.3,0.4,0.5].forEach(function(v){el("text",{x:CX(v),y:cy1+14,"text-anchor":"middle"},cp).textContent=String(v).replace(".",",");
+  el("line",{x1:CX(v),x2:CX(v),y1:cy0,y2:cy1,stroke:cssv("line"),"stroke-dasharray":"2 4"},cp);});
+[0.25,0.35,0.45].forEach(function(v){el("text",{x:cx0-6,y:CY(v)+4,"text-anchor":"end"},cp).textContent=String(v).replace(".",",");
+  el("line",{x1:cx0,x2:cx1,y1:CY(v),y2:CY(v),stroke:cssv("line"),"stroke-dasharray":"2 4"},cp);});
+el("text",{x:cx1,y:cy1+30,"text-anchor":"end"},cp).textContent="r = R/(R+G+B)";
+el("text",{x:cx0+4,y:cy0+14},cp).textContent="g = G/(R+G+B)";
+var CC={GREEN:"c-green",RED:"c-red",WHITE:"c-white"},CN={GREEN:"xanh lá",RED:"đỏ",WHITE:"trắng",UNKNOWN:"UNKNOWN nên đưa vào vùng vứt bỏ"};
+var rpx=M.DMAX/(rx[1]-rx[0])*(cx1-cx0);
+for(var k in M.CENT){var c=M.CENT[k];
+  el("circle",{cx:CX(c[0]),cy:CY(c[1]),r:rpx,fill:cssv(CC[k]),"fill-opacity":.18,stroke:cssv(CC[k]),"stroke-width":1.5},cp);
+  el("circle",{cx:CX(c[0]),cy:CY(c[1]),r:3,fill:cssv(CC[k])},cp);
+  el("text",{x:CX(c[0])+rpx+4,y:CY(c[1])+4,fill:cssv("ink"),"font-weight":"600"},cp).textContent=CN[k];}
+var link=el("line",{stroke:cssv("muted"),"stroke-dasharray":"3 3"},cp);
+var pt=el("circle",{r:6,fill:cssv("accent"),stroke:cssv("paper"),"stroke-width":2},cp);
+function cDraw(){var R=+$("cR").value,G=+$("cG").value,B=+$("cB").value,o=M.classify(R,G,B);
+  $("oCR").textContent=R;$("oCG").textContent=G;$("oCB").textContent=B;
+  var px=Math.max(cx0,Math.min(cx1,CX(o.r))),py=Math.max(cy0,Math.min(cy1,CY(o.g)));
+  pt.setAttribute("cx",px);pt.setAttribute("cy",py);var c=M.CENT[o.nearest];
+  link.setAttribute("x1",px);link.setAttribute("y1",py);link.setAttribute("x2",CX(c[0]));link.setAttribute("y2",CY(c[1]));
+  var chip=$("cRes");chip.className="chip "+(o.label==="UNKNOWN"?"bad":"ok");
+  chip.textContent="Kết quả: "+CN[o.label]+(o.label==="UNKNOWN"?" (tâm gần nhất là "+CN[o.nearest]+")":"");
+  var rows=[["r",f(o.r,4)],["g",f(o.g,4)],["d tới đỏ",f(o.ds.RED,4)],["d tới xanh lá",f(o.ds.GREEN,4)],["d tới trắng",f(o.ds.WHITE,4)],["ngưỡng d_max",f(M.DMAX,5)]];
+  $("cRead").innerHTML=rows.map(function(r){return "<div><span>"+r[0]+"</span><span>"+r[1]+"</span></div>";}).join("");}
+$("cR").oninput=$("cG").oninput=$("cB").oninput=cDraw;
+document.querySelectorAll("[data-rgb]").forEach(function(b){b.onclick=function(){var v=b.getAttribute("data-rgb").split(",");
+  $("cR").value=v[0];$("cG").value=v[1];$("cB").value=v[2];cDraw();};});
+cDraw();
+
+/* ---------- tiến độ ---------- */
+var KEY="mk2-baigiang-done",st={};
+try{st=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){st={};}
+var boxes=document.querySelectorAll(".done input"),N=boxes.length;
+function prog(){var n=0;boxes.forEach(function(b){var s=b.getAttribute("data-sec");if(b.checked)n++;
+  var m=document.querySelector('.chk[data-for="'+s+'"]');if(m)m.textContent=b.checked?"✓":"";});
+  $("progtxt").textContent=n+"/"+N+" bài";$("progbar").style.width=(n/N*100)+"%";
+  try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}}
+boxes.forEach(function(b){var s=b.getAttribute("data-sec");b.checked=!!st[s];b.onchange=function(){st[s]=b.checked;prog();};});
+prog();
+})();
+</script>
+
+<!--claude-mermaid-runtime-begin:3477-->
+<style>.mermaid-diagram{margin-block:4px}.mermaid-diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}</style>
+<script src="/_runtime/mermaid-11.16.1.min.js"></script>
+<script>(function(){
+var CFG={"palettes":{"light":{"surface":"#f4efe4","text":"#42392e","line":"#8a7f6d","border":"#7a6c52","bg":"#fffdf8"},"dark":{"surface":"#262b34","text":"#f2f3f5","line":"#a8adb8","border":"#9aa4b8","bg":"#1f232b"}}};
+if(typeof mermaid==='undefined')return;
+var pres=Array.prototype.slice.call(document.querySelectorAll('pre.mermaid')).filter(function(p){if(p.hasAttribute('data-claude-mermaid-claimed'))return false;p.setAttribute('data-claude-mermaid-claimed','1');return true;});
+if(!pres.length)return;
+var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme: dark)'):null;
+var root=document.documentElement;
+var items=pres.map(function(pre){
+var mount=document.createElement('div');mount.className='mermaid-diagram';
+return {pre:pre,mount:mount,src:pre.textContent||''};
+});
+var seq=0;
+var renderGen=0;
+var lastKey='';
+function pageBg(fallback){
+var els=[document.body,document.documentElement];
+for(var i=0;i<els.length;i++){
+var c=els[i]&&getComputedStyle(els[i]).backgroundColor;
+if(c&&c!=='transparent'&&c!=='rgba(0, 0, 0, 0)')return c;
+}
+return fallback;
+}
+function render(){
+var theme=root.getAttribute('data-theme');
+var dark=theme==='dark'||(!!(mq&&mq.matches)&&theme!=='light');
+var pal=dark?CFG.palettes.dark:CFG.palettes.light;
+var bg=pageBg(pal.bg);
+var key=(dark?'d':'l')+'|'+bg;
+if(key===lastKey)return;
+lastKey=key;
+var gen=++renderGen;
+var font=getComputedStyle(document.body).fontFamily||'sans-serif';
+var nat={useMaxWidth:false};
+mermaid.initialize({
+startOnLoad:false,securityLevel:'strict',theme:'base',
+flowchart:nat,sequence:nat,er:nat,state:nat,class:nat,pie:nat,
+gantt:nat,journey:nat,timeline:nat,gitGraph:nat,mindmap:nat,xyChart:nat,
+quadrantChart:nat,sankey:nat,c4:nat,requirement:nat,block:nat,
+packet:nat,kanban:nat,architecture:nat,radar:nat,
+themeVariables:{background:bg,mainBkg:pal.surface,primaryColor:pal.surface,
+primaryTextColor:pal.text,lineColor:pal.line,primaryBorderColor:pal.border,
+nodeBorder:pal.border,clusterBorder:pal.border,edgeLabelBackground:bg,
+clusterBkg:'rgba(127,127,127,0.07)',titleColor:pal.text,
+darkMode:dark,rowOdd:bg,rowEven:'rgba(127,127,127,0.07)',
+attributeBackgroundColorOdd:bg,attributeBackgroundColorEven:'rgba(127,127,127,0.07)',
+fontSize:'16px',fontFamily:font},
+themeCSS:'.node rect, .node circle, .node polygon, .node path, .cluster rect { stroke-width: 2px; }'
+});
+items.forEach(function(it){
+var id='claude-mermaid-'+seq++;
+mermaid.render(id,it.src).then(function(r){
+if(gen!==renderGen)return;
+var prev=it.pre.previousElementSibling;
+if(prev&&prev.className==='mermaid-diagram'&&prev!==it.mount)return;
+it.mount.innerHTML=r.svg;
+if(!it.mount.parentNode)it.pre.parentNode.insertBefore(it.mount,it.pre);
+it.pre.style.display='none';
+},function(){
+var scratch=document.getElementById(id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+scratch=document.getElementById('d'+id);
+if(scratch)scratch.parentNode.removeChild(scratch);
+if(gen!==renderGen)return;
+if(it.mount.parentNode)it.mount.parentNode.removeChild(it.mount);
+it.pre.style.display='';
+});
+});
+}
+render();
+if(mq&&mq.addEventListener)mq.addEventListener('change',render);
+if(typeof MutationObserver!=='undefined')new MutationObserver(render).observe(root,{attributes:true,attributeFilter:['data-theme']});
+})();</script>
+<!--claude-mermaid-runtime-end-->
+
+</body></html>
